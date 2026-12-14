@@ -71,7 +71,7 @@ export function FinancePage({ view, navigate }) {
         <Button variant="ghost" onClick={() => downloadFile('glowoutgh-finance-report.json', JSON.stringify({ from, to, payment, summary, orders: filteredOrders, returns: filteredReturns }, null, 2))}>Export JSON</Button>
       </Toolbar>
 
-      <div className="tw-grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="tw-grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <StatCard label="Gross Sales" value={money(summary.gross, settings.currency)} />
         <StatCard label="Net Revenue" value={money(summary.net, settings.currency)} />
         <StatCard label="Discounts" value={money(summary.discounts, settings.currency)} />

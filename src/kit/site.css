@@ -166,3 +166,12 @@ main > .page :is(h1, h2, h3).font-display { font-family: var(--font-display); fo
   background: var(--ink); color: var(--bg); font-size: 14px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nav--note .nav__bar { flex: 1; height: auto; }
 @media (max-width: 639px) { .nav__note { font-size: 13px; } }
+/* phones: the banner wraps to a second line instead of cutting the message off */
+@media (max-width: 639px) {
+  .nav__note { height: auto; min-height: 36px; padding: 6px var(--s-4); white-space: normal; line-height: 1.3; }
+}
+/* icon buttons (quantity steppers) carry no arrow glyph */
+.btn.btn--icon { min-width: 44px; padding-inline: 0; justify-content: center; }
+.btn.btn--icon::after { content: none !important; display: none !important; }
+html .btn.btn--icon, html .btn.btn--icon:hover { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 12px; text-decoration: none; font-size: 20px; }
+html .btn.btn--icon:hover:not(:disabled) { border-color: currentColor; }

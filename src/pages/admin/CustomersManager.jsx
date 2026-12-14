@@ -53,7 +53,7 @@ export function CustomersManager({ view, navigate }) {
 
   return (
     <AdminShell view={view} navigate={navigate} title="Customers Manager">
-      <div className="tw-grid gap-4 md:grid-cols-4">
+      <div className="tw-grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <StatCard label="Customers" value={customers.length} />
         <StatCard label="VIP" value={vipCount} />
         <StatCard label="Blocked" value={blockedCount} />

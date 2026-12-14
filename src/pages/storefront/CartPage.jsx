@@ -39,13 +39,13 @@ export function CartPage({ navigate }) {
                   <p className="text-sm text-muted">{product.brand} · {product.sku}</p>
                   <p className="mt-1 text-sm text-muted">{product.stock} available</p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <Button variant="ghost" disabled={qty <= 1} onClick={() => updateCartQty(product.id, qty - 1)}>−</Button>
+                    <Button variant="ghost" className="btn--icon" aria-label={`One less ${product.name}`} disabled={qty <= 1} onClick={() => updateCartQty(product.id, qty - 1)}>−</Button>
                     <span className="min-w-10 rounded-xl bg-surface-2 px-4 py-2 text-center font-bold">{qty}</span>
-                    <Button variant="ghost" disabled={qty >= product.stock} onClick={() => updateCartQty(product.id, qty + 1)}>+</Button>
+                    <Button variant="ghost" className="btn--icon" aria-label={`One more ${product.name}`} disabled={qty >= product.stock} onClick={() => updateCartQty(product.id, qty + 1)}>+</Button>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-3">
-                    <button onClick={() => saveForLater(product.id)} className="text-sm font-semibold text-gold">Save for later</button>
-                    <button onClick={() => removeFromCart(product.id)} className="text-sm font-semibold text-rose-light">Remove</button>
+                    <button onClick={() => saveForLater(product.id)} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-gold">Save for later</button>
+                    <button onClick={() => removeFromCart(product.id)} className="inline-flex min-h-[44px] items-center text-sm font-semibold text-rose-light">Remove</button>
                   </div>
                 </div>
                 <div className="text-right">

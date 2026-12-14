@@ -104,16 +104,21 @@ export function AccountPage({ navigate }) {
       <PageHero eyebrow="My Account" title={`Welcome, ${currentUser.name}`}>Your profile, addresses, orders, returns and saved items.</PageHero>
       <section className="pb-16">
         <div className="container-lux tw-grid gap-8 lg:grid-cols-[320px_1fr]">
-          <Card className="h-fit p-6">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-3xl font-black text-ink">{currentUser.name.slice(0, 1)}</div>
-            <h3 className="mt-4 font-display text-2xl font-normal">{currentUser.name}</h3>
-            <p className="text-sm text-muted">{currentUser.email}</p>
-            <div className="mt-3"><Badge>{currentUser.role}</Badge></div>
-            <div className="mt-6 tw-grid gap-2">
-              {tabs.map(([id, label]) => <button key={id} onClick={() => setActiveTab(id)} className={`rounded-xl px-4 py-3 text-left text-sm font-bold transition ${activeTab === id ? 'bg-accent text-ink' : 'bg-surface-2 text-fg/80 hover:text-gold'}`}>{label}</button>)}
+          <Card className="h-fit min-w-0 p-6">
+            {/* phones: name in one row and the sections as a sideways row of tabs, so a tapped tab's content sits right below */}
+            <div className="flex items-center gap-4 lg:block">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-2xl font-black text-ink lg:h-20 lg:w-20 lg:text-3xl">{currentUser.name.slice(0, 1)}</div>
+              <div className="min-w-0">
+                <h3 className="font-display text-2xl font-normal lg:mt-4">{currentUser.name}</h3>
+                <p className="truncate text-sm text-muted">{currentUser.email}</p>
+                <div className="mt-2 lg:mt-3"><Badge>{currentUser.role}</Badge></div>
+              </div>
             </div>
-            <div className="mt-6 tw-grid gap-3">
-              <Button onClick={() => navigate(currentUser.type === 'admin' ? 'admin.dashboard' : 'shop')}>{currentUser.type === 'admin' ? 'Open Dashboard' : 'Continue Shopping'}</Button>
+            <div className="no-scrollbar -mx-6 mt-5 flex gap-2 overflow-x-auto px-6 pb-1 lg:mx-0 lg:mt-6 lg:grid lg:overflow-visible lg:px-0 lg:pb-0" role="group" aria-label="Account sections">
+              {tabs.map(([id, label]) => <button key={id} type="button" aria-pressed={activeTab === id} onClick={(e) => { setActiveTab(id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }} className={`min-h-[44px] shrink-0 rounded-xl px-4 py-3 text-left text-sm font-bold transition ${activeTab === id ? 'bg-accent text-ink' : 'bg-surface-2 text-fg/80 hover:text-gold'}`}>{label}</button>)}
+            </div>
+            <div className="mt-5 flex flex-wrap gap-3 lg:mt-6 lg:grid">
+              <div className={currentUser.type === 'admin' ? '' : 'hidden lg:block'}><Button className="w-full" onClick={() => navigate(currentUser.type === 'admin' ? 'admin.dashboard' : 'shop')}>{currentUser.type === 'admin' ? 'Open Dashboard' : 'Continue Shopping'}</Button></div>
               <Button variant="ghost" onClick={logout}>Logout</Button>
             </div>
           </Card>
@@ -170,7 +175,7 @@ export function AccountPage({ navigate }) {
 
             {activeTab === 'returns' && (
               <div className="tw-grid gap-6">
-                <Card className="p-6"><h3 className="font-display text-2xl font-normal">Return Requests</h3>{customerReturns.length ? <div className="mt-4 space-y-3">{customerReturns.map((ret) => <div key={ret.id} className="rounded-2xl bg-surface-2 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-bold text-gold">{ret.id}</p><p className="text-sm text-muted">Order {ret.orderId} · {ret.reason}</p></div><Badge status={ret.status}>{ret.status}</Badge></div><p className="mt-2 text-sm text-muted">{ret.notes}</p></div>)}</div> : <p className="mt-3 text-muted">No return requests yet.</p>}</Card>
+                <Card className="p-6"><h3 className="font-display text-2xl font-normal">Return Requests</h3>{customerReturns.length ? <div className="mt-4 space-y-3">{customerReturns.map((ret) => <div key={ret.id} className="rounded-2xl bg-surface-2 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-bold text-fg">Return for {ret.orderId}</p><p className="text-sm text-muted">{ret.reason} · requested {new Date(ret.createdAt).toLocaleDateString()}</p></div><Badge status={ret.status}>{ret.status}</Badge></div><p className="mt-2 text-sm text-muted">{ret.notes}</p></div>)}</div> : <p className="mt-3 text-muted">No return requests yet.</p>}</Card>
                 <Card className="p-6"><h3 className="font-display text-2xl font-normal">Request a Return</h3><form onSubmit={submitReturn} className="mt-6 tw-grid gap-4"><SelectField label="Order" value={returnForm.orderId} onChange={(e) => setReturnForm({ ...returnForm, orderId: e.target.value })} required><option value="">Select order</option>{customerOrders.map((order) => <option key={order.id} value={order.id}>{order.id} — {money(order.total, settings.currency)}</option>)}</SelectField><SelectField label="Reason" value={returnForm.reason} onChange={(e) => setReturnForm({ ...returnForm, reason: e.target.value })}><option>Wrong item</option><option>Damaged item</option><option>Size or fit issue</option><option>Changed mind</option><option>Other</option></SelectField><Field as="textarea" label="Notes" value={returnForm.notes} onChange={(e) => setReturnForm({ ...returnForm, notes: e.target.value })} />{returnMessage && <p role="status" className="rounded-xl border border-line/20 bg-accent/15 p-3 text-sm">{returnMessage}</p>}<Button className="w-fit" disabled={!customerOrders.length} type="submit">Submit Return Request</Button></form></Card>
               </div>
             )}

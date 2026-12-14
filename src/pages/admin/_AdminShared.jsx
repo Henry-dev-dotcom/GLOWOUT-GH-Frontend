@@ -6,20 +6,28 @@ import { money, safeNumber } from '../../utils/helpers';
 export function AdminShell({ view, navigate, title, children }) {
   const { apiStatus, syncWithBackend } = useStore();
   const lastSync = apiStatus.lastSync ? new Date(apiStatus.lastSync).toLocaleString() : 'Not synced yet';
+  const healthy = apiStatus.connected && !apiStatus.lastError;
   return <AdminLayout view={view} navigate={navigate} title={title}>
-    <div className={`mb-4 tw-grid gap-3 rounded-2xl border p-4 text-sm md:grid-cols-[1fr_auto] md:items-center ${apiStatus.connected ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-100' : 'border-amber-300/20 bg-amber-300/10 text-amber-100'}`} role="status" aria-live="polite">
+    {healthy ? (
+      // all is well: one quiet line, so the page's own content comes first (most of all on a phone)
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 text-sm text-[#A39A91]" role="status" aria-live="polite">
+        <p><span className="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-400 align-middle" aria-hidden="true" />Up to date · {apiStatus.lastSync ? new Date(apiStatus.lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'now'}</p>
+        <button onClick={syncWithBackend} className="min-h-[44px] px-1 font-bold text-gold disabled:opacity-50" disabled={apiStatus.loading}>{apiStatus.loading ? 'Syncing…' : 'Sync now'}</button>
+      </div>
+    ) : <div className={`mb-4 tw-grid gap-3 rounded-2xl border p-4 text-sm md:grid-cols-[1fr_auto] md:items-center ${apiStatus.connected ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-100' : 'border-amber-300/20 bg-amber-300/10 text-amber-100'}`} role="status" aria-live="polite">
       <div>
         <p><strong>Backend:</strong> {apiStatus.connected ? 'Connected' : 'Local fallback'} · {apiStatus.message}</p>
         <p className="mt-1 text-xs opacity-80">Last sync: {lastSync}{apiStatus.lastError ? ` · ${apiStatus.lastError}` : ''}</p>
       </div>
-      <button onClick={syncWithBackend} className="rounded-xl border border-current px-4 py-2 font-bold disabled:opacity-50" disabled={apiStatus.loading}>{apiStatus.loading ? 'Syncing...' : 'Sync now'}</button>
-    </div>
+      <button onClick={syncWithBackend} className="min-h-[44px] rounded-xl border border-current px-4 py-2 font-bold disabled:opacity-50" disabled={apiStatus.loading}>{apiStatus.loading ? 'Syncing...' : 'Sync now'}</button>
+    </div>}
     {children}
   </AdminLayout>;
 }
 
 export function Toolbar({ children }) {
-  return <Card className="mb-6 flex flex-wrap items-end gap-4 p-4">{children}</Card>;
+  // phones: a two-column grid, the first control (usually search) across both columns
+  return <Card className="mb-6 tw-grid grid-cols-2 items-end gap-3 p-4 [&>*:first-child]:col-span-2 [&_.field]:w-full sm:flex sm:flex-wrap sm:gap-4 sm:[&>*:first-child]:col-span-1">{children}</Card>;
 }
 
 export function MiniInput(props) {
@@ -27,7 +35,7 @@ export function MiniInput(props) {
 }
 
 export function Action({ children, ...props }) {
-  return <button className="rounded-lg border border-[rgba(201,169,110,.18)] px-3 py-1.5 text-xs font-bold text-[#D9D0C7] hover:border-gold/50 hover:text-gold disabled:opacity-40" {...props}>{children}</button>;
+  return <button className="min-h-[36px] rounded-lg border border-[rgba(201,169,110,.18)] px-3 py-1.5 text-xs font-bold max-sm:min-h-[44px] max-sm:text-sm text-[#D9D0C7] hover:border-gold/50 hover:text-gold disabled:opacity-40" {...props}>{children}</button>;
 }
 
 export function Modal({ title, children, onClose, footer, wide = false }) {

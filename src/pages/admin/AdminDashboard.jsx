@@ -47,7 +47,7 @@ export function AdminDashboard({ view, navigate }) {
 
   return (
     <AdminShell view={view} navigate={navigate} title="Dashboard Overview">
-      <div className="tw-grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="tw-grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <StatCard label="Revenue" value={money(analytics.revenue, settings.currency)} hint={`${money(analytics.netRevenue, settings.currency)} net after refunds`} />
         <StatCard label="Orders" value={orders.length} hint={`${analytics.openOrders} open fulfilment tasks`} />
         <StatCard label="Products" value={products.length} hint={`${analytics.lowStock} low-stock alerts`} />
@@ -105,7 +105,7 @@ export function AdminDashboard({ view, navigate }) {
 
       <Card className="mt-6 p-6">
         <SectionTitle title="Admin Shortcuts">All core admin modules are now connected to functional pages.</SectionTitle>
-        <div className="tw-grid gap-4 md:grid-cols-2 xl:grid-cols-4">{shortcuts.map(([id,title,icon,desc]) => <button key={id} onClick={() => navigate(id)} className="rounded-2xl border border-[rgba(201,169,110,.12)] bg-surface-2 p-5 text-left transition hover:-translate-y-1 hover:border-gold/40"><div className="text-3xl">{icon}</div><h3 className="mt-3 font-display text-xl font-bold">{title}</h3><p className="mt-2 text-sm text-[#A39A91]">{desc}</p></button>)}</div>
+        <div className="tw-grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">{shortcuts.map(([id,title,icon,desc]) => <button key={id} onClick={() => navigate(id)} className="rounded-2xl border border-[rgba(201,169,110,.12)] bg-surface-2 p-5 text-left transition hover:-translate-y-1 hover:border-gold/40"><div className="text-3xl">{icon}</div><h3 className="mt-3 font-display text-xl font-bold">{title}</h3><p className="mt-2 text-sm text-[#A39A91]">{desc}</p></button>)}</div>
       </Card>
     </AdminShell>
   );

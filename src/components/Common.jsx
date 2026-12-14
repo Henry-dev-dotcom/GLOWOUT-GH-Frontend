@@ -43,12 +43,25 @@ export function Card({ children, className = '' }) {
 }
 
 // A labelled field; an error shows under its own field and is announced with it
+// Phones show the right keyboard and offer autofill when a field says what it holds; worked out from
+// the label unless the page passes its own type or autoComplete.
+function phoneHints(label = '', as) {
+  const l = String(label).toLowerCase();
+  if (/phone|momo number|whatsapp/.test(l)) return { type: 'tel', inputMode: 'tel', autoComplete: /momo/.test(l) ? 'off' : 'tel' };
+  if (/^email/.test(l)) return { autoComplete: 'email', inputMode: 'email' };
+  if (/full name|^name$|^your name/.test(l)) return { autoComplete: 'name' };
+  if (/^city$/.test(l)) return { autoComplete: 'address-level2' };
+  if (/delivery address|^address$/.test(l)) return { autoComplete: 'street-address' };
+  if (/order number/.test(l)) return { autoCapitalize: 'characters', autoCorrect: 'off', spellCheck: false };
+  return as === 'input' && /price|amount|fee|stock|threshold|rate/.test(l) ? { inputMode: 'decimal' } : {};
+}
+
 export function Field({ label, as = 'input', className = '', id, error, ...props }) {
   const Component = as;
   return (
     <label className="block" htmlFor={id}>
       <span className="label">{label}</span>
-      <Component id={id} className={`field ${className}`} aria-invalid={error ? true : undefined} {...props} />
+      <Component id={id} className={`field ${className}`} aria-invalid={error ? true : undefined} {...(as === 'input' || as === 'textarea' ? phoneHints(label, as) : {})} {...props} />
       {error && <span className="mt-1.5 block text-sm text-rose-deep" role="alert">{error}</span>}
     </label>
   );
@@ -133,7 +146,7 @@ export function StatCard({ label, value, hint, compact = false }) {
   if (compact) {
     return <Card className="p-3 sm:p-5"><p className="text-[13px] font-medium text-muted">{label}</p><p className="mt-1 text-xl text-fg sm:mt-2 sm:text-3xl">{value}</p>{hint && <p className="mt-1 text-[13px] text-muted">{hint}</p>}</Card>;
   }
-  return <Card className="p-5"><p className="text-[13px] font-medium text-muted">{label}</p><p className="mt-2 text-3xl text-fg">{value}</p>{hint && <p className="mt-1 text-sm text-muted">{hint}</p>}</Card>;
+  return <Card className="min-w-0 p-4 sm:p-5"><p className="text-[13px] font-medium text-muted">{label}</p><p className="mt-1 text-xl text-fg [overflow-wrap:anywhere] sm:mt-2 sm:text-3xl">{value}</p>{hint && <p className="mt-1 text-sm text-muted">{hint}</p>}</Card>;
 }
 
 export function EmptyState({ title, children, action }) {

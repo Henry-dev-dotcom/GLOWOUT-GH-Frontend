@@ -85,7 +85,7 @@ export function LoginPage({ navigate, mode = 'login' }) {
               <>
                 <div className="mb-6 tw-grid grid-cols-3 gap-2 rounded-2xl bg-surface-2 p-1">
                   {[['login', 'Login'], ['register', 'Register'], ['forgot', 'Forgot']].map(([id, label]) => (
-                    <button key={id} type="button" aria-pressed={activeMode === id} onClick={() => { setActiveMode(id); setMessage({ type: '', text: '' }); }} className={`rounded-xl px-3 py-2 text-sm font-bold transition ${activeMode === id ? 'bg-accent text-ink' : 'text-fg/80 hover:text-gold'}`}>{label}</button>
+                    <button key={id} type="button" aria-pressed={activeMode === id} onClick={() => { setActiveMode(id); setMessage({ type: '', text: '' }); }} className={`min-h-[44px] rounded-xl px-3 py-2 text-sm font-bold transition ${activeMode === id ? 'bg-accent text-ink' : 'text-fg/80 hover:text-gold'}`}>{label}</button>
                   ))}
                 </div>
 
@@ -99,7 +99,7 @@ export function LoginPage({ navigate, mode = 'login' }) {
                     </div>
                     {message.text && <p className={`mt-4 rounded-xl border p-3 text-sm ${noticeClass}`}>{message.text}</p>}
                     <Button className="mt-6 w-full" type="submit">Login</Button>
-                    <button type="button" onClick={() => setActiveMode('forgot')} className="mt-4 block w-full text-center text-sm text-gold">Forgot password?</button>
+                    <button type="button" onClick={() => setActiveMode('forgot')} className="mt-2 block min-h-[44px] w-full text-center text-sm text-gold">Forgot password?</button>
                     <GoogleSignInButton onCredential={handleGoogleCredential} onError={(text) => setMessage({ type: 'error', text })} />
                   </form>
                 )}
@@ -134,7 +134,7 @@ export function LoginPage({ navigate, mode = 'login' }) {
                     </div>
                     {message.text && <p className={`mt-4 rounded-xl border p-3 text-sm ${noticeClass}`}>{message.text}</p>}
                     <Button className="mt-6 w-full" type="submit">Request Reset</Button>
-                    <button type="button" onClick={() => setActiveMode('login')} className="mt-4 block w-full text-center text-sm text-gold">Back to login</button>
+                    <button type="button" onClick={() => setActiveMode('login')} className="mt-2 block min-h-[44px] w-full text-center text-sm text-gold">Back to login</button>
                   </form>
                 )}
               </>

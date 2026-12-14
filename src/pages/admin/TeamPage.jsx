@@ -47,7 +47,7 @@ export function TeamPage({ view, navigate }) {
 
   return (
     <AdminShell view={view} navigate={navigate} title="Team & Access">
-      <div className="tw-grid gap-4 md:grid-cols-3">
+      <div className="tw-grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
         <StatCard label="People on the team" value={team.length} />
         <StatCard label="Active" value={team.filter((u) => u.active !== false).length} />
         <StatCard label="Owners" value={owners.length} />

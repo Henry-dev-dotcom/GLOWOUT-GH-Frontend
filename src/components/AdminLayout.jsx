@@ -34,11 +34,11 @@ export function AdminLayout({ view, navigate, title, children }) {
       <div className="lg:pl-72">
         <header className="sticky top-0 z-30 border-b border-[rgba(201,169,110,.12)] bg-ink/90 px-4 py-4 backdrop-blur-xl lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><p className="section-eyebrow">Admin</p><h1 className="font-display text-3xl font-bold">{title}</h1></div>
-            <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => navigate('home')}>View Store</Button><Button variant="ghost" onClick={() => navigate('admin.dashboard')}>Dashboard</Button>{currentUser && <Button variant="ghost" onClick={() => { logout(); navigate('login'); }}>Logout</Button>}</div>
+            <div><p className="section-eyebrow">Admin</p><h1 className="font-display text-2xl font-bold sm:text-3xl">{title}</h1></div>
+            <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => navigate('home')}>View Store</Button><span className="hidden lg:inline-flex"><Button variant="ghost" onClick={() => navigate('admin.dashboard')}>Dashboard</Button></span>{currentUser && <Button variant="ghost" onClick={() => { logout(); navigate('login'); }}>Logout</Button>}</div>
           </div>
-          <div className="mt-4 flex gap-2 overflow-x-auto pb-1 lg:hidden">
-            {nav.map(([id, label, icon]) => <button key={id} onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} className={`shrink-0 rounded-full px-4 py-2 text-sm ${view === id ? 'bg-gold text-ink' : 'bg-surface-2 text-[#D9D0C7]'}`}>{icon} {label}</button>)}
+          <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1 lg:hidden">
+            {nav.map(([id, label, icon]) => <button key={id} onClick={() => navigate(id)} aria-current={view === id ? 'page' : undefined} ref={view === id ? (el) => el?.scrollIntoView({ block: 'nearest', inline: 'center' }) : undefined} className={`min-h-[44px] shrink-0 rounded-full px-4 py-2 text-sm ${view === id ? 'bg-gold text-ink' : 'bg-surface-2 text-[#D9D0C7]'}`}>{icon} {label}</button>)}
           </div>
         </header>
         <main id="admin-main" className="p-4 pb-24 lg:p-8">{children}</main>

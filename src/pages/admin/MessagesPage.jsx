@@ -50,7 +50,7 @@ export function MessagesPage({ view, navigate }) {
 
   return (
     <AdminShell view={view} navigate={navigate} title="Messages">
-      <div className="tw-grid gap-4 md:grid-cols-3">
+      <div className="tw-grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
         <StatCard label="New" value={messages.filter((m) => m.status === 'NEW').length} />
         <StatCard label="Waiting for a reply" value={messages.filter((m) => m.status === 'NEW' || m.status === 'READ').length} />
         <StatCard label="Reviews" value={messages.filter(isReview).length} />

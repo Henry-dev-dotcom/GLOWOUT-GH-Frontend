@@ -91,7 +91,7 @@ export function BlogPage({ navigate, params = {} }) {
               <span className="label">Category</span>
               <div className="flex flex-wrap gap-2">
                 {categories.map((item) => (
-                  <button key={item} onClick={() => setCategory(item)} className={`rounded-full border px-4 py-2 text-sm font-bold ${category === item ? 'border-fg bg-accent text-ink' : 'border-line/15 text-fg/80 hover:text-gold'}`}>{item}</button>
+                  <button key={item} onClick={() => setCategory(item)} className={`min-h-[44px] rounded-full border px-4 py-2 text-sm font-bold ${category === item ? 'border-fg bg-accent text-ink' : 'border-line/15 text-fg/80 hover:text-gold'}`}>{item}</button>
                 ))}
               </div>
             </div>
@@ -120,7 +120,7 @@ export function BlogPage({ navigate, params = {} }) {
                       <Badge>{post.category}</Badge>
                       <h3 className="mt-3 font-display text-2xl font-normal">{post.title}</h3>
                       <p className="mt-3 leading-7 text-muted">{post.excerpt}</p>
-                      <button onClick={() => navigate('blog', { post: post.id })} className="mt-4 text-sm font-bold text-gold hover:text-gold-bright">Read more →</button>
+                      <button onClick={() => navigate('blog', { post: post.id })} className="mt-2 inline-flex min-h-[44px] items-center text-sm font-bold text-gold hover:text-gold-bright">Read more →</button>
                     </div>
                   </Card>
                 </Reveal>

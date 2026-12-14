@@ -86,7 +86,7 @@ export function OrdersManager({ view, navigate }) {
 
   return (
     <AdminShell view={view} navigate={navigate} title="Orders Manager">
-      <div className="tw-grid gap-4 md:grid-cols-4">
+      <div className="tw-grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <StatCard label="Filtered Orders" value={filtered.length} />
         <StatCard label="Open" value={openOrders} />
         <StatCard label="Delivered" value={filtered.filter((o) => o.status === 'delivered').length} />
@@ -114,8 +114,8 @@ export function OrdersManager({ view, navigate }) {
             <td><p className="font-bold text-white">{o.id}</p><p className="text-xs text-[#A39A91]">{new Date(o.createdAt).toLocaleString()}</p></td>
             <td>{o.customer?.name}<p className="text-xs text-[#A39A91]">{o.customer?.email}</p><p className="text-xs text-[#A39A91]">{o.customer?.phone}</p></td>
             <td>{money(o.total, settings.currency)}</td>
-            <td><select className="field py-2" value={o.status} onChange={(e) => updateOrder(o.id, { status: e.target.value })}>{statuses.map((s) => <option key={s}>{s}</option>)}</select></td>
-            <td><select className="field py-2" value={o.paymentStatus || (o.paid ? 'paid' : 'unpaid')} onChange={(e) => updateOrder(o.id, { paymentStatus: e.target.value })}>{paymentStatuses.map((s) => <option key={s}>{s}</option>)}</select><p className="text-xs text-[#A39A91]">{o.paymentMethod}</p></td>
+            <td><select aria-label={`Status of ${o.id}`} className="field min-w-[9.5rem] py-2" value={o.status} onChange={(e) => updateOrder(o.id, { status: e.target.value })}>{statuses.map((s) => <option key={s}>{s}</option>)}</select></td>
+            <td><select aria-label={`Payment of ${o.id}`} className="field min-w-[9.5rem] py-2" value={o.paymentStatus || (o.paid ? 'paid' : 'unpaid')} onChange={(e) => updateOrder(o.id, { paymentStatus: e.target.value })}>{paymentStatuses.map((s) => <option key={s}>{s}</option>)}</select><p className="text-xs text-[#A39A91]">{o.paymentMethod}</p></td>
             <td><MiniInput placeholder="Courier" value={o.courier || ''} onChange={(e) => updateOrder(o.id, { courier: e.target.value })} /><MiniInput placeholder="Tracking" value={o.trackingCode || ''} onChange={(e) => updateOrder(o.id, { trackingCode: e.target.value })} /></td>
             <td><div className="flex flex-wrap gap-2"><Action onClick={() => setActiveOrderId(o.id)}>Details</Action><Action onClick={() => setInvoiceOrderId(o.id)}>Invoice</Action><Action onClick={() => navigate('tracking', { order: o.id })}>Track</Action><ConfirmButton message="Delete order?" onConfirm={() => deleteOrder(o.id)}>Delete</ConfirmButton></div></td>
           </tr>)}</tbody>

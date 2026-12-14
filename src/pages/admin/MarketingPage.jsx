@@ -47,7 +47,7 @@ export function MarketingPage({ view, navigate }) {
 
   return (
     <AdminShell view={view} navigate={navigate} title="Marketing Manager">
-      <div className="tw-grid gap-4 md:grid-cols-4">
+      <div className="tw-grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <StatCard label="Campaigns" value={campaigns.length} />
         <StatCard label="Active" value={campaigns.filter((c) => campaignStatus(c) === 'active').length} />
         <StatCard label="Scheduled" value={campaigns.filter((c) => campaignStatus(c) === 'scheduled').length} />

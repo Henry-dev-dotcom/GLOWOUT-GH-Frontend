@@ -76,3 +76,20 @@
 .theme-admin .status-move { background: rgba(56,189,248,.1); color: #7dd3fc; border-color: rgba(56,189,248,.2); }
 .theme-admin .status-stop { background: rgba(212,120,138,.1); color: #f0a6b4; border-color: rgba(212,120,138,.2); }
 .theme-admin .status-info { background: rgba(201,169,110,.1); color: #c9a96e; border-color: rgba(201,169,110,.2); }
+
+/* form text at 16px everywhere: below that, iPhones zoom the page in when a field is tapped.
+   input.field outranks the kit's .field rule */
+input.field, select.field, textarea.field { font-size: 16px; }
+
+/* checkboxes and radios big enough to hit with a thumb */
+input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; flex: none; accent-color: var(--accent, #c9a96e); }
+/* sideways tab rows scroll by swipe without a scrollbar line */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* phones and tablets: footer links and the logo get a full thumb-sized hit area */
+@media (max-width: 1023px), (pointer: coarse) {
+  .footer__col li a { display: inline-flex; align-items: center; min-height: 44px; }
+  .footer__col li { margin-block: 0 !important; }
+  a.nav__logo, .footer__legal a { display: inline-flex; align-items: center; min-height: 44px; }
+}
