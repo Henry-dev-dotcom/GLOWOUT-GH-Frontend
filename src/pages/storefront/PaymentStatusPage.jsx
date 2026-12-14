@@ -56,22 +56,22 @@ export function PaymentStatusPage({ navigate, params = {} }) {
     <>
       <PageHero eyebrow="Payment Status" title={title}>We confirm every payment before dispatch. Your order status updates here and in your account.</PageHero>
       <section className="pb-16">
-        <div className="container-lux grid gap-8 lg:grid-cols-[1fr_360px]">
+        <div className="container-lux tw-grid gap-8 lg:grid-cols-[1fr_360px]">
           <Reveal>
           <Card className="p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <div><p className="section-eyebrow">Order</p><h2 className="mt-2 font-display text-3xl font-bold">{order.id}</h2></div>
+              <div><p className="section-eyebrow">Order</p><h2 className="mt-2 font-display text-3xl font-normal">{order.id}</h2></div>
               <Badge status={current === 'verifying' ? 'pending' : current}>
                 {current === 'verifying' ? <span className="inline-flex items-center gap-1.5"><Loader2 size={12} className="animate-spin" /> checking</span> : current}
               </Badge>
             </div>
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
-              <div className="rounded-2xl border border-[rgba(201,169,110,.12)] bg-surface-2 p-5"><p className="label">Amount</p><p className="font-display text-2xl font-bold text-gold">{money(order.total, settings.currency)}</p></div>
-              <div className="rounded-2xl border border-[rgba(201,169,110,.12)] bg-surface-2 p-5"><p className="label">Method</p><p className="font-bold text-white">{order.paymentMethod}</p></div>
-              <div className="rounded-2xl border border-[rgba(201,169,110,.12)] bg-surface-2 p-5"><p className="label">Reference</p><p className="break-all font-bold text-white">{referenceLabel}</p></div>
+            <div className="mt-8 tw-grid gap-4 md:grid-cols-3">
+              <div className="rounded-2xl border border-line/15 bg-surface-2 p-5"><p className="label">Amount</p><p className="font-display text-2xl font-normal text-gold">{money(order.total, settings.currency)}</p></div>
+              <div className="rounded-2xl border border-line/15 bg-surface-2 p-5"><p className="label">Method</p><p className="font-bold text-fg">{order.paymentMethod}</p></div>
+              <div className="rounded-2xl border border-line/15 bg-surface-2 p-5"><p className="label">Reference</p><p className="break-all font-bold text-fg">{referenceLabel}</p></div>
             </div>
 
-            <div className="mt-8 rounded-2xl border border-gold/20 bg-gold/10 p-5 text-sm leading-7 text-gold-light">
+            <div className="mt-8 rounded-2xl border border-line/20 bg-accent/15 p-5 text-sm leading-7 text-gold">
               {current === 'verifying' ? 'Please wait while we confirm your payment with Paystack. This usually takes a few seconds.'
                 : current === 'paid' ? 'Your payment has been confirmed. We are preparing your order for dispatch.'
                 : current === 'failed' ? 'Your payment could not be confirmed. You have not been charged for a failed transaction — you can try again or contact us for help.'
@@ -88,19 +88,19 @@ export function PaymentStatusPage({ navigate, params = {} }) {
 
           <Reveal delay={120}>
           <Card className="h-fit p-6">
-            <h3 className="font-display text-2xl font-bold">Payment Checklist</h3>
-            <div className="mt-5 space-y-3 text-sm text-[#C8BAD0]">
-              <p className="flex items-center gap-2"><CheckCircle2 size={16} className="shrink-0 text-emerald-300" /> Order has been created</p>
+            <h3 className="font-display text-2xl font-normal">Payment Checklist</h3>
+            <div className="mt-5 space-y-3 text-sm text-fg/80">
+              <p className="flex items-center gap-2"><CheckCircle2 size={16} className="shrink-0 text-emerald-800" /> Order has been created</p>
               <p className="flex items-center gap-2">
-                {current === 'paid' ? <><CheckCircle2 size={16} className="shrink-0 text-emerald-300" /> Payment verified</>
+                {current === 'paid' ? <><CheckCircle2 size={16} className="shrink-0 text-emerald-800" /> Payment verified</>
                   : current === 'failed' ? <><AlertCircle size={16} className="shrink-0 text-rose-light" /> Payment not confirmed</>
                   : <><Loader2 size={16} className="shrink-0 animate-spin text-gold" /> Payment verification in progress</>}
               </p>
               <p className="flex items-center gap-2">
-                {current === 'paid' ? <><Circle size={16} className="shrink-0 text-[#564869]" /> Preparing for dispatch</> : <><Circle size={16} className="shrink-0 text-[#564869]" /> Dispatch after payment confirmation</>}
+                {current === 'paid' ? <><Circle size={16} className="shrink-0 text-muted" /> Preparing for dispatch</> : <><Circle size={16} className="shrink-0 text-muted" /> Dispatch after payment confirmation</>}
               </p>
             </div>
-            <div className="mt-6 grid gap-3">
+            <div className="mt-6 tw-grid gap-3">
               <Button variant="outline" onClick={() => navigate('tracking', { order: order.id })}>Track Order</Button>
               <Button variant="ghost" onClick={() => navigate('shop')}>Continue Shopping</Button>
             </div>

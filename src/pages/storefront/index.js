@@ -1,4 +1,4 @@
-export { HomePage } from './HomePage.jsx';
+export { HomePage, HomeClosing } from './HomePage.jsx';
 export { CategoriesPage } from './CategoriesPage.jsx';
 export { ShopPage } from './ShopPage.jsx';
 export { ProductDetailPage } from './ProductDetailPage.jsx';

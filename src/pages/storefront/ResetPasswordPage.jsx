@@ -22,7 +22,7 @@ export function ResetPasswordPage({ navigate, params = {} }) {
   }
 
   const noticeClass = message.type === 'success'
-    ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
+    ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-800'
     : 'border-rose/20 bg-rose/10 text-rose-light';
 
   return (
@@ -33,20 +33,20 @@ export function ResetPasswordPage({ navigate, params = {} }) {
           <Card className="w-full max-w-md p-7">
             {!token ? (
               <div>
-                <h3 className="font-display text-2xl font-bold">Invalid reset link</h3>
-                <p className="mt-2 text-sm leading-6 text-[#8A7A98]">This link is missing its reset token. Please request a new password reset from the login page.</p>
+                <h3 className="font-display text-2xl font-normal">Invalid reset link</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">This link is missing its reset token. Please request a new password reset from the login page.</p>
                 <Button className="mt-6 w-full" onClick={() => navigate('forgot-password')}>Request a new link</Button>
               </div>
             ) : done ? (
               <div>
-                <h3 className="font-display text-2xl font-bold">Password updated</h3>
-                <p className="mt-2 text-sm leading-6 text-[#8A7A98]">You can now sign in with your new password.</p>
+                <h3 className="font-display text-2xl font-normal">Password updated</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">You can now sign in with your new password.</p>
                 <Button className="mt-6 w-full" onClick={() => navigate('login')}>Go to login</Button>
               </div>
             ) : (
               <form onSubmit={submit}>
-                <h3 className="font-display text-3xl font-bold">Reset password</h3>
-                <p className="mt-2 text-sm leading-6 text-[#8A7A98]">Enter and confirm your new password below.</p>
+                <h3 className="font-display text-3xl font-normal">Reset password</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">Enter and confirm your new password below.</p>
                 <div className="mt-6 space-y-4">
                   <Field label="New Password" type="password" value={form.newPassword} onChange={(e) => setForm({ ...form, newPassword: e.target.value })} required />
                   <Field label="Confirm New Password" type="password" value={form.confirmPassword} onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })} required />

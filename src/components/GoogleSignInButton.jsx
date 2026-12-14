@@ -74,9 +74,9 @@ export function GoogleSignInButton({ onCredential, onError }) {
   return (
     <div className="mt-6">
       <div className="mb-4 flex items-center gap-3">
-        <span className="h-px flex-1 bg-[rgba(201,169,110,.18)]" />
-        <span className="text-xs uppercase tracking-wider text-[#8A7A98]">or</span>
-        <span className="h-px flex-1 bg-[rgba(201,169,110,.18)]" />
+        <span className="h-px flex-1 bg-surface-2" />
+        <span className="text-xs uppercase tracking-wider text-muted">or</span>
+        <span className="h-px flex-1 bg-surface-2" />
       </div>
       <div className="flex justify-center" ref={containerRef} />
       {failed && <p className="mt-3 text-center text-sm text-rose-light">Google sign-in is unavailable right now.</p>}

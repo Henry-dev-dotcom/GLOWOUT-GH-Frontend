@@ -14,7 +14,7 @@ export function FloatingWhatsApp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-bold text-white shadow-xl transition hover:scale-105 lg:bottom-6 lg:right-6"
+      className="fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-bold text-fg shadow-xl transition hover:scale-105 lg:bottom-6 lg:right-6"
     >
       <MessageCircle size={22} strokeWidth={2.4} />
       <span className="hidden sm:inline">Chat</span>
@@ -36,7 +36,7 @@ export function WhatsAppOrderButton({ product, className = '' }) {
       href={whatsappLink(settings.whatsapp, message)}
       target="_blank"
       rel="noopener noreferrer"
-      className={`btn inline-flex items-center justify-center gap-2 bg-[#25D366] text-white hover:brightness-110 ${className}`}
+      className={`btn inline-flex items-center justify-center gap-2 bg-[#25D366] text-fg hover:brightness-110 ${className}`}
     >
       <MessageCircle size={18} strokeWidth={2.4} />
       Order via WhatsApp

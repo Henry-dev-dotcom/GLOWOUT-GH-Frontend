@@ -16,7 +16,7 @@ const policyBlocks = [
 ];
 
 export function ReturnsPolicyPage({ navigate }) {
-  const { upsertReturn } = useStore();
+  const { upsertReturn, settings } = useStore();
   const [form, setForm] = useState({ orderId: '', customer: '', reason: 'Wrong item received', refundAmount: '', notes: '' });
   const [message, setMessage] = useState('');
 
@@ -28,24 +28,24 @@ export function ReturnsPolicyPage({ navigate }) {
       return;
     }
     const created = upsertReturn({ ...form, status: 'requested', refundAmount: Number(form.refundAmount || 0) });
-    setMessage(`Return request ${created.id} has been created for admin review.`);
+    setMessage(`Return request ${created.id} is in. We will contact you about it by email.`);
     setForm({ orderId: '', customer: '', reason: 'Wrong item received', refundAmount: '', notes: '' });
   }
 
   return (
     <>
-      <PageHero eyebrow="Returns & Exchanges" title="A clear return process for confident shopping.">
-        Submit a return request, understand eligibility and follow the status from review to final decision.
+      <PageHero eyebrow="Returns" title="Returns and exchanges">
+        Check what can come back, send a return request and follow it until it is settled.
       </PageHero>
 
       <section className="pb-16">
-        <div className="container-lux grid gap-5 md:grid-cols-4">
+        <div className="container-lux tw-grid gap-5 md:grid-cols-4">
           {steps.map(([num, title, body], i) => (
             <Reveal key={num} delay={i * 70}>
               <Card className="p-6 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gold font-black text-ink">{num}</div>
-                <h3 className="mt-5 font-display text-xl font-bold">{title}</h3>
-                <p className="mt-3 leading-7 text-[#8A7A98]">{body}</p>
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent font-black text-ink">{num}</div>
+                <h3 className="mt-5 font-display text-xl font-normal">{title}</h3>
+                <p className="mt-3 leading-7 text-muted">{body}</p>
               </Card>
             </Reveal>
           ))}
@@ -53,16 +53,16 @@ export function ReturnsPolicyPage({ navigate }) {
       </section>
 
       <section className="pb-16">
-        <div className="container-lux grid gap-8 lg:grid-cols-[1fr_.9fr]">
+        <div className="container-lux tw-grid gap-8 lg:grid-cols-[1fr_.9fr]">
           <Card className="p-7">
             <p className="section-eyebrow">Request Form</p>
             <h2 className="heading-md mt-3">Start a return request.</h2>
-            <form onSubmit={submit} className="mt-6 grid gap-4">
-              <div className="grid gap-4 md:grid-cols-2">
+            <form onSubmit={submit} className="mt-6 tw-grid gap-4">
+              <div className="tw-grid gap-4 md:grid-cols-2">
                 <Field label="Order number" value={form.orderId} onChange={(e) => update('orderId', e.target.value)} placeholder="GH-1001" />
                 <Field label="Customer name" value={form.customer} onChange={(e) => update('customer', e.target.value)} placeholder="Your full name" />
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="tw-grid gap-4 md:grid-cols-2">
                 <SelectField label="Return reason" value={form.reason} onChange={(e) => update('reason', e.target.value)}>
                   <option>Wrong item received</option>
                   <option>Damaged item</option>
@@ -73,7 +73,7 @@ export function ReturnsPolicyPage({ navigate }) {
                 <Field label={`Requested amount (${settings.currency})`} type="number" value={form.refundAmount} onChange={(e) => update('refundAmount', e.target.value)} placeholder="0.00" />
               </div>
               <Field label="Notes" as="textarea" rows="5" value={form.notes} onChange={(e) => update('notes', e.target.value)} placeholder="Tell us what happened and what resolution you prefer." />
-              {message && <div className="rounded-2xl border border-gold/30 bg-gold/10 p-4 text-gold">{message}</div>}
+              {message && <div className="rounded-2xl border border-line/20 bg-accent/15 p-4 text-gold">{message}</div>}
               <div className="flex flex-wrap gap-3">
                 <Button type="submit">Submit Return Request</Button>
                 <Button type="button" variant="outline" onClick={() => navigate('tracking')}>Track Order</Button>
@@ -84,9 +84,9 @@ export function ReturnsPolicyPage({ navigate }) {
           <div className="space-y-5">
             {policyBlocks.map(([title, items]) => (
               <Card key={title} className="p-6">
-                <h3 className="font-display text-2xl font-bold text-gold">{title}</h3>
+                <h3 className="font-display text-2xl font-normal text-gold">{title}</h3>
                 <ul className="mt-4 space-y-3">
-                  {items.map((item) => <li key={item} className="flex gap-3 text-[#C8BAD0]"><span className="text-gold">•</span><span>{item}</span></li>)}
+                  {items.map((item) => <li key={item} className="flex gap-3 text-fg/80"><span className="text-gold">•</span><span>{item}</span></li>)}
                 </ul>
               </Card>
             ))}
@@ -96,11 +96,11 @@ export function ReturnsPolicyPage({ navigate }) {
 
       <section className="pb-20">
         <div className="container-lux">
-          <Card className="grid gap-8 overflow-hidden p-8 md:grid-cols-[1fr_auto] md:items-center">
+          <Card className="tw-grid gap-8 overflow-hidden p-8 md:grid-cols-[1fr_auto] md:items-center">
             <div>
               <p className="section-eyebrow">Already submitted a request?</p>
               <h2 className="heading-md mt-3">Check your return status any time.</h2>
-              <p className="mt-4 max-w-2xl leading-8 text-[#8A7A98]">Your order number is all you need to follow a return from submission to refund or exchange.</p>
+              <p className="mt-4 max-w-2xl leading-8 text-muted">Your order number is all you need to follow a return from submission to refund or exchange.</p>
             </div>
             <Button onClick={() => navigate('tracking')}>Track Your Order</Button>
           </Card>

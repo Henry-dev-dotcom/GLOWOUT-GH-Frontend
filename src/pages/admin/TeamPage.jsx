@@ -52,7 +52,7 @@ export function TeamPage({ view, navigate }) {
 
   return (
     <AdminShell view={view} navigate={navigate} title="Team & Access">
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="tw-grid gap-4 md:grid-cols-4">
         <StatCard label="Team Users" value={team.length} />
         <StatCard label="Active" value={team.filter((user) => user.active !== false).length} />
         <StatCard label="Owners" value={team.filter((user) => user.role === 'Owner').length} />
@@ -64,21 +64,21 @@ export function TeamPage({ view, navigate }) {
         <Button variant="ghost" onClick={() => savePermissions(defaultPermissions)}>Reset Permissions</Button>
       </Toolbar>
 
-      <div className="grid gap-6 xl:grid-cols-[420px_1fr]">
+      <div className="tw-grid gap-6 xl:grid-cols-[420px_1fr]">
         <Card className="p-5">
           <h2 className="font-display text-2xl font-bold">{draft.id ? 'Edit Team Member' : 'Add Team Member'}</h2>
           <form onSubmit={saveUser} className="mt-5 space-y-4">
             <Field label="Full Name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
             <Field label="Email" type="email" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} />
             <SelectField label="Role" value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value })}>{roles.map((role) => <option key={role}>{role}</option>)}</SelectField>
-            <label className="flex gap-2 text-sm text-[#C8BAD0]"><input type="checkbox" checked={draft.active !== false} onChange={(e) => setDraft({ ...draft, active: e.target.checked })} /> Active account</label>
-            <div className="rounded-2xl bg-surface-2 p-4 text-sm text-[#8A7A98]">New team members receive their login details from the store owner. Passwords should be changed after first sign-in.</div>
+            <label className="flex gap-2 text-sm text-[#D9D0C7]"><input type="checkbox" checked={draft.active !== false} onChange={(e) => setDraft({ ...draft, active: e.target.checked })} /> Active account</label>
+            <div className="rounded-2xl bg-surface-2 p-4 text-sm text-[#A39A91]">New team members receive their login details from the store owner. Passwords should be changed after first sign-in.</div>
             <div className="flex gap-2"><Button type="submit">Save User</Button><Button type="button" variant="ghost" onClick={() => setDraft({ name: '', email: '', role: 'Support', active: true })}>Clear</Button></div>
           </form>
         </Card>
 
         <Card className="overflow-x-auto p-0">
-          <table className="admin-table"><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Permissions</th><th>Actions</th></tr></thead><tbody>{team.map((user) => <tr key={user.id}><td><p className="font-bold text-white">{user.name}</p><p className="text-xs text-[#8A7A98]">{user.email}</p></td><td>{user.role}</td><td><Badge status={user.active !== false ? 'active' : 'hidden'}>{user.active !== false ? 'Active' : 'Disabled'}</Badge></td><td>{(permissionsByRole[user.role] || []).length} permissions</td><td><div className="flex flex-wrap gap-2"><Action onClick={() => setDraft(user)}>Edit</Action><Action onClick={() => upsertTeamUser({ ...user, active: user.active === false })}>{user.active === false ? 'Enable' : 'Disable'}</Action><ConfirmButton message="Remove this team user?" onConfirm={() => deleteTeamUser(user.id)} disabled={user.role === 'Owner'}>Remove</ConfirmButton></div></td></tr>)}</tbody></table>
+          <table className="admin-table"><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Permissions</th><th>Actions</th></tr></thead><tbody>{team.map((user) => <tr key={user.id}><td><p className="font-bold text-white">{user.name}</p><p className="text-xs text-[#A39A91]">{user.email}</p></td><td>{user.role}</td><td><Badge status={user.active !== false ? 'active' : 'hidden'}>{user.active !== false ? 'Active' : 'Disabled'}</Badge></td><td>{(permissionsByRole[user.role] || []).length} permissions</td><td><div className="flex flex-wrap gap-2"><Action onClick={() => setDraft(user)}>Edit</Action><Action onClick={() => upsertTeamUser({ ...user, active: user.active === false })}>{user.active === false ? 'Enable' : 'Disable'}</Action><ConfirmButton message="Remove this team user?" onConfirm={() => deleteTeamUser(user.id)} disabled={user.role === 'Owner'}>Remove</ConfirmButton></div></td></tr>)}</tbody></table>
         </Card>
       </div>
 

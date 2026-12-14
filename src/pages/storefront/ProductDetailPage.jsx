@@ -1,161 +1,145 @@
-import { useMemo, useState } from 'react';
-import { Heart } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Heart, Minus, Plus } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
-import { Badge, Button, Card, EmptyState, PageHero, ProductCard, Reveal } from '../../components/Common';
+import { Button, EmptyState, Link, ProductCard, imgSrc } from '../../components/Common';
 import { WhatsAppOrderButton } from '../../components/WhatsAppButton';
 import { money, safeNumber } from '../../utils/helpers';
 
-const tabs = ['Overview', 'Details', 'Shipping', 'Reviews'];
+// How to keep each range: general care, by category, shown under the buy box.
+const CARE = {
+  wigs: 'Detangle from the ends up with a wide-tooth comb. Wash with sulphate-free shampoo every 10 to 14 wears, air-dry on a stand and keep heat under 180°C.',
+  perfumes: 'Keep the bottle closed, upright and out of the sun and the bathroom steam. Spray on pulse points after moisturising; it lasts longer on moisturised skin.',
+  skincare: 'Patch-test on the inner arm for 24 hours first. Close the cap after each use and keep it away from heat. Use sunscreen by day with any acid or vitamin C.',
+  bodycare: 'Apply to damp skin after a bath to seal in moisture. Store below 30°C; an oil that turns cloudy in the cold clears again at room temperature.'
+};
 
 export function ProductDetailPage({ navigate, params }) {
   const { products, categories, addToCart, toggleWishlist, wishlist, settings } = useStore();
   const product = products.find((p) => p.slug === params.product || p.id === params.product);
-  const [image, setImage] = useState(product?.images?.[0]);
+  const images = product?.images?.length ? product.images : (product?.image ? [product.image] : []);
+  const [image, setImage] = useState(images[0]);
   const [qty, setQty] = useState(1);
-  const [activeTab, setActiveTab] = useState('Overview');
+  const [added, setAdded] = useState(false);
+  useEffect(() => { setImage(images[0]); setQty(1); setAdded(false); }, [product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const related = useMemo(() => products
-    .filter((p) => p.id !== product?.id && p.available && (p.category === product?.category || p.featured))
+    .filter((p) => p.id !== product?.id && p.available && p.category === product?.category)
+    .concat(products.filter((p) => p.id !== product?.id && p.available && p.category !== product?.category && p.featured))
     .slice(0, 4), [products, product]);
   const category = categories.find((c) => c.slug === product?.category);
 
-  if (!product) return <EmptyState title="Product not found">No product is available yet.</EmptyState>;
-
-  function addSelectedToCart() {
-    addToCart(product.id, qty);
+  if (!product) {
+    return <EmptyState title="We could not find that product" action={<Button onClick={() => navigate('shop')}>See every product</Button>}>It may have sold out or moved. The shop lists everything in stock.</EmptyState>;
   }
 
-  function buyNow() {
-    addToCart(product.id, qty);
-    navigate('checkout');
-  }
+  const stock = safeNumber(product.stock);
+  const inStock = product.available && stock > 0;
+  const low = inStock && stock <= safeNumber(settings.lowStockThreshold, 5);
+  const liked = wishlist.includes(product.id);
+  const free = safeNumber(settings.freeDeliveryThreshold);
+
+  function add() { addToCart(product.id, qty); setAdded(true); }
+  function buyNow() { addToCart(product.id, qty); navigate('checkout'); }
+
+  const specs = [
+    ['Brand', product.brand],
+    ['Range', category?.name || product.category],
+    ['Item code', product.sku],
+    ['Rating', product.reviews ? `${safeNumber(product.rating).toFixed(1)} of 5, from ${product.reviews} reviews` : 'No reviews yet'],
+    ['Delivery', `${money(settings.deliveryFee, settings.currency)} standard, ${money(settings.expressDeliveryFee, settings.currency)} express${free ? `, free over ${money(free, settings.currency)}` : ''}`],
+    ['Returns', 'Unopened items, requested from your account']
+  ];
 
   return (
     <>
-      <PageHero eyebrow={category?.name || product.category} title={product.name}>{product.description}</PageHero>
-      <section className="pb-16">
-        <div className="container-lux grid gap-10 lg:grid-cols-2">
-          <div>
-            <div className="relative h-[360px] rounded-3xl border border-[rgba(201,169,110,.12)] bg-surface-2 product-image sm:h-[440px] lg:h-[520px]" style={{ backgroundImage: `url(${image || product.images?.[0]})` }}>
-              {product.badge && <div className="absolute left-5 top-5"><Badge>{product.badge}</Badge></div>}
+      <nav aria-label="Breadcrumb" className="container-lux pt-6 text-sm text-muted">
+        <Link to="shop" navigate={navigate} className="inline-flex min-h-[44px] items-center hover:text-fg">Shop</Link>
+        <span className="px-2" aria-hidden="true">/</span>
+        <Link to="shop" params={{ category: product.category }} navigate={navigate} className="inline-flex min-h-[44px] items-center hover:text-fg">{category?.name || product.category}</Link>
+      </nav>
+
+      <section className="pb-16 pt-4">
+        <div className="container-lux tw-grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-16">
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-surface-2">
+              {image && <img src={imgSrc(image, 1200)} alt={product.name} className="img-cover" fetchPriority="high" />}
+              {product.badge && <span className="absolute left-4 top-4 rounded-full bg-surface-1 px-3 py-1 text-[13px] font-medium">{product.badge}</span>}
             </div>
-            <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
-              {product.images?.map((img) => (
-                <button
-                  key={img}
-                  onClick={() => setImage(img)}
-                  className={`h-24 w-24 shrink-0 rounded-xl border product-image ${image === img ? 'border-gold' : 'border-gold/20'}`}
-                  style={{ backgroundImage: `url(${img})` }}
-                  aria-label="Change product image"
-                />
-              ))}
-            </div>
+            {images.length > 1 && (
+              <div className="mt-3 flex gap-3">
+                {images.map((img, i) => (
+                  <button key={img} type="button" onClick={() => setImage(img)} aria-pressed={image === img} aria-label={`Photo ${i + 1} of ${images.length}`}
+                    className={`h-24 w-20 shrink-0 overflow-hidden rounded-xl border-2 ${image === img ? 'border-fg' : 'border-transparent'}`}>
+                    <img src={imgSrc(img, 200)} alt="" className="img-cover" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Badge>{product.brand}</Badge>
-              <span className="text-sm text-[#8A7A98]">SKU: {product.sku}</span>
-              <span className="text-sm text-[#8A7A98]">★ {product.rating} ({product.reviews} reviews)</span>
+            <p className="text-muted">{product.brand}</p>
+            <h1 className="heading-lg mt-2">{product.name}</h1>
+            <div className="mt-5 flex flex-wrap items-baseline gap-3">
+              <span className="text-[28px]">{money(product.price, settings.currency)}</span>
+              {product.wasPrice > 0 && <span className="text-muted line-through">{money(product.wasPrice, settings.currency)}</span>}
             </div>
-            <h2 className="mt-5 font-display text-4xl font-bold">{product.name}</h2>
-            <p className="mt-4 text-lg leading-8 text-[#C8BAD0]">{product.description}</p>
-            <div className="mt-6 flex items-center gap-4">
-              <span className="text-3xl font-bold text-gold">{money(product.price, settings.currency)}</span>
-              {product.wasPrice > 0 && <span className="text-[#564869] line-through">{money(product.wasPrice, settings.currency)}</span>}
-            </div>
+            <p className={`mt-2 text-sm ${inStock ? (low ? 'text-rose-deep' : 'text-emerald-800') : 'text-muted'}`}>
+              {inStock ? (low ? `Only ${stock} left` : 'In stock, ready to dispatch') : 'Sold out'}
+            </p>
+            <p className="mt-6 max-w-[60ch] text-lg leading-8 text-fg/80">{product.description}</p>
 
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              <Card className="p-4"><p className="text-sm text-[#8A7A98]">Availability</p><p className="font-bold">{product.available && product.stock > 0 ? 'In stock' : 'Unavailable'}</p></Card>
-              <Card className="p-4"><p className="text-sm text-[#8A7A98]">Stock</p><p className="font-bold">{product.stock} units</p></Card>
-              <Card className="p-4"><p className="text-sm text-[#8A7A98]">Category</p><p className="font-bold">{category?.name || product.category}</p></Card>
-            </div>
-
-            <Card className="mt-6 p-4">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-sm font-semibold text-white">Quantity</p>
-                  <p className="text-sm text-[#8A7A98]">Maximum available: {product.stock}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button variant="ghost" disabled={qty <= 1} onClick={() => setQty((value) => Math.max(1, value - 1))}>−</Button>
-                  <span className="min-w-12 rounded-xl bg-surface-2 px-4 py-2 text-center font-bold">{qty}</span>
-                  <Button variant="ghost" disabled={qty >= product.stock} onClick={() => setQty((value) => Math.min(product.stock, value + 1))}>+</Button>
-                </div>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="inline-flex h-12 items-center rounded-full border border-line/20" role="group" aria-label="Quantity">
+                <button type="button" className="tw-grid h-12 w-12 place-items-center disabled:opacity-40" disabled={qty <= 1} onClick={() => setQty((v) => Math.max(1, v - 1))} aria-label="One fewer"><Minus size={16} /></button>
+                <span className="min-w-8 text-center" aria-live="polite">{qty}</span>
+                <button type="button" className="tw-grid h-12 w-12 place-items-center disabled:opacity-40" disabled={qty >= stock} onClick={() => setQty((v) => Math.min(stock, v + 1))} aria-label="One more"><Plus size={16} /></button>
               </div>
-            </Card>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button disabled={!product.available || product.stock <= 0} onClick={addSelectedToCart}>Add {qty} to Cart</Button>
-              <Button disabled={!product.available || product.stock <= 0} variant="outline" onClick={buyNow}>Buy Now</Button>
-              <Button variant="ghost" onClick={() => toggleWishlist(product.id)} className="inline-flex items-center gap-2"><Heart size={16} fill={wishlist.includes(product.id) ? 'currentColor' : 'none'} />{wishlist.includes(product.id) ? 'Saved' : 'Save'}</Button>
+              <Button disabled={!inStock} onClick={add} className="flex-1 justify-center sm:flex-none">Add to cart</Button>
+              <button type="button" onClick={() => toggleWishlist(product.id)} aria-pressed={liked} aria-label={liked ? 'Remove from saved' : 'Save for later'}
+                className="tw-grid h-12 w-12 place-items-center rounded-full border border-line/20 hover:border-fg">
+                <Heart size={18} fill={liked ? 'currentColor' : 'none'} />
+              </button>
             </div>
-            <div className="mt-3"><WhatsAppOrderButton product={product} /></div>
+            {added && (
+              <p className="mt-3 text-sm" role="status">
+                Added to your cart. <Link to="cart" navigate={navigate} className="underline underline-offset-4">View cart</Link> or <button type="button" className="underline underline-offset-4" onClick={buyNow}>check out now</button>.
+              </p>
+            )}
+            <div className="mt-4"><WhatsAppOrderButton product={product} /></div>
+
+            <dl className="mt-10 border-t border-line/15">
+              {specs.map(([label, value]) => (
+                <div key={label} className="tw-grid grid-cols-[120px_1fr] gap-4 border-b border-line/15 py-3 text-[15px]">
+                  <dt className="text-muted">{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {CARE[product.category] && (
+              <div className="mt-8">
+                <h2 className="text-lg">How to care for it</h2>
+                <p className="mt-2 leading-7 text-muted">{CARE[product.category]}</p>
+              </div>
+            )}
           </div>
         </div>
-
-        <div className="container-lux mt-12">
-          <Card className="p-5 md:p-7">
-            <div className="flex flex-wrap gap-2 border-b border-[rgba(201,169,110,.12)] pb-4">
-              {tabs.map((tab) => (
-                <button key={tab} onClick={() => setActiveTab(tab)} className={`rounded-full px-4 py-2 text-sm font-bold transition ${activeTab === tab ? 'bg-gold text-ink' : 'bg-surface-2 text-[#C8BAD0] hover:text-white'}`}>
-                  {tab}
-                </button>
-              ))}
-            </div>
-            <ProductTabContent tab={activeTab} product={product} settings={settings} category={category} navigate={navigate} />
-          </Card>
-        </div>
-
-        {!!related.length && (
-          <div className="container-lux mt-12">
-            <div className="mb-6 flex items-end justify-between gap-4">
-              <div>
-                <p className="section-eyebrow">Complete the routine</p>
-                <h3 className="heading-md mt-2">Related products</h3>
-              </div>
-              <Button variant="outline" onClick={() => navigate('shop', { category: product.category })}>Shop {category?.name || product.category}</Button>
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {related.map((item, i) => <Reveal key={item.id} delay={i * 70}><ProductCard product={item} navigate={navigate} compact /></Reveal>)}
-            </div>
-          </div>
-        )}
       </section>
+
+      {!!related.length && (
+        <section className="pb-20">
+          <div className="container-lux">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+              <h2 className="heading-md">More from {category?.name || 'the shop'}</h2>
+              <Link to="shop" params={{ category: product.category }} navigate={navigate} className="inline-flex min-h-[44px] items-center underline-offset-4 hover:underline">See all {category?.name || 'products'}</Link>
+            </div>
+            <div className="tw-grid grid-cols-2 gap-6 lg:grid-cols-4">
+              {related.map((item) => <ProductCard key={item.id} product={item} navigate={navigate} />)}
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }
-
-function ProductTabContent({ tab, product, settings, category, navigate }) {
-  if (tab === 'Details') {
-    const details = [
-      ['Brand', product.brand],
-      ['Category', category?.name || product.category],
-      ['SKU', product.sku],
-      ['Stock Level', `${product.stock} units`],
-      ['Rating', `${product.rating} / 5`],
-      ['Review Count', product.reviews]
-    ];
-    return <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{details.map(([label, value]) => <div key={label} className="rounded-xl bg-surface-2 p-4"><p className="text-xs font-bold uppercase tracking-[.14em] text-[#8A7A98]">{label}</p><p className="mt-2 font-semibold text-white">{value}</p></div>)}</div>;
-  }
-  if (tab === 'Shipping') {
-    return <div className="mt-6 grid gap-4 md:grid-cols-3"><Info title="Delivery" text={`Standard delivery fee is ${money(settings.deliveryFee, settings.currency)} unless the order qualifies for free delivery.`} /><Info title="Processing" text="Orders are checked, packed and confirmed before courier handover." /><Info title="Returns" text="Eligible products can be requested for return through the Returns page after order confirmation." /></div>;
-  }
-  if (tab === 'Reviews') {
-    return (
-      <div className="mt-6 grid gap-4 lg:grid-cols-[260px_1fr]">
-        <Card className="bg-surface-2 p-5">
-          <p className="font-display text-5xl font-bold text-gold">{safeNumber(product.rating, 0).toFixed(1)}</p>
-          <p className="mt-1 text-[#C8BAD0]">Average rating</p>
-          <p className="mt-2 text-sm text-[#8A7A98]">Based on {product.reviews} customer review{product.reviews === 1 ? '' : 's'}.</p>
-        </Card>
-        <Card className="flex flex-col items-start justify-center gap-3 bg-surface-2 p-6">
-          <p className="text-[#8A7A98]">{product.reviews > 0 ? 'Read what customers are saying about products across the store.' : 'No written reviews yet for this product.'}</p>
-          <Button variant="outline" onClick={() => navigate('reviews')}>View Customer Reviews</Button>
-        </Card>
-      </div>
-    );
-  }
-  return <div className="mt-6 grid gap-4 md:grid-cols-3"><Info title="Why customers choose it" text={product.description} /><Info title="Best for" text="Customers looking for a premium beauty essential with clean product information and reliable fulfilment." /><Info title="Care note" text="Store products away from heat, moisture and direct sunlight where applicable." /></div>;
-}
-function Info({ title, text }) { return <div className="rounded-xl bg-surface-2 p-5"><h4 className="font-display text-xl font-bold">{title}</h4><p className="mt-2 leading-7 text-[#8A7A98]">{text}</p></div>; }

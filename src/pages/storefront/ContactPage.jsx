@@ -23,24 +23,24 @@ export function ContactPage() {
   }
   return (
     <>
-      <PageHero eyebrow="Contact GLOWOUT GH" title="We are here to help">Send a product, delivery, order, return or wholesale enquiry and the team can follow up.</PageHero>
+      <PageHero eyebrow="Contact" title="Ask about a product, an order or a return">Send the form and we reply by email or WhatsApp.</PageHero>
       <section className="pb-16">
-        <div className="container-lux grid gap-8 lg:grid-cols-[.85fr_1.15fr]">
-          <div className="grid gap-5">
-            <Reveal><Card className="p-6"><h3 className="font-display text-2xl font-bold text-gold">Contact Details</h3><div className="mt-5 space-y-3 text-[#C8BAD0]"><p><strong className="text-white">Email:</strong> {settings.email}</p><p><strong className="text-white">Phone:</strong> {settings.phone}</p><p><strong className="text-white">WhatsApp:</strong> {settings.whatsapp}</p><p><strong className="text-white">Location:</strong> {settings.address}</p></div></Card></Reveal>
-            <Reveal delay={80}><Card className="p-6"><h3 className="font-display text-2xl font-bold text-gold">Support Hours</h3><p className="mt-3 leading-7 text-[#8A7A98]">Monday to Saturday, 9:00am - 6:00pm. Delivery and order updates are handled during working hours.</p></Card></Reveal>
-            <Reveal delay={160}><Card className="p-6"><h3 className="font-display text-2xl font-bold text-gold">Quick Help</h3><div className="mt-4 grid gap-3 text-sm text-[#C8BAD0]"><p>• Product recommendation and availability</p><p>• Delivery fee and order tracking</p><p>• Returns, exchanges and damaged items</p><p>• Wholesale or partnership requests</p></div></Card></Reveal>
+        <div className="container-lux tw-grid gap-8 lg:grid-cols-[.85fr_1.15fr]">
+          <div className="tw-grid gap-5">
+            <Reveal><Card className="p-6"><h3 className="font-display text-2xl font-normal text-gold">Contact Details</h3><div className="mt-5 space-y-3 text-fg/80"><p><strong className="text-fg">Email:</strong> {settings.email}</p><p><strong className="text-fg">Phone:</strong> {settings.phone}</p><p><strong className="text-fg">WhatsApp:</strong> {settings.whatsapp}</p><p><strong className="text-fg">Location:</strong> {settings.address}</p></div></Card></Reveal>
+            <Reveal delay={80}><Card className="p-6"><h3 className="font-display text-2xl font-normal text-gold">Support Hours</h3><p className="mt-3 leading-7 text-muted">Monday to Saturday, 9:00am - 6:00pm. Delivery and order updates are handled during working hours.</p></Card></Reveal>
+            <Reveal delay={160}><Card className="p-6"><h3 className="font-display text-2xl font-normal text-gold">Quick Help</h3><div className="mt-4 tw-grid gap-3 text-sm text-fg/80"><p>• Product recommendation and availability</p><p>• Delivery fee and order tracking</p><p>• Returns, exchanges and damaged items</p><p>• Wholesale or partnership requests</p></div></Card></Reveal>
           </div>
           <Reveal delay={120}>
             <Card className="p-7">
-              <h3 className="font-display text-3xl font-bold">Send a message</h3>
-              <p className="mt-2 text-sm leading-6 text-[#8A7A98]">Send us your enquiry and the team will follow up during support hours. For urgent order questions, WhatsApp or phone is fastest.</p>
+              <h3 className="font-display text-3xl font-normal">Send a message</h3>
+              <p className="mt-2 text-sm leading-6 text-muted">Send us your enquiry and the team will follow up during support hours. For urgent order questions, WhatsApp or phone is fastest.</p>
               <form onSubmit={submit} className="mt-6 space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2"><Field label="Full Name" required value={form.name} onChange={(e) => update('name', e.target.value)} /><Field label="Email" required type="email" value={form.email} onChange={(e) => update('email', e.target.value)} /></div>
-                <div className="grid gap-4 sm:grid-cols-2"><Field label="Phone" value={form.phone} onChange={(e) => update('phone', e.target.value)} /><SelectField label="Enquiry Type" value={form.type} onChange={(e) => update('type', e.target.value)}><option>Product enquiry</option><option>Order support</option><option>Delivery question</option><option>Returns and exchange</option><option>Wholesale / partnership</option></SelectField></div>
+                <div className="tw-grid gap-4 sm:grid-cols-2"><Field label="Full Name" required value={form.name} onChange={(e) => update('name', e.target.value)} /><Field label="Email" required type="email" value={form.email} onChange={(e) => update('email', e.target.value)} /></div>
+                <div className="tw-grid gap-4 sm:grid-cols-2"><Field label="Phone" value={form.phone} onChange={(e) => update('phone', e.target.value)} /><SelectField label="Enquiry Type" value={form.type} onChange={(e) => update('type', e.target.value)}><option>Product enquiry</option><option>Order support</option><option>Delivery question</option><option>Returns and exchange</option><option>Wholesale / partnership</option></SelectField></div>
                 <Field label="Subject" required value={form.subject} onChange={(e) => update('subject', e.target.value)} />
                 <Field label="Message" as="textarea" required rows="6" value={form.message} onChange={(e) => update('message', e.target.value)} />
-                {status.state !== 'idle' && <p className={`rounded-xl p-3 text-sm ${status.state === 'error' ? 'bg-rose/10 text-rose-light' : status.state === 'sent' ? 'bg-emerald-400/10 text-emerald-200' : 'bg-surface-2 text-[#C8BAD0]'}`}>{status.text}</p>}
+                {status.state !== 'idle' && <p className={`rounded-xl p-3 text-sm ${status.state === 'error' ? 'bg-rose/10 text-rose-light' : status.state === 'sent' ? 'bg-emerald-400/10 text-emerald-800' : 'bg-surface-2 text-fg/80'}`}>{status.text}</p>}
                 <Button type="submit" className="w-full" disabled={status.state === 'sending'}>{status.state === 'sending' ? 'Sending...' : 'Send Message'}</Button>
               </form>
             </Card>

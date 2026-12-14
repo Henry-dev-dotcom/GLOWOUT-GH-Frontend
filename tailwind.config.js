@@ -1,33 +1,46 @@
 /** @type {import('tailwindcss').Config} */
+// Colours are CSS variables (src/kit/tokens.css): the storefront runs on the light brand palette,
+// the admin (.theme-admin) on its dark inverse. Each token is "R G B" so Tailwind's /opacity works.
+const v = (name) => `rgb(var(--tw-${name}) / <alpha-value>)`;
+
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('.', import.meta.url)).replace(/\\/g, '/');
+const here = (p) => root + p.replace(/^\.\//, '');
+
 export default {
-  content: ['./index.html', './src/**/*.{js,jsx}'],
+  content: [here('./index.html'), here('./src/**/*.{js,jsx}')],
   theme: {
     extend: {
       colors: {
-        ink: '#0D0A0F',
-        'ink-mid': '#1A1420',
-        'ink-soft': '#251C2E',
-        gold: '#C9A96E',
-        'gold-light': '#E8D5A8',
-        'gold-bright': '#F0C060',
-        rose: '#D4788A',
-        'rose-deep': '#8B3A4A',
+        ink: v('ink'),
+        'ink-mid': v('ink-mid'),
+        'ink-soft': v('ink-soft'),
+        muted: v('muted'),
+        accent: v('accent'),
+        fg: v('fg'),
+        gold: v('gold'),
+        'gold-light': v('gold-light'),
+        'gold-bright': v('gold-bright'),
+        rose: v('rose'),
+        'rose-light': v('rose-light'),
+        'rose-deep': v('rose-deep'),
+        line: v('line'),
         surface: {
-          0: '#0D0A0F',
-          1: '#150F1C',
-          2: '#1E1528',
-          3: '#271C34',
-          4: '#322241'
+          0: v('s0'),
+          1: v('s1'),
+          2: v('s2'),
+          3: v('s3'),
+          4: v('s4')
         }
       },
       fontFamily: {
-        display: ['Playfair Display', 'Georgia', 'serif'],
-        serif2: ['DM Serif Display', 'Georgia', 'serif'],
-        body: ['Jost', 'system-ui', 'sans-serif']
+        display: ['"Albert Sans"', 'system-ui', 'sans-serif'],
+        serif2: ['"Albert Sans"', 'system-ui', 'sans-serif'],
+        body: ['"Albert Sans"', 'system-ui', 'sans-serif']
       },
       boxShadow: {
-        glow: '0 0 40px rgba(201,169,110,0.16)',
-        lux: '0 20px 60px rgba(0,0,0,0.65)'
+        glow: '0 12px 32px rgb(var(--tw-ink) / 0.10)',
+        lux: '0 20px 48px rgb(var(--tw-ink) / 0.14)'
       }
     }
   },

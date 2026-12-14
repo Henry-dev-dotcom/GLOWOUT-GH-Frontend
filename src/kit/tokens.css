@@ -1,0 +1,55 @@
+/* GlowOut gh tokens.
+   Palette: the client's own colours through start.mjs brand (the gold #C9A96E of the original brand on a
+   warm cream ground, a near-black brown ink), type: Albert Sans (dealt pairing "albert"), radius soft.
+   The --p-* block is printed by start.mjs; keep it as printed. The --tw-* channels feed Tailwind. */
+:root {
+  --p-bg: #f6f1ea; --p-surface: #eae4dd; --p-ink: #1d1510; --p-muted: #675f59;
+  --p-accent: #c9a96e; --p-accent-ink: #111111; --p-action: #1d1510; --p-action-ink: #f6f1ea;
+  --p-inv-bg: #1d1510; --p-inv-surface: #2a211c; --p-inv-ink: #f6f1ea; --p-inv-muted: #9c958e;
+  --p-inv-accent: #c9a96e; --p-inv-accent-ink: #111111; --p-inv-action: #c9a96e; --p-inv-action-ink: #111111;
+  --font-display: "Albert Sans", system-ui, sans-serif;
+  --font-text: "Albert Sans", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.025em;
+  --display-tracking-xl: -0.035em;
+
+  /* storefront: light */
+  --tw-fg: 29 21 16;
+  --tw-ink: 29 21 16;
+  --tw-ink-mid: 42 33 28;
+  --tw-ink-soft: 58 47 40;
+  --tw-muted: 103 95 89;
+  --tw-accent: 201 169 110;
+  --tw-gold: 122 85 32;          /* the gold as text: a bronze that reads 5:1 on the cream */
+  --tw-gold-light: 138 106 53;
+  --tw-gold-bright: 107 74 24;
+  --tw-rose: 180 71 92;
+  --tw-rose-light: 163 53 75;
+  --tw-rose-deep: 139 58 74;
+  --tw-line: 29 21 16;
+  --tw-s0: 246 241 234;
+  --tw-s1: 255 253 249;
+  --tw-s2: 234 228 221;
+  --tw-s3: 224 216 207;
+  --tw-s4: 212 203 192;
+}
+
+/* admin dashboard: the inverse ground (dark brown, gold), so staff never confuse it with the shop */
+.theme-admin {
+  --tw-fg: 245 239 232;
+  --tw-muted: 163 154 145;
+  --tw-accent: 201 169 110;
+  --tw-gold: 201 169 110;
+  --tw-gold-light: 232 213 168;
+  --tw-gold-bright: 240 192 96;
+  --tw-rose: 212 120 138;
+  --tw-rose-light: 240 166 180;
+  --tw-rose-deep: 139 58 74;
+  --tw-line: 201 169 110;
+  --tw-s0: 29 21 16;
+  --tw-s1: 36 27 21;
+  --tw-s2: 42 33 28;
+  --tw-s3: 53 42 35;
+  --tw-s4: 64 51 43;
+  color-scheme: dark;
+}

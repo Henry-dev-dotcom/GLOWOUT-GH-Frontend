@@ -52,7 +52,7 @@ export function CustomersManager({ view, navigate }) {
 
   return (
     <AdminShell view={view} navigate={navigate} title="Customers Manager">
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="tw-grid gap-4 md:grid-cols-4">
         <StatCard label="Customers" value={customers.length} />
         <StatCard label="VIP" value={vipCount} />
         <StatCard label="Blocked" value={blockedCount} />
@@ -70,8 +70,8 @@ export function CustomersManager({ view, navigate }) {
         <table className="admin-table">
           <thead><tr><th>Name</th><th>Contact</th><th>Orders</th><th>Spend</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody>{filtered.map((c) => <tr key={c.id}>
-            <td><p className="font-bold text-white">{c.name}</p><p className="text-xs text-[#8A7A98]">{c.city || 'No city'}</p></td>
-            <td>{c.email}<p className="text-xs text-[#8A7A98]">{c.phone || 'No phone'}</p></td>
+            <td><p className="font-bold text-white">{c.name}</p><p className="text-xs text-[#A39A91]">{c.city || 'No city'}</p></td>
+            <td>{c.email}<p className="text-xs text-[#A39A91]">{c.phone || 'No phone'}</p></td>
             <td>{safeNumber(c.orders)}</td>
             <td>{money(c.spend, settings.currency)}</td>
             <td><div className="flex flex-wrap gap-2">{c.vip && <Badge status="active">VIP</Badge>}{c.blocked && <Badge status="blocked">Blocked</Badge>}{!c.vip && !c.blocked && <Badge status="active">Normal</Badge>}</div></td>
@@ -81,23 +81,23 @@ export function CustomersManager({ view, navigate }) {
       </Card>
 
       {activeCustomer && <Modal title={`Customer Profile · ${activeCustomer.name}`} onClose={() => setActiveId(null)} wide>
-        <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+        <div className="tw-grid gap-6 xl:grid-cols-[1fr_360px]">
           <div className="space-y-6">
             <DetailGrid items={[
               ['Name', activeCustomer.name], ['Email', activeCustomer.email], ['Phone', activeCustomer.phone], ['City', activeCustomer.city], ['VIP', activeCustomer.vip ? 'Yes' : 'No'], ['Blocked', activeCustomer.blocked ? 'Yes' : 'No']
             ]} />
             <Card className="p-5">
               <SectionTitle title="Order History" />
-              {customerOrders(activeCustomer).length ? <div className="space-y-3">{customerOrders(activeCustomer).map((order) => <button key={order.id} onClick={() => navigate('admin.orders', { order: order.id })} className="flex w-full justify-between rounded-2xl bg-surface-2 p-3 text-left"><span><b className="text-white">{order.id}</b><p className="text-xs text-[#8A7A98]">{new Date(order.createdAt).toLocaleDateString()} · {order.status}</p></span><span className="font-bold text-gold">{money(order.total, settings.currency)}</span></button>)}</div> : <p className="text-sm text-[#8A7A98]">No orders yet.</p>}
+              {customerOrders(activeCustomer).length ? <div className="space-y-3">{customerOrders(activeCustomer).map((order) => <button key={order.id} onClick={() => navigate('admin.orders', { order: order.id })} className="flex w-full justify-between rounded-2xl bg-surface-2 p-3 text-left"><span><b className="text-white">{order.id}</b><p className="text-xs text-[#A39A91]">{new Date(order.createdAt).toLocaleDateString()} · {order.status}</p></span><span className="font-bold text-gold">{money(order.total, settings.currency)}</span></button>)}</div> : <p className="text-sm text-[#A39A91]">No orders yet.</p>}
             </Card>
             <Card className="p-5">
               <SectionTitle title="Return Requests" />
-              {customerReturns(activeCustomer).length ? <div className="space-y-3">{customerReturns(activeCustomer).map((ret) => <div key={ret.id} className="rounded-2xl bg-surface-2 p-3"><p className="font-bold text-white">{ret.id} · {ret.orderId}</p><p className="text-sm text-[#8A7A98]">{ret.reason}</p><Badge status={ret.status}>{ret.status}</Badge></div>)}</div> : <p className="text-sm text-[#8A7A98]">No return requests.</p>}
+              {customerReturns(activeCustomer).length ? <div className="space-y-3">{customerReturns(activeCustomer).map((ret) => <div key={ret.id} className="rounded-2xl bg-surface-2 p-3"><p className="font-bold text-white">{ret.id} · {ret.orderId}</p><p className="text-sm text-[#A39A91]">{ret.reason}</p><Badge status={ret.status}>{ret.status}</Badge></div>)}</div> : <p className="text-sm text-[#A39A91]">No return requests.</p>}
             </Card>
           </div>
           <div className="space-y-6">
             <Card className="p-5"><SectionTitle title="Customer Summary" /><div className="space-y-3 text-sm"><div className="flex justify-between"><span>Orders</span><b>{safeNumber(activeCustomer.orders)}</b></div><div className="flex justify-between"><span>Total spend</span><b>{money(activeCustomer.spend, settings.currency)}</b></div><div className="flex justify-between"><span>Average order</span><b>{money(safeNumber(activeCustomer.orders) ? safeNumber(activeCustomer.spend) / safeNumber(activeCustomer.orders) : 0, settings.currency)}</b></div><div className="flex justify-between"><span>Joined</span><b>{activeCustomer.joinedAt || todayISO()}</b></div></div></Card>
-            <Card className="p-5"><SectionTitle title="Admin Notes" /><textarea className="field" rows="3" value={draftNote} onChange={(e) => setDraftNote(e.target.value)} placeholder="Add customer service note" /><Button className="mt-3" onClick={() => saveNote(activeCustomer, draftNote)}>Save Note</Button><div className="mt-4 space-y-2">{(activeCustomer.notes || []).map((note) => <div key={note.id} className="rounded-xl bg-surface-2 p-3"><p className="text-sm text-white">{note.text}</p><p className="text-xs text-[#8A7A98]">{new Date(note.createdAt).toLocaleString()}</p></div>)}</div></Card>
+            <Card className="p-5"><SectionTitle title="Admin Notes" /><textarea className="field" rows="3" value={draftNote} onChange={(e) => setDraftNote(e.target.value)} placeholder="Add customer service note" /><Button className="mt-3" onClick={() => saveNote(activeCustomer, draftNote)}>Save Note</Button><div className="mt-4 space-y-2">{(activeCustomer.notes || []).map((note) => <div key={note.id} className="rounded-xl bg-surface-2 p-3"><p className="text-sm text-white">{note.text}</p><p className="text-xs text-[#A39A91]">{new Date(note.createdAt).toLocaleString()}</p></div>)}</div></Card>
           </div>
         </div>
       </Modal>}

@@ -17,12 +17,12 @@ const PAYMENT_METHODS = [
 ];
 
 function Row({ label, value, big = false, muted = false }) {
-  return <div className={`flex items-center justify-between gap-4 ${big ? 'text-lg font-bold text-white' : muted ? 'text-sm text-[#8A7A98]' : 'text-sm text-[#C8BAD0]'}`}><span>{label}</span><span className={big ? 'text-gold' : 'text-white'}>{value}</span></div>;
+  return <div className={`flex items-center justify-between gap-4 ${big ? 'text-lg font-bold text-fg' : muted ? 'text-sm text-muted' : 'text-sm text-fg/80'}`}><span>{label}</span><span className={big ? 'text-gold' : 'text-fg'}>{value}</span></div>;
 }
 
 function StepPill({ active, complete, number, label }) {
   return (
-    <div className={`flex items-center gap-3 rounded-full border px-4 py-2 text-sm ${active ? 'border-gold bg-gold/10 text-gold' : complete ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300' : 'border-[rgba(201,169,110,.12)] bg-surface-2 text-[#8A7A98]'}`}>
+    <div className={`flex items-center gap-3 rounded-full border px-4 py-2 text-sm ${active ? 'border-fg bg-accent/15 text-gold' : complete ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-800' : 'border-line/15 bg-surface-2 text-muted'}`}>
       <span className="flex h-7 w-7 items-center justify-center rounded-full bg-surface-0 text-xs font-bold">{complete ? '✓' : number}</span>
       <span className="hidden font-semibold sm:inline">{label}</span>
     </div>
@@ -32,22 +32,22 @@ function StepPill({ active, complete, number, label }) {
 function PaymentFields({ method, form, update }) {
   if (method === 'Mobile Money') {
     return (
-      <div className="mt-5 grid gap-4 rounded-2xl border border-gold/15 bg-surface-2/70 p-5 sm:grid-cols-2">
+      <div className="mt-5 tw-grid gap-4 rounded-2xl border border-line/20 bg-surface-2/70 p-5 sm:grid-cols-2">
         <SelectField label="Network" value={form.momoNetwork} onChange={(e) => update('momoNetwork', e.target.value)}>
           <option>MTN Mobile Money</option>
           <option>Telecel Cash</option>
           <option>AirtelTigo Money</option>
         </SelectField>
         <Field label="MoMo Number" value={form.momo} onChange={(e) => update('momo', e.target.value)} placeholder="024 000 0000" />
-        <p className="sm:col-span-2 text-sm leading-7 text-[#8A7A98]">Your Mobile Money payment is verified before your order is processed. Make sure the number you enter is registered for Mobile Money.</p>
+        <p className="sm:col-span-2 text-sm leading-7 text-muted">Your Mobile Money payment is verified before your order is processed. Make sure the number you enter is registered for Mobile Money.</p>
       </div>
     );
   }
   if (method === 'Card') {
     return (
-      <div className="mt-5 rounded-2xl border border-gold/15 bg-surface-2/70 p-5">
-        <p className="text-sm leading-7 text-[#C8BAD0]">Card payments are processed securely. Your order is confirmed as soon as the payment is verified.</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <div className="mt-5 rounded-2xl border border-line/20 bg-surface-2/70 p-5">
+        <p className="text-sm leading-7 text-fg/80">Card payments are processed securely. Your order is confirmed as soon as the payment is verified.</p>
+        <div className="mt-4 tw-grid gap-4 sm:grid-cols-2">
           <Field label="Cardholder Name" value={form.cardName} onChange={(e) => update('cardName', e.target.value)} placeholder="Name on card" />
           <Field label="Billing Email" type="email" value={form.billingEmail} onChange={(e) => update('billingEmail', e.target.value)} placeholder="payment email" />
         </div>
@@ -56,12 +56,12 @@ function PaymentFields({ method, form, update }) {
   }
   if (method === 'Bank Transfer') {
     return (
-      <div className="mt-5 rounded-2xl border border-gold/15 bg-surface-2/70 p-5">
-        <div className="grid gap-3 text-sm text-[#C8BAD0] sm:grid-cols-2">
-          <p><span className="block text-xs uppercase tracking-[.14em] text-[#8A7A98]">Bank</span> GLOWOUT GH Business Account</p>
-          <p><span className="block text-xs uppercase tracking-[.14em] text-[#8A7A98]">Account Name</span> GLOWOUT GH</p>
-          <p><span className="block text-xs uppercase tracking-[.14em] text-[#8A7A98]">Reference</span> Your order ID after checkout</p>
-          <p><span className="block text-xs uppercase tracking-[.14em] text-[#8A7A98]">Status</span> Order remains pending until confirmed</p>
+      <div className="mt-5 rounded-2xl border border-line/20 bg-surface-2/70 p-5">
+        <div className="tw-grid gap-3 text-sm text-fg/80 sm:grid-cols-2">
+          <p><span className="block text-xs uppercase tracking-[.14em] text-muted">Bank</span> GLOWOUT GH Business Account</p>
+          <p><span className="block text-xs uppercase tracking-[.14em] text-muted">Account Name</span> GLOWOUT GH</p>
+          <p><span className="block text-xs uppercase tracking-[.14em] text-muted">Reference</span> Your order ID after checkout</p>
+          <p><span className="block text-xs uppercase tracking-[.14em] text-muted">Status</span> Order remains pending until confirmed</p>
         </div>
         <div className="mt-4">
           <Field label="Transfer Reference / Note" value={form.bankReference} onChange={(e) => update('bankReference', e.target.value)} placeholder="Enter transfer reference if already paid" />
@@ -70,7 +70,7 @@ function PaymentFields({ method, form, update }) {
     );
   }
   return (
-    <div className="mt-5 rounded-2xl border border-gold/15 bg-surface-2/70 p-5 text-sm leading-7 text-[#C8BAD0]">
+    <div className="mt-5 rounded-2xl border border-line/20 bg-surface-2/70 p-5 text-sm leading-7 text-fg/80">
       Cash on Delivery is available only after order confirmation. The order will be saved as unpaid until the delivery team confirms cash collection.
     </div>
   );
@@ -105,7 +105,7 @@ export function CheckoutPage({ navigate }) {
   }, [cartTotals, selectedDelivery.id, deliveryPricing]);
 
   if (!cartItems.length) {
-    return <><PageHero eyebrow="Checkout" title="Nothing to checkout" /><section className="pb-16"><div className="container-lux"><EmptyState title="Your checkout is empty" action={<Button onClick={() => navigate('shop')}>Shop Now</Button>}>Add products to your cart first.</EmptyState></div></section></>;
+    return <><PageHero eyebrow="Checkout" title="Your cart is empty" /><section className="pb-16"><div className="container-lux"><EmptyState title="Your checkout is empty" action={<Button onClick={() => navigate('shop')}>Shop Now</Button>}>Add products to your cart first.</EmptyState></div></section></>;
   }
 
   function update(key, value) { setForm((x) => ({ ...x, [key]: value })); setMessage({ type: '', text: '' }); }
@@ -167,9 +167,9 @@ export function CheckoutPage({ navigate }) {
 
   return (
     <>
-      <PageHero eyebrow="Checkout" title="Secure checkout">Choose delivery, payment, and confirm your order in a guided checkout flow.</PageHero>
+      <PageHero eyebrow="Checkout" title="Checkout">Choose delivery and payment, then place your order.</PageHero>
       <section className="pb-16">
-        <form onSubmit={submit} className="container-lux grid gap-8 lg:grid-cols-[1fr_400px]">
+        <form onSubmit={submit} className="container-lux tw-grid gap-8 lg:grid-cols-[1fr_400px]">
           <div className="space-y-6">
             <div className="flex flex-wrap gap-3">
               <StepPill number="1" label="Delivery" active={step === 1} complete={step > 1} />
@@ -179,33 +179,33 @@ export function CheckoutPage({ navigate }) {
 
             {step === 1 && <Card className="p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
-                <div><h3 className="font-display text-2xl font-bold">Customer & Delivery</h3><p className="mt-2 text-sm text-[#8A7A98]">Where should we send your GLOWOUT GH order?</p></div>
+                <div><h3 className="font-display text-2xl font-normal">Customer & Delivery</h3><p className="mt-2 text-sm text-muted">Where should we send your GLOWOUT GH order?</p></div>
                 {selectedAddress && <Button type="button" variant="outline" onClick={() => applyAddress(selectedAddress)}>Use Saved Address</Button>}
               </div>
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="mt-6 tw-grid gap-4 sm:grid-cols-2">
                 <Field label="Full Name" value={form.name} onChange={(e) => update('name', e.target.value)} />
                 <Field label="Email" type="email" value={form.email} onChange={(e) => update('email', e.target.value)} />
                 <Field label="Phone" value={form.phone} onChange={(e) => update('phone', e.target.value)} />
                 <Field label="City" value={form.city} onChange={(e) => update('city', e.target.value)} />
               </div>
               <div className="mt-4"><Field label="Delivery Address" as="textarea" rows="4" value={form.address} onChange={(e) => update('address', e.target.value)} /></div>
-              <h4 className="mt-8 font-display text-xl font-bold">Delivery Method</h4>
-              <div className="mt-4 grid gap-3 md:grid-cols-3">
-                {DELIVERY_METHODS.map((method) => <button type="button" key={method.id} onClick={() => update('deliveryMethod', method.id)} className={`rounded-2xl border p-4 text-left transition ${form.deliveryMethod === method.id ? 'border-gold bg-gold/10' : 'border-[rgba(201,169,110,.12)] bg-surface-2 hover:border-gold/40'}`}>
-                  <div className="flex items-center justify-between gap-3"><span className="font-bold text-white">{method.name}</span><span className="font-bold text-gold">{deliveryPricing[method.id] === 0 ? 'Free' : money(deliveryPricing[method.id], settings.currency)}</span></div>
-                  <p className="mt-2 text-sm text-[#C8BAD0]">{method.window}</p><p className="mt-2 text-xs leading-5 text-[#8A7A98]">{method.note}</p>
+              <h4 className="mt-8 font-display text-xl font-normal">Delivery Method</h4>
+              <div className="mt-4 tw-grid gap-3 md:grid-cols-3">
+                {DELIVERY_METHODS.map((method) => <button type="button" key={method.id} onClick={() => update('deliveryMethod', method.id)} className={`rounded-2xl border p-4 text-left transition ${form.deliveryMethod === method.id ? 'border-fg bg-accent/15' : 'border-line/15 bg-surface-2 hover:border-line/20'}`}>
+                  <div className="flex items-center justify-between gap-3"><span className="font-bold text-fg">{method.name}</span><span className="font-bold text-gold">{deliveryPricing[method.id] === 0 ? 'Free' : money(deliveryPricing[method.id], settings.currency)}</span></div>
+                  <p className="mt-2 text-sm text-fg/80">{method.window}</p><p className="mt-2 text-xs leading-5 text-muted">{method.note}</p>
                 </button>)}
               </div>
               <div className="mt-6 flex justify-end"><Button type="button" onClick={nextStep}>Continue to Payment</Button></div>
             </Card>}
 
             {step === 2 && <Card className="p-6">
-              <h3 className="font-display text-2xl font-bold">Payment Method</h3>
-              <p className="mt-2 text-sm text-[#8A7A98]">Choose how you would like to pay for your order.</p>
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                {PAYMENT_METHODS.map((method) => <button type="button" key={method.id} onClick={() => update('paymentMethod', method.name)} className={`rounded-2xl border p-4 text-left transition ${form.paymentMethod === method.name ? 'border-gold bg-gold/10' : 'border-[rgba(201,169,110,.12)] bg-surface-2 hover:border-gold/40'}`}>
-                  <div className="flex items-start justify-between gap-3"><span className="font-display text-lg font-bold text-white">{method.name}</span><Badge>{method.badge}</Badge></div>
-                  <p className="mt-3 text-sm leading-6 text-[#8A7A98]">{method.description}</p>
+              <h3 className="font-display text-2xl font-normal">Payment Method</h3>
+              <p className="mt-2 text-sm text-muted">Choose how you would like to pay for your order.</p>
+              <div className="mt-5 tw-grid gap-3 sm:grid-cols-2">
+                {PAYMENT_METHODS.map((method) => <button type="button" key={method.id} onClick={() => update('paymentMethod', method.name)} className={`rounded-2xl border p-4 text-left transition ${form.paymentMethod === method.name ? 'border-fg bg-accent/15' : 'border-line/15 bg-surface-2 hover:border-line/20'}`}>
+                  <div className="flex items-start justify-between gap-3"><span className="font-display text-lg font-normal text-fg">{method.name}</span><Badge>{method.badge}</Badge></div>
+                  <p className="mt-3 text-sm leading-6 text-muted">{method.description}</p>
                 </button>)}
               </div>
               <PaymentFields method={form.paymentMethod} form={form} update={update} />
@@ -213,31 +213,31 @@ export function CheckoutPage({ navigate }) {
             </Card>}
 
             {step === 3 && <Card className="p-6">
-              <h3 className="font-display text-2xl font-bold">Review Order</h3>
-              <div className="mt-5 grid gap-4 md:grid-cols-2">
-                <div className="rounded-2xl border border-[rgba(201,169,110,.12)] bg-surface-2 p-4"><p className="label">Delivery To</p><p className="font-bold text-white">{form.name}</p><p className="mt-2 text-sm leading-6 text-[#C8BAD0]">{form.address}<br />{form.city}<br />{form.phone}</p></div>
-                <div className="rounded-2xl border border-[rgba(201,169,110,.12)] bg-surface-2 p-4"><p className="label">Method</p><p className="font-bold text-white">{selectedDelivery.name}</p><p className="mt-2 text-sm leading-6 text-[#C8BAD0]">{selectedDelivery.window}<br />Payment: {form.paymentMethod}</p></div>
+              <h3 className="font-display text-2xl font-normal">Review Order</h3>
+              <div className="mt-5 tw-grid gap-4 md:grid-cols-2">
+                <div className="rounded-2xl border border-line/15 bg-surface-2 p-4"><p className="label">Delivery To</p><p className="font-bold text-fg">{form.name}</p><p className="mt-2 text-sm leading-6 text-fg/80">{form.address}<br />{form.city}<br />{form.phone}</p></div>
+                <div className="rounded-2xl border border-line/15 bg-surface-2 p-4"><p className="label">Method</p><p className="font-bold text-fg">{selectedDelivery.name}</p><p className="mt-2 text-sm leading-6 text-fg/80">{selectedDelivery.window}<br />Payment: {form.paymentMethod}</p></div>
               </div>
               <div className="mt-5"><Field label="Order Notes (Optional)" as="textarea" rows="3" value={form.notes} onChange={(e) => update('notes', e.target.value)} placeholder="Delivery instructions, preferred call time, or packaging note" /></div>
-              <label className="mt-5 flex items-start gap-3 text-sm text-[#C8BAD0]"><input type="checkbox" checked={form.terms} onChange={(e) => update('terms', e.target.checked)} className="mt-1" /> <span>I confirm the order details are correct and accept the <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-gold underline">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-gold underline">Privacy Policy</a>.</span></label>
+              <label className="mt-5 flex items-start gap-3 text-sm text-fg/80"><input type="checkbox" checked={form.terms} onChange={(e) => update('terms', e.target.checked)} className="mt-1" /> <span>I confirm the order details are correct and accept the <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-gold underline">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-gold underline">Privacy Policy</a>.</span></label>
               <div className="mt-6 flex flex-wrap justify-between gap-3"><Button type="button" variant="ghost" onClick={() => setStep(2)}>Back</Button><Button type="submit">Place Order</Button></div>
             </Card>}
 
             {message.text && (
-              <p className={`rounded-xl border p-4 ${message.type === 'error' ? 'border-rose/20 bg-rose/10 text-rose-light' : 'border-gold/20 bg-gold/10 text-gold-light'}`}>{message.text}</p>
+              <p className={`rounded-xl border p-4 ${message.type === 'error' ? 'border-rose/20 bg-rose/10 text-rose-light' : 'border-line/20 bg-accent/15 text-gold'}`}>{message.text}</p>
             )}
           </div>
 
           <Card className="h-fit p-6 lg:sticky lg:top-24">
-            <h3 className="font-display text-2xl font-bold">Order Summary</h3>
+            <h3 className="font-display text-2xl font-normal">Order Summary</h3>
             <div className="mt-5 space-y-4">
-              {cartItems.map(({ product, qty }) => <div key={product.id} className="grid grid-cols-[64px_1fr_auto] gap-3 rounded-2xl bg-surface-2 p-3 text-sm">
+              {cartItems.map(({ product, qty }) => <div key={product.id} className="tw-grid grid-cols-[64px_1fr_auto] gap-3 rounded-2xl bg-surface-2 p-3 text-sm">
                 <ProductImage product={product} className="h-16" />
-                <div><p className="font-bold text-white">{product.name}</p><p className="mt-1 text-[#8A7A98]">Qty {qty} · {money(product.price, settings.currency)}</p></div>
+                <div><p className="font-bold text-fg">{product.name}</p><p className="mt-1 text-muted">Qty {qty} · {money(product.price, settings.currency)}</p></div>
                 <span className="font-bold text-gold">{money(product.price * qty, settings.currency)}</span>
               </div>)}
             </div>
-            <div className="mt-5 space-y-3 border-t border-[rgba(201,169,110,.12)] pt-5">
+            <div className="mt-5 space-y-3 border-t border-line/15 pt-5">
               <Row label="Subtotal" value={money(checkoutTotals.subtotal, settings.currency)} />
               <Row label={`Delivery · ${selectedDelivery.name}`} value={money(checkoutTotals.shipping, settings.currency)} />
               <Row label={`VAT (${settings.taxRate}%)`} value={money(checkoutTotals.tax, settings.currency)} />

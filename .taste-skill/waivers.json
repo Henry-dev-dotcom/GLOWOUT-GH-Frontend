@@ -1,0 +1,22 @@
+[
+  {
+    "check": "phone-number",
+    "target": "wa.me/233541896440",
+    "reason": "the shop's own WhatsApp order line from its store settings (the client's data, editable in the admin), not an invented number"
+  },
+  {
+    "check": "copy-headings",
+    "target": "Bodycare",
+    "reason": "category and product names come from the shop's own catalogue in the admin (Bodycare, Luna Oud Eau de Parfum); they name the products"
+  },
+  {
+    "check": "card-layout",
+    "target": "\"Perfumes From",
+    "reason": "the product line-up of sections.md: one photograph tile per range of the shop, the same frame by design so the four read as one set; the shelf of products below is built another way (price, stock and actions) (1440)"
+  },
+  {
+    "check": "card-layout",
+    "target": "div.ranges \"Perfumes\"",
+    "reason": "the product line-up of sections.md: one photograph tile per range of the shop, the same frame by design so the four read as one set; the shelf of products below is built another way (price, stock and actions) (390)"
+  }
+]

@@ -48,11 +48,11 @@ export function LegalPage({ type = 'terms' }) {
         <div className="container-lux max-w-3xl space-y-5">
           {blocks.map(([heading, body]) => (
             <Card key={heading} className="p-6">
-              <h2 className="font-display text-2xl font-bold text-gold">{heading}</h2>
-              <p className="mt-3 leading-8 text-[#C8BAD0]">{body}</p>
+              <h2 className="font-display text-2xl font-normal text-gold">{heading}</h2>
+              <p className="mt-3 leading-8 text-fg/80">{body}</p>
             </Card>
           ))}
-          <p className="px-2 text-sm text-[#8A7A98]">Last updated {new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long' })}. This is a general template — have it reviewed by a qualified professional before launch to match your business and local law.</p>
+          <p className="px-2 text-sm text-muted">Last updated {new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long' })}. This is a general template — have it reviewed by a qualified professional before launch to match your business and local law.</p>
         </div>
       </section>
     </>

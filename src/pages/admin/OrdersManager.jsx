@@ -85,7 +85,7 @@ export function OrdersManager({ view, navigate }) {
 
   return (
     <AdminShell view={view} navigate={navigate} title="Orders Manager">
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="tw-grid gap-4 md:grid-cols-4">
         <StatCard label="Filtered Orders" value={filtered.length} />
         <StatCard label="Open" value={openOrders} />
         <StatCard label="Delivered" value={filtered.filter((o) => o.status === 'delivered').length} />
@@ -110,11 +110,11 @@ export function OrdersManager({ view, navigate }) {
           <thead><tr><th><input type="checkbox" checked={selected.length === filtered.length && filtered.length > 0} onChange={(e) => setSelected(e.target.checked ? filtered.map((o) => o.id) : [])} /></th><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Payment</th><th>Courier</th><th>Actions</th></tr></thead>
           <tbody>{filtered.map((o) => <tr key={o.id}>
             <td><input type="checkbox" checked={selected.includes(o.id)} onChange={(e) => setSelected(e.target.checked ? [...selected, o.id] : selected.filter((x) => x !== o.id))} /></td>
-            <td><p className="font-bold text-white">{o.id}</p><p className="text-xs text-[#8A7A98]">{new Date(o.createdAt).toLocaleString()}</p></td>
-            <td>{o.customer?.name}<p className="text-xs text-[#8A7A98]">{o.customer?.email}</p><p className="text-xs text-[#8A7A98]">{o.customer?.phone}</p></td>
+            <td><p className="font-bold text-white">{o.id}</p><p className="text-xs text-[#A39A91]">{new Date(o.createdAt).toLocaleString()}</p></td>
+            <td>{o.customer?.name}<p className="text-xs text-[#A39A91]">{o.customer?.email}</p><p className="text-xs text-[#A39A91]">{o.customer?.phone}</p></td>
             <td>{money(o.total, settings.currency)}</td>
             <td><select className="field py-2" value={o.status} onChange={(e) => updateOrder(o.id, { status: e.target.value })}>{statuses.map((s) => <option key={s}>{s}</option>)}</select></td>
-            <td><select className="field py-2" value={o.paymentStatus || (o.paid ? 'paid' : 'unpaid')} onChange={(e) => updateOrder(o.id, { paymentStatus: e.target.value })}>{paymentStatuses.map((s) => <option key={s}>{s}</option>)}</select><p className="text-xs text-[#8A7A98]">{o.paymentMethod}</p></td>
+            <td><select className="field py-2" value={o.paymentStatus || (o.paid ? 'paid' : 'unpaid')} onChange={(e) => updateOrder(o.id, { paymentStatus: e.target.value })}>{paymentStatuses.map((s) => <option key={s}>{s}</option>)}</select><p className="text-xs text-[#A39A91]">{o.paymentMethod}</p></td>
             <td><MiniInput placeholder="Courier" value={o.courier || ''} onChange={(e) => updateOrder(o.id, { courier: e.target.value })} /><MiniInput placeholder="Tracking" value={o.trackingCode || ''} onChange={(e) => updateOrder(o.id, { trackingCode: e.target.value })} /></td>
             <td><div className="flex flex-wrap gap-2"><Action onClick={() => setActiveOrderId(o.id)}>Details</Action><Action onClick={() => setInvoiceOrderId(o.id)}>Invoice</Action><Action onClick={() => navigate('tracking', { order: o.id })}>Track</Action><ConfirmButton message="Delete order?" onConfirm={() => deleteOrder(o.id)}>Delete</ConfirmButton></div></td>
           </tr>)}</tbody>
@@ -131,19 +131,19 @@ function OrderDetailModal({ order, settings, onClose, updateOrder, addInternalNo
   const [note, setNote] = useState('');
   return (
     <Modal title={`Order ${order.id}`} onClose={onClose} wide footer={<div className="flex flex-wrap gap-2"><Button onClick={() => { addInternalNote(order.id, note); setNote(''); }}>Save Note</Button><Button variant="outline" onClick={() => window.print()}>Print</Button></div>}>
-      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+      <div className="tw-grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           <DetailGrid items={[
             ['Customer', order.customer?.name], ['Email', order.customer?.email], ['Phone', order.customer?.phone], ['City', order.customer?.city], ['Address', order.customer?.address], ['Payment', `${order.paymentMethod} · ${order.paymentStatus || (order.paid ? 'paid' : 'unpaid')}`]
           ]} />
           <Card className="p-5">
             <SectionTitle title="Order Items" />
-            <div className="space-y-3">{order.items.map((item, index) => <div key={`${item.productId}-${index}`} className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 p-3"><div className="flex items-center gap-3"><div className="h-12 w-12 rounded-xl product-image" style={{ backgroundImage: `url(${item.image})` }} /><div><p className="font-bold text-white">{item.name}</p><p className="text-xs text-[#8A7A98]">Qty {item.qty} × {money(item.price, settings.currency)}</p></div></div><strong className="text-gold">{money(item.qty * item.price, settings.currency)}</strong></div>)}</div>
+            <div className="space-y-3">{order.items.map((item, index) => <div key={`${item.productId}-${index}`} className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 p-3"><div className="flex items-center gap-3"><div className="h-12 w-12 rounded-xl product-image" style={{ backgroundImage: `url(${item.image})` }} /><div><p className="font-bold text-white">{item.name}</p><p className="text-xs text-[#A39A91]">Qty {item.qty} × {money(item.price, settings.currency)}</p></div></div><strong className="text-gold">{money(item.qty * item.price, settings.currency)}</strong></div>)}</div>
           </Card>
           <Card className="p-5">
             <SectionTitle title="Admin Notes" />
             <textarea className="field" rows="3" placeholder="Add fulfilment note, customer call result or delivery instruction" value={note} onChange={(e) => setNote(e.target.value)} />
-            <div className="mt-4 space-y-2">{(order.notesLog || []).map((n) => <div key={n.id} className="rounded-xl bg-surface-2 p-3"><p className="text-sm text-white">{n.text}</p><p className="text-xs text-[#8A7A98]">{new Date(n.date).toLocaleString()}</p></div>)}</div>
+            <div className="mt-4 space-y-2">{(order.notesLog || []).map((n) => <div key={n.id} className="rounded-xl bg-surface-2 p-3"><p className="text-sm text-white">{n.text}</p><p className="text-xs text-[#A39A91]">{new Date(n.date).toLocaleString()}</p></div>)}</div>
           </Card>
         </div>
         <div className="space-y-6">
@@ -167,7 +167,7 @@ function InvoiceModal({ order, settings, onClose }) {
     <Modal title={`Invoice ${order.id}`} onClose={onClose} wide footer={<Button onClick={() => window.print()}>Print Invoice</Button>}>
       <div className="rounded-3xl bg-white p-8 text-ink">
         <div className="flex flex-wrap justify-between gap-6 border-b pb-6"><div><h2 className="font-display text-3xl font-bold">GLOWOUT GH</h2><p>Perfumes · Skincare · Wigs</p></div><div className="text-right"><p className="text-2xl font-bold">INVOICE</p><p>{order.id}</p><p>{new Date(order.createdAt).toLocaleDateString()}</p></div></div>
-        <div className="grid gap-6 py-6 md:grid-cols-2"><div><h3 className="font-bold">Bill To</h3><p>{order.customer?.name}</p><p>{order.customer?.email}</p><p>{order.customer?.phone}</p><p>{order.customer?.address}</p></div><div><h3 className="font-bold">Payment & Delivery</h3><p>{order.paymentMethod} · {order.paymentStatus || (order.paid ? 'paid' : 'unpaid')}</p><p>{order.deliveryMethod}</p><p>{order.courier || 'Courier pending'} {order.trackingCode ? `· ${order.trackingCode}` : ''}</p></div></div>
+        <div className="tw-grid gap-6 py-6 md:grid-cols-2"><div><h3 className="font-bold">Bill To</h3><p>{order.customer?.name}</p><p>{order.customer?.email}</p><p>{order.customer?.phone}</p><p>{order.customer?.address}</p></div><div><h3 className="font-bold">Payment & Delivery</h3><p>{order.paymentMethod} · {order.paymentStatus || (order.paid ? 'paid' : 'unpaid')}</p><p>{order.deliveryMethod}</p><p>{order.courier || 'Courier pending'} {order.trackingCode ? `· ${order.trackingCode}` : ''}</p></div></div>
         <table className="w-full border-collapse text-sm"><thead><tr className="border-b"><th className="py-3 text-left">Item</th><th>Qty</th><th>Price</th><th className="text-right">Total</th></tr></thead><tbody>{order.items.map((item, index) => <tr key={index} className="border-b"><td className="py-3">{item.name}</td><td className="text-center">{item.qty}</td><td className="text-center">{money(item.price, settings.currency)}</td><td className="text-right">{money(item.qty * item.price, settings.currency)}</td></tr>)}</tbody></table>
         <div className="ml-auto mt-6 max-w-sm space-y-2"><div className="flex justify-between"><span>Subtotal</span><b>{money(order.subtotal, settings.currency)}</b></div><div className="flex justify-between"><span>Discount</span><b>-{money(order.discount, settings.currency)}</b></div><div className="flex justify-between"><span>Delivery</span><b>{money(order.shipping || order.deliveryFee, settings.currency)}</b></div><div className="flex justify-between"><span>Tax</span><b>{money(order.tax, settings.currency)}</b></div><div className="flex justify-between border-t pt-3 text-xl"><span>Total</span><b>{money(order.total, settings.currency)}</b></div></div>
       </div>

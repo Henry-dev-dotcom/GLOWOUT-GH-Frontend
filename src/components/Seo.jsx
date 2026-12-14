@@ -44,13 +44,13 @@ const NOINDEX_VIEWS = new Set([
   'login', 'register', 'forgot-password', 'reset-password', 'account'
 ]);
 
-const BRAND_DESCRIPTION = 'Shop authentic perfumes, skincare and wigs at GlowOut gh — premium beauty in Ghana with secure checkout and fast, tracked delivery.';
+const BRAND_DESCRIPTION = 'An online beauty shop in Accra selling lace wigs, perfume, skincare and body care, delivered across Ghana and paid by Mobile Money or card.';
 
 function resolveSeo(view, params, store) {
   const { products, settings } = store;
   const storeName = settings.storeName || 'GlowOut gh';
-  const defaultImage = 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=1200&q=80';
-  const base = { title: `${storeName} | Perfumes, Skincare & Wigs`, description: BRAND_DESCRIPTION, image: defaultImage, type: 'website', noindex: false, jsonLd: null };
+  const defaultImage = 'https://images.unsplash.com/photo-1622618991746-fe6004db3a47?auto=format&fit=crop&w=1200&h=630&q=80';
+  const base = { title: `${storeName}: wigs, perfume and skincare in Ghana`, description: BRAND_DESCRIPTION, image: defaultImage, type: 'website', noindex: false, jsonLd: null };
 
   if (view?.startsWith('admin')) return { ...base, title: `Admin | ${storeName}`, noindex: true };
 

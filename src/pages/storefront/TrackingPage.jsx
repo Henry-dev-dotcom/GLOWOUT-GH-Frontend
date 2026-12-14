@@ -23,11 +23,11 @@ export function TrackingPage({ params }) {
 
   return (
     <>
-      <PageHero eyebrow="Tracking" title="Track your order">Enter an order ID to view fulfilment status, courier details and delivery timeline.</PageHero>
+      <PageHero eyebrow="Tracking" title="Track your order">Enter your order number to see its status, courier and delivery dates.</PageHero>
       <section className="pb-16">
         <div className="container-lux max-w-5xl">
           <Card className="p-6">
-            <form onSubmit={search} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+            <form onSubmit={search} className="tw-grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
               <Field label="Order ID" value={orderId} onChange={(e) => setOrderId(e.target.value)} placeholder="GH-1001" />
               <Button type="submit">Search</Button>
             </form>
@@ -36,36 +36,36 @@ export function TrackingPage({ params }) {
           {order ? (
             <Reveal>
             <Card className="mt-6 p-6">
-              <div className="flex flex-wrap justify-between gap-4 border-b border-[rgba(201,169,110,.12)] pb-5">
+              <div className="flex flex-wrap justify-between gap-4 border-b border-line/15 pb-5">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[.16em] text-gold/70">Order number</p>
-                  <h3 className="font-display text-3xl font-bold">{order.id}</h3>
-                  <p className="text-[#8A7A98]">Placed {new Date(order.createdAt).toLocaleString()}</p>
+                  <p className="text-xs font-bold uppercase tracking-[.16em] text-muted">Order number</p>
+                  <h3 className="font-display text-3xl font-normal">{order.id}</h3>
+                  <p className="text-muted">Placed {new Date(order.createdAt).toLocaleString()}</p>
                 </div>
                 <div className="text-right">
                   <Badge status={order.status}>{order.status}</Badge>
-                  <p className="mt-2 text-sm text-[#8A7A98]">{order.paid ? 'Payment confirmed' : 'Payment pending'}</p>
+                  <p className="mt-2 text-sm text-muted">{order.paid ? 'Payment confirmed' : 'Payment pending'}</p>
                 </div>
               </div>
 
-              <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              <div className="mt-6 tw-grid gap-4 sm:grid-cols-3">
                 <StatCard label="Total" value={money(order.total, settings.currency)} />
                 <StatCard label="Payment" value={order.paymentMethod} hint={order.paid ? 'Paid' : 'Unpaid'} />
                 <StatCard label="Tracking" value={order.trackingCode || 'Pending'} hint={order.courier || 'Courier not assigned'} />
               </div>
 
-              <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
+              <div className="mt-8 tw-grid gap-8 lg:grid-cols-[1fr_320px]">
                 <div>
-                  <h4 className="font-display text-2xl font-bold">Fulfilment timeline</h4>
+                  <h4 className="font-display text-2xl font-normal">Fulfilment timeline</h4>
                   <div className="mt-5 space-y-4">
                     {steps.map((step, index) => {
                       const complete = steps.findIndex((item) => item.key === order.status) >= index;
                       return (
                         <div key={step.key} className="flex gap-4">
-                          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold ${complete ? 'bg-gold text-ink' : 'bg-surface-3 text-[#8A7A98]'}`}>{index + 1}</div>
+                          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold ${complete ? 'bg-accent text-ink' : 'bg-surface-3 text-muted'}`}>{index + 1}</div>
                           <div className="pb-4">
-                            <p className="font-bold text-white">{step.title}</p>
-                            <p className="mt-1 text-sm leading-6 text-[#8A7A98]">{step.text}</p>
+                            <p className="font-bold text-fg">{step.title}</p>
+                            <p className="mt-1 text-sm leading-6 text-muted">{step.text}</p>
                           </div>
                         </div>
                       );
@@ -73,8 +73,8 @@ export function TrackingPage({ params }) {
                   </div>
                 </div>
                 <Card className="bg-surface-2 p-5">
-                  <h4 className="font-display text-xl font-bold">Delivery details</h4>
-                  <div className="mt-4 space-y-3 text-sm text-[#C8BAD0]">
+                  <h4 className="font-display text-xl font-normal">Delivery details</h4>
+                  <div className="mt-4 space-y-3 text-sm text-fg/80">
                     <Info label="Customer" value={order.customer?.name || 'Customer'} />
                     <Info label="Phone" value={order.customer?.phone || 'Not supplied'} />
                     <Info label="City" value={order.customer?.city || 'Not supplied'} />
@@ -85,11 +85,11 @@ export function TrackingPage({ params }) {
               </div>
 
               <div className="mt-8">
-                <h4 className="font-display text-2xl font-bold">Items in this order</h4>
-                <div className="mt-4 grid gap-3">
+                <h4 className="font-display text-2xl font-normal">Items in this order</h4>
+                <div className="mt-4 tw-grid gap-3">
                   {order.items.map((item) => {
                     const product = products.find((p) => p.id === item.productId) || { images: [item.image], name: item.name };
-                    return <div key={`${item.productId}-${item.name}`} className="grid gap-3 rounded-2xl border border-[rgba(201,169,110,.12)] bg-surface-2 p-3 sm:grid-cols-[80px_1fr_auto] sm:items-center"><ProductImage product={product} className="h-20" /><div><p className="font-bold text-white">{item.name}</p><p className="text-sm text-[#8A7A98]">Qty {item.qty} · {money(item.price, settings.currency)} each</p></div><p className="font-bold text-gold">{money(item.qty * item.price, settings.currency)}</p></div>;
+                    return <div key={`${item.productId}-${item.name}`} className="tw-grid gap-3 rounded-2xl border border-line/15 bg-surface-2 p-3 sm:grid-cols-[80px_1fr_auto] sm:items-center"><ProductImage product={product} className="h-20" /><div><p className="font-bold text-fg">{item.name}</p><p className="text-sm text-muted">Qty {item.qty} · {money(item.price, settings.currency)} each</p></div><p className="font-bold text-gold">{money(item.qty * item.price, settings.currency)}</p></div>;
                   })}
                 </div>
               </div>
@@ -103,4 +103,4 @@ export function TrackingPage({ params }) {
     </>
   );
 }
-function Info({ label, value }) { return <div><p className="text-xs font-bold uppercase tracking-[.14em] text-[#8A7A98]">{label}</p><p className="mt-1 text-white">{value}</p></div>; }
+function Info({ label, value }) { return <div><p className="text-xs font-bold uppercase tracking-[.14em] text-muted">{label}</p><p className="mt-1 text-fg">{value}</p></div>; }

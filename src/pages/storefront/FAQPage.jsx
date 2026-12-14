@@ -37,12 +37,12 @@ const faqGroups = [
 
 function FAQItem({ question, answer, open, onClick }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[rgba(201,169,110,.12)] bg-surface-1">
-      <button onClick={onClick} className="flex w-full items-center justify-between gap-4 p-5 text-left font-bold text-[#F5EFE8] hover:bg-surface-2">
+    <div className="overflow-hidden rounded-2xl border border-line/15 bg-surface-1">
+      <button onClick={onClick} className="flex w-full items-center justify-between gap-4 p-5 text-left font-bold text-fg hover:bg-surface-2">
         <span>{question}</span>
         <span className="text-xl text-gold">{open ? '−' : '+'}</span>
       </button>
-      {open && <div className="border-t border-[rgba(201,169,110,.12)] p-5 leading-8 text-[#8A7A98]">{answer}</div>}
+      {open && <div className="border-t border-line/15 p-5 leading-8 text-muted">{answer}</div>}
     </div>
   );
 }
@@ -52,23 +52,23 @@ export function FAQPage({ navigate }) {
 
   return (
     <>
-      <PageHero eyebrow="Help Centre" title="Frequently asked questions.">
-        Answers to common questions about shopping, product care, payment, delivery, tracking and returns.
+      <PageHero eyebrow="Help" title="Questions about orders, delivery and returns">
+        Payment, delivery times, tracking, product care and returns, answered in one place.
       </PageHero>
 
       <section className="pb-16">
-        <div className="container-lux grid gap-8 lg:grid-cols-[280px_1fr]">
+        <div className="container-lux tw-grid gap-8 lg:grid-cols-[280px_1fr]">
           <aside className="space-y-4">
             <Card className="p-6">
-              <h3 className="font-display text-2xl font-bold">Need direct help?</h3>
-              <p className="mt-3 leading-7 text-[#8A7A98]">Contact GLOWOUT GH support for order, delivery, product or return questions.</p>
+              <h3 className="font-display text-2xl font-normal">Need direct help?</h3>
+              <p className="mt-3 leading-7 text-muted">Contact GLOWOUT GH support for order, delivery, product or return questions.</p>
               <Button onClick={() => navigate('contact')} className="mt-5 w-full">Contact Support</Button>
             </Card>
             <Card className="p-6">
-              <h3 className="font-display text-xl font-bold text-gold">Fast links</h3>
+              <h3 className="font-display text-xl font-normal text-gold">Fast links</h3>
               <div className="mt-4 space-y-2">
                 {['Shop', 'Track Order', 'Returns'].map((item) => (
-                  <button key={item} onClick={() => navigate(item === 'Shop' ? 'shop' : item === 'Track Order' ? 'tracking' : 'returns')} className="block w-full rounded-xl border border-[rgba(201,169,110,.12)] px-4 py-3 text-left text-[#C8BAD0] hover:border-gold/40 hover:text-gold">{item}</button>
+                  <button key={item} onClick={() => navigate(item === 'Shop' ? 'shop' : item === 'Track Order' ? 'tracking' : 'returns')} className="block w-full rounded-xl border border-line/15 px-4 py-3 text-left text-fg/80 hover:border-line/20 hover:text-gold">{item}</button>
                 ))}
               </div>
             </Card>
@@ -78,7 +78,7 @@ export function FAQPage({ navigate }) {
             {faqGroups.map((group, i) => (
               <Reveal key={group.title} delay={i * 60}>
               <Card className="p-6">
-                <h2 className="font-display text-3xl font-bold text-gold">{group.title}</h2>
+                <h2 className="font-display text-3xl font-normal text-gold">{group.title}</h2>
                 <div className="mt-5 space-y-3">
                   {group.items.map(([question, answer], index) => {
                     const key = `${group.title}-${index}`;

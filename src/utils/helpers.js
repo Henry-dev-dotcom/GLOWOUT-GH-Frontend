@@ -27,11 +27,11 @@ export function whatsappLink(number, message = '') {
 }
 export const statusClass = (status = '') => {
   const key = status.toLowerCase();
-  if (['delivered', 'approved', 'active', 'paid', 'completed', 'resolved'].includes(key)) return 'bg-emerald-400/10 text-emerald-300 border-emerald-400/20';
-  if (['processing', 'requested', 'reviewing', 'scheduled'].includes(key)) return 'bg-amber-400/10 text-amber-300 border-amber-400/20';
-  if (['shipped', 'refunded'].includes(key)) return 'bg-sky-400/10 text-sky-300 border-sky-400/20';
-  if (['cancelled', 'declined', 'hidden', 'blocked', 'out-of-stock'].includes(key)) return 'bg-rose/10 text-rose-light border-rose/20';
-  return 'bg-gold/10 text-gold border-gold/20';
+  if (['delivered', 'approved', 'active', 'paid', 'completed', 'resolved'].includes(key)) return 'status-ok';
+  if (['processing', 'requested', 'reviewing', 'scheduled'].includes(key)) return 'status-wait';
+  if (['shipped', 'refunded'].includes(key)) return 'status-move';
+  if (['cancelled', 'declined', 'hidden', 'blocked', 'out-of-stock'].includes(key)) return 'status-stop';
+  return 'status-info';
 };
 export function downloadFile(filename, content, type = 'application/json') {
   const blob = new Blob([content], { type });

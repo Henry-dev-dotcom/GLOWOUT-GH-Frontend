@@ -3,3 +3,8 @@ dist
 .env
 .DS_Store
 .vscode
+
+# design-check output
+.taste-skill/chrome-*
+.taste-skill/gate/
+shots/

@@ -1,95 +1,181 @@
 import { useEffect, useState } from 'react';
-import { Heart, Home, Menu, ShoppingCart, Sparkles, User, X } from 'lucide-react';
+import { Heart, Home, ShoppingBag, Sparkles, User } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { Button } from './Common';
+import { Arrow, Link, imgSrc } from './Common';
 import { FloatingWhatsApp } from './WhatsAppButton';
 
-const navItems = [
-  ['home', 'Home'], ['shop', 'Shop'], ['categories', 'Categories'], ['about', 'About'], ['blog', 'Blog'], ['contact', 'Contact']
+// Dealt (sections.md): nav-cards, footer-dark, close-photo, rhythm dark-band, buttons arrow, mark stack.
+export const MAIN_ACTION = 'Shop the collection';
+
+const navWords = [
+  ['about', 'About'],
+  ['blog', 'Journal'],
+  ['faq', 'Help'],
+  ['contact', 'Contact']
 ];
 
-function MobileQuickNav({ view, navigate, currentUser, cartCount, wishlistCount }) {
-  const items = [
-    ['home', 'Home', Home],
-    ['shop', 'Shop', Sparkles],
-    ['wishlist', 'Saved', Heart, wishlistCount],
-    ['cart', 'Cart', ShoppingCart, cartCount],
-    [currentUser ? 'account' : 'login', currentUser ? 'Me' : 'Login', User]
-  ];
-  return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[rgba(201,169,110,.12)] bg-ink/95 px-2 py-2 backdrop-blur-2xl lg:hidden" aria-label="Mobile quick navigation">
-      <div className="grid grid-cols-5 gap-1">
-        {items.map(([id, label, Icon, count]) => (
-          <button key={id} onClick={() => navigate(id)} className={`relative rounded-2xl px-2 py-2 text-center text-[11px] font-bold ${view === id ? 'bg-gold text-ink' : 'text-[#C8BAD0] hover:bg-surface-2 hover:text-gold'}`}>
-            <Icon size={18} className="mx-auto" />
-            <span className="mt-1 block truncate">{label}</span>
-            {Number(count) > 0 && <span className="absolute right-2 top-1 rounded-full bg-rose px-1.5 text-[9px] text-white">{count}</span>}
-          </button>
-        ))}
-      </div>
-    </nav>
-  );
+function Logo({ navigate, storeName }) {
+  return <Link to="home" navigate={navigate} className="nav__logo"><span className="mark" data-mark="stack" aria-hidden="true" />{storeName || 'GlowOut gh'}</Link>;
+}
+
+function priceFrom(products, slug) {
+  const prices = products.filter((p) => p.category === slug && p.available).map((p) => Number(p.price) || 0).filter(Boolean);
+  return prices.length ? Math.min(...prices) : 0;
 }
 
 export function Header({ view, navigate }) {
-  const { settings, cartItems, wishlist, products, currentUser } = useStore();
+  const { settings, cartItems, wishlist, products, currentUser, visibleCategories } = useStore();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const cartCount = cartItems.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
   useEffect(() => { setOpen(false); }, [view]);
   useEffect(() => {
     const onKey = (event) => { if (event.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+  useEffect(() => {
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    return () => { document.documentElement.style.overflow = ''; };
+  }, [open]);
+
   function submitSearch(e) {
     e.preventDefault();
-    if (!query.trim()) return navigate('shop');
-    navigate('shop', { q: query.trim() });
+    setOpen(false);
+    navigate('shop', query.trim() ? { q: query.trim() } : {});
   }
+
+  const cards = visibleCategories.slice(0, 4);
+  // the admin's announcement banner (Settings), one line above the bar
+  const note = settings.announcementActive && String(settings.announcement || '').trim();
+  const current = (id) => (view === id ? 'page' : undefined);
+
   return (
-    <>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:font-bold focus:text-ink">Skip to content</a>
-      <div className="fixed inset-x-0 top-0 z-50 border-b border-[rgba(201,169,110,.12)] bg-ink/85 backdrop-blur-2xl">
-        <div className="container-lux flex h-20 items-center gap-5">
-          <button onClick={() => navigate('home')} className="shrink-0 font-display text-2xl font-black tracking-wide" aria-label="Go to GlowOut gh home">Glow<span className="italic text-gold">Out</span> gh</button>
-          <nav className="hidden flex-1 items-center gap-1 lg:flex" aria-label="Primary navigation">
-            {navItems.map(([id, label]) => <button key={id} onClick={() => navigate(id)} className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[.12em] transition ${view === id ? 'text-gold' : 'text-[#C8BAD0] hover:text-gold'}`} aria-current={view === id ? 'page' : undefined}>{label}</button>)}
-          </nav>
-          <form onSubmit={submitSearch} className="hidden max-w-xs flex-1 md:block" role="search">
-            <label className="sr-only" htmlFor="site-search">Search products</label>
-            <input id="site-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${products.length} products...`} className="field py-2" />
-          </form>
-          <div className="ml-auto flex items-center gap-2">
-            <button onClick={() => navigate('wishlist')} className="relative rounded-xl px-3 py-2 text-[#C8BAD0] hover:bg-surface-2 hover:text-gold" aria-label={`Wishlist with ${wishlist.length} items`}><Heart size={20} /><span className="absolute -right-1 -top-1 rounded-full bg-rose px-1.5 text-[10px] font-bold text-white">{wishlist.length}</span></button>
-            <button onClick={() => navigate('cart')} className="relative rounded-xl px-3 py-2 text-[#C8BAD0] hover:bg-surface-2 hover:text-gold" aria-label={`Cart with ${cartItems.length} items`}><ShoppingCart size={20} /><span className="absolute -right-1 -top-1 rounded-full bg-rose px-1.5 text-[10px] font-bold text-white">{cartItems.length}</span></button>
-            <Button variant="ghost" onClick={() => navigate(currentUser ? 'account' : 'login')} className="hidden sm:inline-flex">{currentUser ? 'Account' : 'Login'}</Button>
-            {currentUser?.type === 'admin' && <Button variant="outline" onClick={() => navigate('admin.dashboard')} className="hidden sm:inline-flex">Admin</Button>}
-            <button className="rounded-xl border border-[rgba(201,169,110,.12)] px-3 py-2 lg:hidden" onClick={() => setOpen(true)} aria-label="Open mobile menu" aria-expanded={open}><Menu size={20} /></button>
+    <header className={`nav${open ? ' is-open' : ''}${note ? ' nav--note' : ''}`}>
+      <a className="skip-link" href="#top">Skip to content</a>
+      {note && <p className="nav__note">{note}</p>}
+      <div className="wrap nav__bar">
+        <Logo navigate={navigate} storeName={settings.storeName} />
+        <nav className="nav__links" aria-label="Main">
+          <div className="nav__sheet-search">
+            <form onSubmit={submitSearch} role="search"><label className="label" htmlFor="sheet-search">Search products</label><input id="sheet-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search wigs, perfume, serums" /></form>
           </div>
+          <div className="nav__item">
+            <Link to="shop" navigate={navigate} className="nav__link" aria-current={current('shop')}>Shop <svg className="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></Link>
+            {!!cards.length && (
+              <div className="nav__menu">
+                <div className="wrap grid">
+                  {cards.map((cat) => {
+                    const from = priceFrom(products, cat.slug);
+                    return (
+                      <Link key={cat.id} to="shop" params={{ category: cat.slug }} navigate={navigate} className={`menu-card ${cards.length === 4 ? 'span-3' : 'span-4'}`}>
+                        <div className="panel"><img src={imgSrc(cat.image, 520)} alt="" loading="lazy" /></div>
+                        <span className="t-card">{cat.name}</span>
+                        <span className="muted">{from ? `From ${settings.currency} ${from}` : cat.subtitle}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+          {navWords.map(([id, label]) => <div className="nav__item" key={id}><Link to={id} navigate={navigate} className="nav__link" aria-current={current(id)}>{label}</Link></div>)}
+        </nav>
+        <div className="nav__actions">
+          <Link to="wishlist" navigate={navigate} className="nav__link" aria-label={`Saved items: ${wishlist.length}`}>Saved {wishlist.length > 0 && <span className="nav__count">{wishlist.length}</span>}</Link>
+          <Link to="cart" navigate={navigate} className="nav__link" aria-label={`Cart: ${cartCount} items`}>Cart {cartCount > 0 && <span className="nav__count">{cartCount}</span>}</Link>
+          <Link to={currentUser ? 'account' : 'login'} navigate={navigate} className="nav__link">{currentUser ? 'Account' : 'Sign in'}</Link>
+          {currentUser?.type === 'admin' && <Link to="admin.dashboard" navigate={navigate} className="nav__link">Admin</Link>}
+          <Link to="shop" navigate={navigate} className="btn btn--primary">{MAIN_ACTION}</Link>
         </div>
+        <Link to="cart" navigate={navigate} className="nav__bag" aria-label={`Cart: ${cartCount} items`}><ShoppingBag size={18} aria-hidden="true" />{cartCount > 0 ? <span className="nav__count">{cartCount}</span> : 'Cart'}</Link>
+        <button className="nav__toggle" type="button" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">{open ? <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /> : <path d="M2 5h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />}</svg>
+        </button>
       </div>
-      {settings.announcementActive !== false && settings.announcement && <div className="fixed inset-x-0 top-20 z-40 bg-gold px-4 py-2 text-center text-xs font-bold uppercase tracking-widest text-ink">{settings.announcement}</div>}
-      {open && <div className="fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm lg:hidden" onClick={() => setOpen(false)} role="presentation"><div className="ml-auto flex h-full w-[85vw] max-w-sm flex-col bg-surface-1 p-6" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Mobile menu"><div className="mb-6 flex items-center justify-between"><span className="font-display text-2xl font-bold">Glow<span className="text-gold">Out</span> gh</span><button onClick={() => setOpen(false)} className="rounded-xl border border-gold/20 px-3 py-2" aria-label="Close menu"><X size={18} /></button></div><form onSubmit={submitSearch} className="mb-5" role="search"><label className="sr-only" htmlFor="mobile-search">Search products</label><input id="mobile-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products..." className="field" /></form><div className="min-h-0 flex-1 overflow-y-auto">{[...navItems, ['wishlist','Wishlist'], ['cart','Cart'], [currentUser ? 'account' : 'login', currentUser ? 'Account' : 'Login'], ...(currentUser?.type === 'admin' ? [['admin.dashboard','Admin']] : [])].map(([id,label]) => <button key={id} onClick={() => navigate(id)} className="block w-full border-b border-[rgba(201,169,110,.12)] py-4 text-left font-semibold text-[#C8BAD0] hover:text-gold">{label}</button>)}</div></div></div>}
-      <MobileQuickNav view={view} navigate={navigate} currentUser={currentUser} cartCount={cartItems.length} wishlistCount={wishlist.length} />
-    </>
+    </header>
   );
 }
 
-export function Footer({ navigate }) {
-  const { settings } = useStore();
+function QuickBar({ view, navigate, wishlistCount, cartCount, signedIn }) {
+  const items = [['home', 'Home', Home], ['shop', 'Shop', Sparkles], ['wishlist', 'Saved', Heart, wishlistCount], [signedIn ? 'account' : 'login', signedIn ? 'Account' : 'Sign in', User]];
   return (
-    <footer className="border-t border-[rgba(201,169,110,.12)] bg-surface-1 py-12 pb-28 lg:pb-12">
-      <div className="container-lux grid gap-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <div><h2 className="font-display text-3xl font-bold">Glow<span className="italic text-gold">Out</span> gh</h2><p className="mt-4 max-w-sm leading-7 text-[#8A7A98]">Premium beauty shopping for authentic perfumes, skincare and wigs with a refined digital experience.</p></div>
-        <div><h3 className="mb-4 font-bold text-white">Shop</h3>{['Perfumes','Skincare','Wigs','Bodycare'].map((x) => <button key={x} onClick={() => navigate('shop', { category: x.toLowerCase() })} className="block py-1 text-[#8A7A98] hover:text-gold">{x}</button>)}</div>
-        <div><h3 className="mb-4 font-bold text-white">Support</h3>{[['faq','FAQ'],['returns','Returns'],['tracking','Track Order'],['contact','Contact'],['terms','Terms of Service'],['privacy','Privacy Policy']].map(([id,label]) => <button key={id} onClick={() => navigate(id)} className="block py-1 text-[#8A7A98] hover:text-gold">{label}</button>)}</div>
-        <div><h3 className="mb-4 font-bold text-white">Contact</h3><p className="text-[#8A7A98]">{settings.email}</p><p className="text-[#8A7A98]">{settings.phone}</p><p className="text-[#8A7A98]">{settings.address}</p></div>
+    <nav className="quickbar" aria-label="Quick links">
+      {items.map(([id, label, Icon, count]) => (
+        <Link key={id} to={id} navigate={navigate} aria-current={view === id ? 'page' : undefined}>
+          <Icon size={20} aria-hidden="true" />{label}
+          {Number(count) > 0 && <span className="nav__count">{count}</span>}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function FooterLinks({ navigate }) {
+  const { settings, visibleCategories } = useStore();
+  const wa = String(settings.whatsapp || '').replace(/[^\d]/g, '');
+  const year = new Date().getFullYear();
+  return (
+    <div className="closing__links">
+      <div className="grid">
+        <div className="span-4 stack-4">
+          <Logo navigate={navigate} storeName={settings.storeName} />
+          <p className="footer__lede">Wigs, perfume and skincare from {settings.address || 'Accra, Ghana'}.</p>
+        </div>
+        <div className="span-2 footer__col"><h3>Shop</h3><ul>{visibleCategories.slice(0, 5).map((c) => <li key={c.id}><Link to="shop" params={{ category: c.slug }} navigate={navigate}>{c.name}</Link></li>)}</ul></div>
+        <div className="span-2 footer__col"><h3>Orders</h3><ul><li><Link to="tracking" navigate={navigate}>Track an order</Link></li><li><Link to="returns" navigate={navigate}>Returns</Link></li><li><Link to="faq" navigate={navigate}>Questions</Link></li><li><Link to="account" navigate={navigate}>Your account</Link></li></ul></div>
+        <div className="span-2 footer__col"><h3>Company</h3><ul><li><Link to="about" navigate={navigate}>About</Link></li><li><Link to="blog" navigate={navigate}>Journal</Link></li><li><Link to="reviews" navigate={navigate}>Reviews</Link></li></ul></div>
+        <div className="span-2 footer__col"><h3>Contact</h3><ul>{wa && <li><a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}{settings.email && <li><a href={`mailto:${settings.email}`}>Email us</a></li>}<li><Link to="contact" navigate={navigate}>Contact form</Link></li>{[['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['facebook', 'Facebook']].filter(([k]) => /^https?:\/\//.test(settings[k] || '')).map(([k, label]) => <li key={k}><a href={settings[k]} target="_blank" rel="noopener noreferrer">{label}</a></li>)}</ul></div>
       </div>
-      <div className="container-lux mt-10 border-t border-[rgba(201,169,110,.12)] pt-6 text-sm text-[#564869]">© {new Date().getFullYear()} {settings.storeName}. All rights reserved.</div>
+      <div className="footer__legal">
+        <span><span>&copy; {year} {settings.storeName || 'GlowOut gh'}</span><Link to="privacy" navigate={navigate}>Privacy</Link><Link to="terms" navigate={navigate}>Terms</Link></span>
+        <div className="socials" />
+        <details className="credits"><summary>Photographs via Unsplash</summary><p>Stand-in photographs from Unsplash (Unsplash License), shown until the shop's own product photography replaces them.</p></details>
+      </div>
+    </div>
+  );
+}
+
+// The home page ends on footer.closing (the close and the links in one screen, layout-v4.md); inner pages
+// end on the same dark footer without the close row.
+export function Footer({ navigate, closing = null }) {
+  if (closing) {
+    return (
+      <footer className="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+        <div className="wrap">{closing}<FooterLinks navigate={navigate} /></div>
+      </footer>
+    );
+  }
+  return (
+    <footer className="footer footer--dark ground-inverse site-footer">
+      <div className="wrap"><FooterLinks navigate={navigate} /></div>
     </footer>
   );
 }
 
-export function StoreLayout({ view, navigate, children }) {
-  return <div className="page-wrap"><Header view={view} navigate={navigate} /><main id="main" className="min-h-screen pt-24 pb-16 lg:pb-0" tabIndex="-1">{children}</main><Footer navigate={navigate} /><FloatingWhatsApp /></div>;
+export function ClosePhoto({ navigate, title, line, image, alt }) {
+  return (
+    <div className="closing__cta close--photo">
+      <div className="close__head">
+        <div className="section-head"><h2 id="close-h">{title}</h2><p>{line}</p></div>
+        <Link to="shop" navigate={navigate} className="btn btn--primary">{MAIN_ACTION}<Arrow /></Link>
+      </div>
+      <figure className="close__pic"><img src={image} alt={alt} loading="lazy" /></figure>
+    </div>
+  );
+}
+
+export function StoreLayout({ view, navigate, children, closing = null }) {
+  const { cartItems, wishlist, currentUser } = useStore();
+  const isHome = view === 'home';
+  const cartCount = cartItems.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+  return (
+    <>
+      <Header view={view} navigate={navigate} />
+      <main id="top">{isHome ? children : <div className="page">{children}</div>}</main>
+      <Footer navigate={navigate} closing={isHome ? closing : null} />
+      {!isHome && <QuickBar view={view} navigate={navigate} wishlistCount={wishlist.length} cartCount={cartCount} signedIn={!!currentUser} />}
+      {!isHome && <FloatingWhatsApp />}
+    </>
+  );
 }

@@ -34,11 +34,11 @@ export function BlogPage({ navigate, params = {} }) {
           {activePost.excerpt}
         </PageHero>
         <section className="pb-16">
-          <div className="container-lux grid gap-8 lg:grid-cols-[1fr_320px]">
+          <div className="container-lux tw-grid gap-8 lg:grid-cols-[1fr_320px]">
             <Card className="overflow-hidden">
               <div className="h-80 product-image" style={{ backgroundImage: `url(${activePost.image})` }} />
               <article className="p-8">
-                <div className="mb-6 flex flex-wrap items-center gap-3 text-sm text-[#8A7A98]">
+                <div className="mb-6 flex flex-wrap items-center gap-3 text-sm text-muted">
                   <Badge>{activePost.category}</Badge>
                   <span>{activePost.date}</span>
                   <span>•</span>
@@ -46,12 +46,12 @@ export function BlogPage({ navigate, params = {} }) {
                   <span>•</span>
                   <span>{activePost.author}</span>
                 </div>
-                <p className="text-lg leading-9 text-[#C8BAD0]">{activePost.body}</p>
-                <div className="mt-8 grid gap-4 md:grid-cols-2">
+                <p className="text-lg leading-9 text-fg/80">{activePost.body}</p>
+                <div className="mt-8 tw-grid gap-4 md:grid-cols-2">
                   {['What to remember', 'GLOWOUT GH tip'].map((title, index) => (
-                    <div key={title} className="rounded-2xl border border-[rgba(201,169,110,.12)] bg-surface-2 p-5">
-                      <h3 className="font-display text-xl font-bold text-gold">{title}</h3>
-                      <p className="mt-3 leading-7 text-[#8A7A98]">{index === 0 ? 'Keep your routine simple, consistent and matched to your actual product goals.' : 'Use the shop filters and product detail notes to compare products before buying.'}</p>
+                    <div key={title} className="rounded-2xl border border-line/15 bg-surface-2 p-5">
+                      <h3 className="font-display text-xl font-normal text-gold">{title}</h3>
+                      <p className="mt-3 leading-7 text-muted">{index === 0 ? 'Keep your routine simple, consistent and matched to your actual product goals.' : 'Use the shop filters and product detail notes to compare products before buying.'}</p>
                     </div>
                   ))}
                 </div>
@@ -60,12 +60,12 @@ export function BlogPage({ navigate, params = {} }) {
             <aside className="space-y-5">
               <Button variant="outline" onClick={() => navigate('blog')} className="w-full">← Back to Journal</Button>
               <Card className="p-6">
-                <h3 className="font-display text-2xl font-bold">Related reads</h3>
+                <h3 className="font-display text-2xl font-normal">Related reads</h3>
                 <div className="mt-5 space-y-4">
                   {related.map((post) => (
-                    <button key={post.id} onClick={() => navigate('blog', { post: post.id })} className="block w-full rounded-2xl border border-[rgba(201,169,110,.12)] p-4 text-left hover:border-gold/40">
-                      <p className="text-xs font-bold uppercase tracking-[.14em] text-gold/70">{post.category}</p>
-                      <h4 className="mt-2 font-display text-lg font-bold">{post.title}</h4>
+                    <button key={post.id} onClick={() => navigate('blog', { post: post.id })} className="block w-full rounded-2xl border border-line/15 p-4 text-left hover:border-line/20">
+                      <p className="text-xs font-bold uppercase tracking-[.14em] text-muted">{post.category}</p>
+                      <h4 className="mt-2 font-display text-lg font-normal">{post.title}</h4>
                     </button>
                   ))}
                 </div>
@@ -79,47 +79,47 @@ export function BlogPage({ navigate, params = {} }) {
 
   return (
     <>
-      <PageHero eyebrow="Beauty Journal" title="Guides for fragrance, skincare and hair confidence." image={imageBank.blog}>
-        Read practical GLOWOUT GH notes for choosing products, building routines and keeping beauty essentials in premium condition.
+      <PageHero eyebrow="Journal" title="Guides to wigs, perfume and skincare" image={imageBank.blog}>
+        How to choose a wig, wear a perfume and build a skincare routine, and how to care for each.
       </PageHero>
 
       <section className="pb-16">
         <div className="container-lux">
-          <Card className="mb-8 grid gap-4 p-5 md:grid-cols-[1fr_auto] md:items-end">
+          <Card className="mb-8 tw-grid gap-4 p-5 md:grid-cols-[1fr_auto] md:items-end">
             <Field label="Search journal" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search perfume, skincare, wig care..." />
             <div>
               <span className="label">Category</span>
               <div className="flex flex-wrap gap-2">
                 {categories.map((item) => (
-                  <button key={item} onClick={() => setCategory(item)} className={`rounded-full border px-4 py-2 text-sm font-bold ${category === item ? 'border-gold bg-gold text-ink' : 'border-[rgba(201,169,110,.2)] text-[#C8BAD0] hover:text-gold'}`}>{item}</button>
+                  <button key={item} onClick={() => setCategory(item)} className={`rounded-full border px-4 py-2 text-sm font-bold ${category === item ? 'border-fg bg-accent text-ink' : 'border-line/15 text-fg/80 hover:text-gold'}`}>{item}</button>
                 ))}
               </div>
             </div>
           </Card>
 
-          <div className="grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
+          <div className="tw-grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
             {posts[0] && (
               <Reveal>
               <Card className="overflow-hidden">
                 <div className="h-96 product-image" style={{ backgroundImage: `url(${posts[0].image})` }} />
                 <div className="p-7">
                   <Badge>{posts[0].category}</Badge>
-                  <h2 className="mt-4 font-display text-3xl font-bold">{posts[0].title}</h2>
-                  <p className="mt-4 leading-8 text-[#8A7A98]">{posts[0].excerpt}</p>
+                  <h2 className="mt-4 font-display text-3xl font-normal">{posts[0].title}</h2>
+                  <p className="mt-4 leading-8 text-muted">{posts[0].excerpt}</p>
                   <Button onClick={() => navigate('blog', { post: posts[0].id })} className="mt-6">Read Article</Button>
                 </div>
               </Card>
               </Reveal>
             )}
-            <div className="grid gap-6">
+            <div className="tw-grid gap-6">
               {posts.slice(1).map((post, i) => (
                 <Reveal key={post.id} delay={i * 80}>
-                  <Card className="grid overflow-hidden md:grid-cols-[180px_1fr]">
+                  <Card className="tw-grid overflow-hidden md:grid-cols-[180px_1fr]">
                     <div className="min-h-48 product-image" style={{ backgroundImage: `url(${post.image})` }} />
                     <div className="p-6">
                       <Badge>{post.category}</Badge>
-                      <h3 className="mt-3 font-display text-2xl font-bold">{post.title}</h3>
-                      <p className="mt-3 leading-7 text-[#8A7A98]">{post.excerpt}</p>
+                      <h3 className="mt-3 font-display text-2xl font-normal">{post.title}</h3>
+                      <p className="mt-3 leading-7 text-muted">{post.excerpt}</p>
                       <button onClick={() => navigate('blog', { post: post.id })} className="mt-4 text-sm font-bold text-gold hover:text-gold-bright">Read more →</button>
                     </div>
                   </Card>

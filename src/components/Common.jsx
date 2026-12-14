@@ -1,51 +1,57 @@
-import { useEffect, useRef, useState } from 'react';
 import { Heart } from 'lucide-react';
 import { money, statusClass } from '../utils/helpers';
 import { useStore } from '../context/StoreContext';
+import { routeToPath } from '../hooks/useRouter';
 
-export function Reveal({ children, className = '', delay = 0, as = 'div', style = {}, ...props }) {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+// Content no longer fades in on scroll (the page shows at once; the hero has its own entrance).
+// Reveal stays as a plain wrapper so older markup keeps its element and classes.
+export function Reveal({ children, className = '', delay, as = 'div', ...props }) {
   const Tag = as;
-  return (
-    <Tag
-      ref={ref}
-      className={`transition-[opacity,transform] duration-700 ease-out ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'} ${className}`}
-      style={{ ...style, transitionDelay: visible ? `${delay}ms` : '0ms' }}
-      {...props}
-    >
-      {children}
-    </Tag>
-  );
+  return <Tag className={className} {...props}>{children}</Tag>;
 }
 
-export function Button({ children, variant = 'gold', className = '', ...props }) {
-  const styles = variant === 'gold' ? 'btn btn-gold' : variant === 'outline' ? 'btn btn-outline' : variant === 'danger' ? 'btn btn-danger' : 'btn btn-ghost';
-  return <button className={`${styles} ${className}`} {...props}>{children}</button>;
+// A real link (href for new tabs, crawlers and screen readers) that routes inside the app on a plain click.
+export function Link({ to = 'home', params = {}, navigate, children, className = '', ...props }) {
+  const href = routeToPath(to, params);
+  function onClick(event) {
+    if (!navigate || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigate(to, params);
+  }
+  return <a href={href} onClick={onClick} className={className} {...props}>{children}</a>;
+}
+
+export function Arrow() {
+  return <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path className="m-arrow__stem" d="M1 6h8" /><path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg>;
+}
+
+const variants = {
+  gold: 'btn btn--primary',
+  primary: 'btn btn--primary',
+  outline: 'btn btn--secondary',
+  ghost: 'btn btn--secondary',
+  secondary: 'btn btn--secondary',
+  danger: 'btn btn-danger'
+};
+
+export function Button({ children, variant = 'gold', className = '', type = 'button', ...props }) {
+  return <button type={type} className={`${variants[variant] || variants.ghost} ${className}`} {...props}>{children}</button>;
 }
 
 export function Card({ children, className = '' }) {
   return <div className={`lux-card ${className}`}>{children}</div>;
 }
 
-export function Field({ label, as = 'input', className = '', ...props }) {
+// A labelled field; an error shows under its own field and is announced with it
+export function Field({ label, as = 'input', className = '', id, error, ...props }) {
   const Component = as;
-  return <label className="block"><span className="label">{label}</span><Component className={`field ${className}`} {...props} /></label>;
+  return (
+    <label className="block" htmlFor={id}>
+      <span className="label">{label}</span>
+      <Component id={id} className={`field ${className}`} aria-invalid={error ? true : undefined} {...props} />
+      {error && <span className="mt-1.5 block text-sm text-rose-deep" role="alert">{error}</span>}
+    </label>
+  );
 }
 
 export function SelectField({ label, children, className = '', ...props }) {
@@ -53,58 +59,70 @@ export function SelectField({ label, children, className = '', ...props }) {
 }
 
 export function Badge({ children, status = '' }) {
-  return <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-bold capitalize ${statusClass(status)}`}>{children}</span>;
+  return <span className={`inline-flex rounded-full border px-3 py-1 text-[13px] font-medium capitalize ${statusClass(status)}`}>{children}</span>;
 }
 
-export function PageHero({ eyebrow, title, children, image }) {
+// The head of every inner page: the h1 on the page's left line, one line under it, an optional photograph
+// beside it (never under a gradient or behind the words).
+export function PageHero({ eyebrow, title, children, image, imageAlt = '' }) {
   return (
-    <section className="relative overflow-hidden pt-28 pb-12">
-      {image && <div className="absolute inset-0 opacity-20 product-image" style={{ backgroundImage: `url(${image})` }} />}
-      <div className="absolute inset-0 bg-gradient-to-b from-surface-0/50 via-surface-0/80 to-surface-0" />
-      <div className="container-lux relative text-center">
-        {eyebrow && <p className="section-eyebrow mb-4">{eyebrow}</p>}
-        <h1 className="heading-lg">{title}</h1>
-        {children && <div className="mx-auto mt-5 max-w-2xl text-base leading-8 text-[#C8BAD0]">{children}</div>}
+    <section className="page-hero">
+      <div className="container-lux page-hero__in">
+        <div className="page-hero__text">
+          {eyebrow && <p className="section-eyebrow">{eyebrow}</p>}
+          <h1 className="heading-xl">{title}</h1>
+          {children && <div className="page-hero__lead">{children}</div>}
+        </div>
+        {image && <div className="page-hero__pic m-zoom"><img src={image} alt={imageAlt} className="img-cover" /></div>}
       </div>
     </section>
   );
 }
 
-export function ProductImage({ product, className = 'h-64', rounded = true }) {
+export function imgSrc(url, width = 900) {
+  if (!url) return '';
+  if (!/images\.unsplash\.com/.test(url)) return url;
+  return url.replace(/([?&])w=\d+/, `$1w=${width}`);
+}
+
+export function ProductImage({ product, className = 'aspect-[4/5]', rounded = true, width = 700, eager = false }) {
   const image = product?.images?.[0] || product?.image || '';
   return (
-    <div className={`${className} ${rounded ? 'rounded-2xl' : ''} product-image relative overflow-hidden border border-[rgba(201,169,110,.12)] bg-surface-2`} style={{ backgroundImage: image ? `url(${image})` : undefined }}>
-      {!image && <div className="flex h-full items-center justify-center text-5xl">✨</div>}
-      <div className="absolute inset-0 bg-gradient-to-t from-ink/45 via-transparent to-transparent" />
+    <div className={`${className} ${rounded ? 'rounded-[20px]' : ''} relative overflow-hidden bg-surface-2`}>
+      {image
+        ? <img src={imgSrc(image, width)} alt={product?.name || ''} className="img-cover" loading={eager ? 'eager' : 'lazy'} />
+        : <div className="flex h-full items-center justify-center text-sm text-muted">{product?.name}</div>}
     </div>
   );
 }
 
+// The sold item: an open tile, the photograph on top, its name, price and the two actions under it.
 export function ProductCard({ product, navigate, compact = false }) {
   const { addToCart, toggleWishlist, wishlist, settings } = useStore();
   const liked = wishlist.includes(product.id);
+  const soldOut = !product.available || product.stock <= 0;
+  const params = { product: product.slug || product.id };
   return (
-    <article className="group overflow-hidden rounded-2xl border border-[rgba(201,169,110,.12)] bg-surface-1 transition hover:-translate-y-1 hover:border-gold/40 hover:shadow-glow">
-      <button onClick={() => navigate('product', { product: product.slug || product.id })} className="block w-full text-left">
-        <ProductImage product={product} className={compact ? 'h-48' : 'h-64'} rounded={false} />
-      </button>
-      <div className="p-4">
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <span className="text-[11px] font-bold uppercase tracking-[.16em] text-gold/70">{product.brand}</span>
-          {product.badge && <span className="rounded-full bg-rose-deep/35 px-2 py-1 text-[10px] font-bold uppercase text-rose-light">{product.badge}</span>}
+    <article className="product-tile">
+      <Link to="product" params={params} navigate={navigate} className="product-tile__link" aria-label={product.name}>
+        <div className="tile__media product-tile__media">
+          {product.images?.[0]
+            ? <img src={imgSrc(product.images[0], compact ? 520 : 700)} alt={product.name} loading="lazy" />
+            : <span className="flex h-full items-center justify-center text-sm text-muted">{product.name}</span>}
+          {product.badge && <span className="product-tile__badge">{product.badge}</span>}
         </div>
-        <button onClick={() => navigate('product', { product: product.slug || product.id })} className="text-left font-display text-lg font-bold leading-snug text-white hover:text-gold">{product.name}</button>
-        <div className="mt-2 flex items-center justify-between text-sm text-[#8A7A98]">
-          <span>★ {product.rating} · {product.reviews}</span>
-          <span>{product.stock > 0 ? `${product.stock} left` : 'Out of stock'}</span>
-        </div>
-        <div className="mt-4 flex items-center gap-3">
-          <span className="text-xl font-bold text-gold">{money(product.price, settings.currency)}</span>
-          {product.wasPrice > 0 && <span className="text-sm text-[#564869] line-through">{money(product.wasPrice, settings.currency)}</span>}
-        </div>
-        <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
-          <Button disabled={!product.available || product.stock <= 0} onClick={() => addToCart(product.id)} className="w-full">Add to Cart</Button>
-          <Button variant="ghost" onClick={() => toggleWishlist(product.id)} aria-label={liked ? 'Remove from wishlist' : 'Add to wishlist'} className={liked ? 'text-rose-light' : ''}><Heart size={18} fill={liked ? 'currentColor' : 'none'} /></Button>
+      </Link>
+      <div className="product-tile__body">
+        <p className="text-[13px] font-medium text-muted">{product.brand}</p>
+        <h3 className="product-tile__name"><Link to="product" params={params} navigate={navigate}>{product.name}</Link></h3>
+        <p className="product-tile__price">
+          <span>{money(product.price, settings.currency)}</span>
+          {product.wasPrice > 0 && <s className="text-muted">{money(product.wasPrice, settings.currency)}</s>}
+          <span className="ml-auto text-[13px] font-normal text-muted">{soldOut ? 'Sold out' : product.stock <= Number(settings.lowStockThreshold || 5) ? `${product.stock} left` : 'In stock'}</span>
+        </p>
+        <div className="product-tile__actions">
+          <button type="button" className="btn btn--secondary" disabled={soldOut} onClick={() => addToCart(product.id)}>{soldOut ? 'Sold out' : 'Add to cart'}</button>
+          <button type="button" className={`btn btn--secondary product-tile__save ${liked ? 'is-saved' : ''}`} onClick={() => toggleWishlist(product.id)} aria-label={liked ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`} aria-pressed={liked}><Heart size={18} fill={liked ? 'currentColor' : 'none'} /></button>
         </div>
       </div>
     </article>
@@ -113,24 +131,18 @@ export function ProductCard({ product, navigate, compact = false }) {
 
 export function StatCard({ label, value, hint, compact = false }) {
   if (compact) {
-    return <Card className="p-3 sm:p-5"><p className="text-[10px] font-bold uppercase tracking-[.12em] text-[#8A7A98] sm:text-xs sm:tracking-[.14em]">{label}</p><p className="mt-1 font-display text-xl font-bold text-white sm:mt-2 sm:text-3xl">{value}</p>{hint && <p className="mt-1 text-[11px] text-[#8A7A98] sm:text-sm">{hint}</p>}</Card>;
+    return <Card className="p-3 sm:p-5"><p className="text-[13px] font-medium text-muted">{label}</p><p className="mt-1 text-xl text-fg sm:mt-2 sm:text-3xl">{value}</p>{hint && <p className="mt-1 text-[13px] text-muted">{hint}</p>}</Card>;
   }
-  return <Card className="p-5"><p className="text-xs font-bold uppercase tracking-[.14em] text-[#8A7A98]">{label}</p><p className="mt-2 font-display text-3xl font-bold text-white">{value}</p>{hint && <p className="mt-1 text-sm text-[#8A7A98]">{hint}</p>}</Card>;
+  return <Card className="p-5"><p className="text-[13px] font-medium text-muted">{label}</p><p className="mt-2 text-3xl text-fg">{value}</p>{hint && <p className="mt-1 text-sm text-muted">{hint}</p>}</Card>;
 }
 
 export function EmptyState({ title, children, action }) {
-  return <Card className="p-10 text-center"><div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gold/10 text-2xl">✨</div><h3 className="font-display text-2xl font-bold">{title}</h3><p className="mx-auto mt-3 max-w-xl text-[#8A7A98]">{children}</p>{action && <div className="mt-6">{action}</div>}</Card>;
+  return <Card className="p-10 text-center"><h3 className="heading-md">{title}</h3><p className="mx-auto mt-3 max-w-xl text-muted">{children}</p>{action && <div className="mt-6 flex justify-center">{action}</div>}</Card>;
 }
 
-
 export function Notice({ title, children, tone = 'gold' }) {
-  const tones = {
-    gold: 'border-gold/20 bg-gold/10 text-gold-light',
-    success: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-100',
-    warning: 'border-amber-300/20 bg-amber-300/10 text-amber-100',
-    danger: 'border-rose/25 bg-rose/10 text-rose-light'
-  };
-  return <div className={`status-panel ${tones[tone] || tones.gold}`} role="status"><p className="font-bold">{title}</p>{children && <div className="mt-1 text-sm opacity-90">{children}</div>}</div>;
+  const tones = { gold: 'status-info', success: 'status-ok', warning: 'status-wait', danger: 'status-stop' };
+  return <div className={`status-panel ${tones[tone] || tones.gold}`} role="status"><p className="font-medium">{title}</p>{children && <div className="mt-1 text-sm">{children}</div>}</div>;
 }
 
 export function LoadingBlock({ label = 'Loading...' }) {

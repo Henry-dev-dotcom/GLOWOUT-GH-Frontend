@@ -71,26 +71,26 @@ export function FinancePage({ view, navigate }) {
         <Button variant="ghost" onClick={() => downloadFile('glowoutgh-finance-report.json', JSON.stringify({ from, to, payment, summary, orders: filteredOrders, returns: filteredReturns }, null, 2))}>Export JSON</Button>
       </Toolbar>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="tw-grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Gross Sales" value={money(summary.gross, settings.currency)} />
         <StatCard label="Net Revenue" value={money(summary.net, settings.currency)} />
         <StatCard label="Discounts" value={money(summary.discounts, settings.currency)} />
         <StatCard label="Refunds" value={money(summary.refunds, settings.currency)} />
       </div>
-      <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 tw-grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Tax" value={money(summary.tax, settings.currency)} />
         <StatCard label="Delivery Fees" value={money(summary.delivery, settings.currency)} />
         <StatCard label="Unpaid Orders" value={money(summary.unpaid, settings.currency)} />
         <StatCard label="Orders in Report" value={filteredOrders.length} />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
-        <Card className="p-6"><SectionTitle title="Daily Sales" />{dailySales.length ? <BarList items={dailySales} currency={settings.currency} /> : <p className="text-sm text-[#8A7A98]">No sales in selected period.</p>}</Card>
-        <Card className="p-6"><SectionTitle title="Payment Method Breakdown" />{paymentBreakdown.length ? <BarList items={paymentBreakdown} currency={settings.currency} /> : <p className="text-sm text-[#8A7A98]">No payment data in selected period.</p>}</Card>
+      <div className="mt-6 tw-grid gap-6 xl:grid-cols-2">
+        <Card className="p-6"><SectionTitle title="Daily Sales" />{dailySales.length ? <BarList items={dailySales} currency={settings.currency} /> : <p className="text-sm text-[#A39A91]">No sales in selected period.</p>}</Card>
+        <Card className="p-6"><SectionTitle title="Payment Method Breakdown" />{paymentBreakdown.length ? <BarList items={paymentBreakdown} currency={settings.currency} /> : <p className="text-sm text-[#A39A91]">No payment data in selected period.</p>}</Card>
       </div>
 
       <Card className="mt-6 overflow-x-auto p-0">
-        <table className="admin-table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Payment</th><th>Discount</th><th>Tax</th><th>Total</th></tr></thead><tbody>{filteredOrders.map((order) => <tr key={order.id}><td>{order.id}</td><td>{String(order.createdAt).slice(0, 10)}</td><td>{order.customer?.name}</td><td>{order.paymentMethod}<p className="text-xs text-[#8A7A98]">{order.paymentStatus}</p></td><td>{money(order.discount, settings.currency)}</td><td>{money(order.tax, settings.currency)}</td><td>{money(order.total, settings.currency)}</td></tr>)}</tbody></table>
+        <table className="admin-table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Payment</th><th>Discount</th><th>Tax</th><th>Total</th></tr></thead><tbody>{filteredOrders.map((order) => <tr key={order.id}><td>{order.id}</td><td>{String(order.createdAt).slice(0, 10)}</td><td>{order.customer?.name}</td><td>{order.paymentMethod}<p className="text-xs text-[#A39A91]">{order.paymentStatus}</p></td><td>{money(order.discount, settings.currency)}</td><td>{money(order.tax, settings.currency)}</td><td>{money(order.total, settings.currency)}</td></tr>)}</tbody></table>
       </Card>
     </AdminShell>
   );

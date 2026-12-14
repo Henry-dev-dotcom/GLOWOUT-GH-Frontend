@@ -12,7 +12,7 @@ export function LoginPage({ navigate, mode = 'login' }) {
   const [resetEmail, setResetEmail] = useState('');
   const [message, setMessage] = useState({ type: '', text: '' });
 
-  const pageTitle = useMemo(() => activeMode === 'register' ? 'Create your GLOWOUT GH account' : activeMode === 'forgot' ? 'Reset account access' : 'Login to GLOWOUT GH', [activeMode]);
+  const pageTitle = useMemo(() => activeMode === 'register' ? 'Create an account' : activeMode === 'forgot' ? 'Reset your password' : 'Sign in', [activeMode]);
 
   async function submitLogin(e) {
     e.preventDefault();
@@ -50,22 +50,22 @@ export function LoginPage({ navigate, mode = 'login' }) {
     setMessage({ type: result.ok ? 'success' : 'error', text: result.message });
   }
 
-  const noticeClass = message.type === 'success' ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-rose/20 bg-rose/10 text-rose-light';
+  const noticeClass = message.type === 'success' ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-800' : 'border-rose/20 bg-rose/10 text-rose-light';
 
   return (
     <>
-      <PageHero eyebrow="Account Access" title={pageTitle}>Manage shopping, order history, saved addresses, returns and admin access from one account area.</PageHero>
+      <PageHero eyebrow="Account" title={pageTitle}>Your orders, saved addresses and returns in one place.</PageHero>
       <section className="pb-16">
-        <div className="container-lux grid gap-8 lg:grid-cols-[1fr_460px] lg:items-start">
-          <div className="grid gap-5">
-            <div className="grid gap-5 md:grid-cols-2">
+        <div className="container-lux tw-grid gap-8 lg:grid-cols-[1fr_460px] lg:items-start">
+          <div className="tw-grid gap-5">
+            <div className="tw-grid gap-5 md:grid-cols-2">
               <Card className="p-6">
-                <h3 className="font-display text-2xl font-bold text-gold">Your Account</h3>
-                <p className="mt-3 leading-7 text-[#8A7A98]">Register to save delivery details, track orders, manage returns and keep favourite products in your wishlist.</p>
+                <h3 className="font-display text-2xl font-normal text-gold">Your Account</h3>
+                <p className="mt-3 leading-7 text-muted">Register to save delivery details, track orders, manage returns and keep favourite products in your wishlist.</p>
               </Card>
               <Card className="p-6">
-                <h3 className="font-display text-2xl font-bold text-gold">Shop with Confidence</h3>
-                <p className="mt-3 leading-7 text-[#8A7A98]">Your details are kept secure, and your order history is always available from your account area.</p>
+                <h3 className="font-display text-2xl font-normal text-gold">Shop with Confidence</h3>
+                <p className="mt-3 leading-7 text-muted">Your details are kept secure, and your order history is always available from your account area.</p>
               </Card>
             </div>
           </div>
@@ -74,25 +74,25 @@ export function LoginPage({ navigate, mode = 'login' }) {
             {currentUser ? (
               <div>
                 <Badge>{currentUser.role}</Badge>
-                <h3 className="mt-4 font-display text-3xl font-bold">You are logged in</h3>
-                <p className="mt-2 text-[#8A7A98]">{currentUser.name} · {currentUser.email}</p>
-                <div className="mt-6 grid gap-3">
+                <h3 className="mt-4 font-display text-3xl font-normal">You are logged in</h3>
+                <p className="mt-2 text-muted">{currentUser.name} · {currentUser.email}</p>
+                <div className="mt-6 tw-grid gap-3">
                   <Button onClick={() => navigate(currentUser.type === 'admin' ? 'admin.dashboard' : 'account')}>Continue</Button>
                   <Button variant="ghost" onClick={logout}>Logout</Button>
                 </div>
               </div>
             ) : (
               <>
-                <div className="mb-6 grid grid-cols-3 gap-2 rounded-2xl bg-surface-2 p-1">
+                <div className="mb-6 tw-grid grid-cols-3 gap-2 rounded-2xl bg-surface-2 p-1">
                   {[['login', 'Login'], ['register', 'Register'], ['forgot', 'Forgot']].map(([id, label]) => (
-                    <button key={id} onClick={() => { setActiveMode(id); setMessage({ type: '', text: '' }); }} className={`rounded-xl px-3 py-2 text-sm font-bold transition ${activeMode === id ? 'bg-gold text-ink' : 'text-[#C8BAD0] hover:text-gold'}`}>{label}</button>
+                    <button key={id} onClick={() => { setActiveMode(id); setMessage({ type: '', text: '' }); }} className={`rounded-xl px-3 py-2 text-sm font-bold transition ${activeMode === id ? 'bg-accent text-ink' : 'text-fg/80 hover:text-gold'}`}>{label}</button>
                   ))}
                 </div>
 
                 {activeMode === 'login' && (
                   <form onSubmit={submitLogin}>
-                    <h3 className="font-display text-3xl font-bold">Sign in</h3>
-                    <p className="mt-2 text-sm leading-6 text-[#8A7A98]">Enter your customer or admin email and password.</p>
+                    <h3 className="font-display text-3xl font-normal">Sign in</h3>
+                    <p className="mt-2 text-sm leading-6 text-muted">Enter the email and password you signed up with.</p>
                     <div className="mt-6 space-y-4">
                       <Field label="Email Address" type="email" value={loginForm.email} onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })} required />
                       <Field label="Password" type="password" value={loginForm.password} onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })} required />
@@ -106,16 +106,16 @@ export function LoginPage({ navigate, mode = 'login' }) {
 
                 {activeMode === 'register' && (
                   <form onSubmit={submitRegister}>
-                    <h3 className="font-display text-3xl font-bold">Create account</h3>
-                    <p className="mt-2 text-sm leading-6 text-[#8A7A98]">Register as a customer. Admin users should be created from Team & Access.</p>
+                    <h3 className="font-display text-3xl font-normal">Create account</h3>
+                    <p className="mt-2 text-sm leading-6 text-muted">Create an account to track orders and save your addresses.</p>
                     <div className="mt-6 space-y-4">
                       <Field label="Full Name" value={registerForm.name} onChange={(e) => setRegisterForm({ ...registerForm, name: e.target.value })} required />
                       <Field label="Email Address" type="email" value={registerForm.email} onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })} required />
-                      <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="tw-grid gap-4 sm:grid-cols-2">
                         <Field label="Phone" value={registerForm.phone} onChange={(e) => setRegisterForm({ ...registerForm, phone: e.target.value })} />
                         <Field label="City" value={registerForm.city} onChange={(e) => setRegisterForm({ ...registerForm, city: e.target.value })} />
                       </div>
-                      <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="tw-grid gap-4 sm:grid-cols-2">
                         <Field label="Password" type="password" value={registerForm.password} onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })} required />
                         <Field label="Confirm Password" type="password" value={registerForm.confirmPassword} onChange={(e) => setRegisterForm({ ...registerForm, confirmPassword: e.target.value })} required />
                       </div>
@@ -127,8 +127,8 @@ export function LoginPage({ navigate, mode = 'login' }) {
 
                 {activeMode === 'forgot' && (
                   <form onSubmit={submitReset}>
-                    <h3 className="font-display text-3xl font-bold">Forgot password</h3>
-                    <p className="mt-2 text-sm leading-6 text-[#8A7A98]">Enter the email on your account and we will send you a password reset link.</p>
+                    <h3 className="font-display text-3xl font-normal">Forgot password</h3>
+                    <p className="mt-2 text-sm leading-6 text-muted">Enter the email on your account and we will send you a password reset link.</p>
                     <div className="mt-6 space-y-4">
                       <Field label="Email Address" type="email" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} required />
                     </div>

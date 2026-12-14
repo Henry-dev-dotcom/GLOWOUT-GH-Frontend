@@ -65,14 +65,14 @@ export function ShopPage({ navigate, params }) {
 
   return (
     <>
-      <PageHero eyebrow="Shop" title="Beauty collection">
-        Search, filter and compare products controlled from your admin Product Manager.
+      <PageHero eyebrow="Shop" title="Shop wigs, perfume and skincare">
+        Lace wigs, perfume, serums and body oils, with the price and the stock on every item. Filter by range, brand or budget.
       </PageHero>
       <section className="pb-16">
-        <div className="container-lux grid gap-8 lg:grid-cols-[300px_1fr]">
+        <div className="container-lux tw-grid gap-8 lg:grid-cols-[300px_1fr]">
           <Card className="h-fit p-5 lg:sticky lg:top-24">
             <div className="mb-5 flex items-center justify-between gap-3">
-              <h2 className="font-display text-2xl font-bold">Filters</h2>
+              <h2 className="font-display text-2xl font-normal">Filters</h2>
               <button onClick={clearFilters} className="text-sm font-semibold text-gold">Reset</button>
             </div>
             <div className="space-y-4">
@@ -85,7 +85,7 @@ export function ShopPage({ navigate, params }) {
                 <option value="all">All Brands</option>
                 {brands.map((name) => <option key={name} value={name}>{name}</option>)}
               </SelectField>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="tw-grid grid-cols-2 gap-3">
                 <Field label="Min Price" type="number" value={priceMin} onChange={applyAndReset(setPriceMin)} placeholder="0" />
                 <Field label="Max Price" type="number" value={priceMax} onChange={applyAndReset(setPriceMax)} placeholder="1000" />
               </div>
@@ -113,10 +113,10 @@ export function ShopPage({ navigate, params }) {
           </Card>
 
           <div>
-            <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-[rgba(201,169,110,.12)] bg-surface-1/70 p-4 sm:flex-row sm:items-center">
+            <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-line/15 bg-surface-1/70 p-4 sm:flex-row sm:items-center">
               <div>
-                <p className="text-[#8A7A98]"><strong className="text-white">{filtered.length}</strong> products found</p>
-                <p className="text-sm text-[#564869]">Page {page} of {pageCount} · {category === 'all' ? 'All categories' : categoryMap[category]?.name || category}</p>
+                <p className="text-muted"><strong className="text-fg">{filtered.length}</strong> products found</p>
+                <p className="text-sm text-muted">Page {page} of {pageCount} · {category === 'all' ? 'All categories' : categoryMap[category]?.name || category}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {category !== 'all' && <Badge>{categoryMap[category]?.name || category}</Badge>}
@@ -127,11 +127,11 @@ export function ShopPage({ navigate, params }) {
 
             {visibleProducts.length ? (
               <>
-                <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="tw-grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                   {visibleProducts.map((product, i) => (
                     <Reveal key={product.id} delay={Math.min(i, 5) * 50} className="relative">
                       <ProductCard product={product} navigate={navigate} />
-                      <button onClick={() => setQuickView(product)} className="absolute right-4 top-4 rounded-full border border-gold/30 bg-ink/70 px-3 py-1 text-xs font-bold text-gold backdrop-blur hover:bg-gold hover:text-ink">
+                      <button onClick={() => setQuickView(product)} className="absolute right-4 top-4 rounded-full border border-line/20 bg-surface-0 px-3 py-1 text-xs font-bold text-gold backdrop-blur hover:bg-accent hover:text-ink">
                         Quick View
                       </button>
                     </Reveal>
@@ -139,7 +139,7 @@ export function ShopPage({ navigate, params }) {
                 </div>
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                   <Button variant="ghost" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>Previous</Button>
-                  <span className="rounded-full border border-[rgba(201,169,110,.18)] px-4 py-2 text-sm text-[#C8BAD0]">{page} / {pageCount}</span>
+                  <span className="rounded-full border border-line/15 px-4 py-2 text-sm text-fg/80">{page} / {pageCount}</span>
                   <Button variant="ghost" disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}>Next</Button>
                 </div>
               </>
@@ -173,21 +173,21 @@ function QuickViewModal({ product, settings, liked, onClose, onAdd, onWishlist, 
       <Card className="max-h-[90vh] w-full max-w-4xl overflow-y-auto p-4 md:p-6">
         <div className="mb-4 flex items-center justify-between gap-4">
           <Badge>{product.brand}</Badge>
-          <button onClick={onClose} className="rounded-full border border-[rgba(201,169,110,.18)] px-3 py-1 text-sm text-[#C8BAD0] hover:text-white">Close</button>
+          <button onClick={onClose} className="rounded-full border border-line/15 px-3 py-1 text-sm text-fg/80 hover:text-fg">Close</button>
         </div>
-        <div className="grid gap-6 md:grid-cols-[320px_1fr]">
+        <div className="tw-grid gap-6 md:grid-cols-[320px_1fr]">
           <ProductImage product={product} className="h-80" />
           <div>
-            <h3 className="font-display text-3xl font-bold">{product.name}</h3>
-            <p className="mt-3 leading-7 text-[#C8BAD0]">{product.description}</p>
+            <h3 className="font-display text-3xl font-normal">{product.name}</h3>
+            <p className="mt-3 leading-7 text-fg/80">{product.description}</p>
             <div className="mt-4 flex items-center gap-3">
               <span className="text-2xl font-bold text-gold">{money(product.price, settings.currency)}</span>
-              {product.wasPrice > 0 && <span className="text-[#564869] line-through">{money(product.wasPrice, settings.currency)}</span>}
+              {product.wasPrice > 0 && <span className="text-muted line-through">{money(product.wasPrice, settings.currency)}</span>}
             </div>
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-[#8A7A98]">Rating</p><p className="font-bold">★ {product.rating}</p></div>
-              <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-[#8A7A98]">Stock</p><p className="font-bold">{product.stock} left</p></div>
-              <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-[#8A7A98]">SKU</p><p className="font-bold">{product.sku}</p></div>
+            <div className="mt-5 tw-grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">Rating</p><p className="font-bold">★ {product.rating}</p></div>
+              <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">Stock</p><p className="font-bold">{product.stock} left</p></div>
+              <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">SKU</p><p className="font-bold">{product.sku}</p></div>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button disabled={!product.available || product.stock <= 0} onClick={onAdd}>Add to Cart</Button>

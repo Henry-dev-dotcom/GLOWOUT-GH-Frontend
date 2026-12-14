@@ -4,7 +4,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Seo } from './components/Seo';
 import { StoreLayout } from './components/Layout';
 import { useRouter } from './hooks/useRouter';
-import { AccountPage, AboutPage, BlogPage, CartPage, CategoriesPage, CheckoutPage, ContactPage, FAQPage, HomePage, LegalPage, LoginPage, OrderConfirmationPage, PaymentStatusPage, ProductDetailPage, ResetPasswordPage, ReturnsPolicyPage, ReviewsPage, ShopPage, TrackingPage, WishlistPage } from './pages/storefront';
+import { AccountPage, AboutPage, BlogPage, CartPage, CategoriesPage, CheckoutPage, ContactPage, FAQPage, HomeClosing, HomePage, LegalPage, LoginPage, OrderConfirmationPage, PaymentStatusPage, ProductDetailPage, ResetPasswordPage, ReturnsPolicyPage, ReviewsPage, ShopPage, TrackingPage, WishlistPage } from './pages/storefront';
 import { AdminDashboard, AnalyticsPage, CategoryManager, CustomersManager, FinancePage, MarketingPage, OrdersManager, ProductManager, ReturnsManager, SettingsPage, TeamPage } from './pages/admin';
 
 function RequireAdmin({ navigate, children }) {
@@ -63,7 +63,8 @@ function AppRouter() {
       page = <HomePage navigate={navigate} />;
   }
 
-  return <><Seo view={view} params={params} /><StoreLayout view={view} navigate={navigate}>{page}</StoreLayout></>;
+  const home = !['shop','categories','product','cart','checkout','order-confirmation','payment-status','wishlist','tracking','login','register','forgot-password','reset-password','account','contact','about','faq','returns','terms','privacy','reviews','blog'].includes(view);
+  return <><Seo view={view} params={params} /><StoreLayout view={home ? 'home' : view} navigate={navigate} closing={home ? <HomeClosing navigate={navigate} /> : null}><ErrorBoundary key={`${view}:${JSON.stringify(params)}`}>{page}</ErrorBoundary></StoreLayout></>;
 }
 
 export default function App() {

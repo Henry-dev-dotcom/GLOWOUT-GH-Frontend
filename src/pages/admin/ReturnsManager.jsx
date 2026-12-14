@@ -65,7 +65,7 @@ export function ReturnsManager({ view, navigate }) {
 
   return (
     <AdminShell view={view} navigate={navigate} title="Returns Manager">
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="tw-grid gap-4 md:grid-cols-4">
         <StatCard label="Returns" value={stats.total} />
         <StatCard label="Open" value={stats.open} />
         <StatCard label="Refunded" value={stats.refunded} />
@@ -79,17 +79,17 @@ export function ReturnsManager({ view, navigate }) {
         <Button variant="ghost" onClick={exportCSV}>Export CSV</Button>
       </Toolbar>
 
-      <div className="grid gap-6 xl:grid-cols-[420px_1fr]">
+      <div className="tw-grid gap-6 xl:grid-cols-[420px_1fr]">
         <Card className="p-5">
           <h2 className="font-display text-2xl font-bold">{draft.id ? 'Edit Return' : 'Create Return'}</h2>
           <form onSubmit={save} className="mt-5 space-y-4">
             <SelectField label="Linked Order" value={draft.orderId} onChange={(e) => { const order = orders.find((x) => x.id === e.target.value); setDraft({ ...draft, orderId: e.target.value, customer: order?.customer?.name || draft.customer, refundAmount: order?.total || draft.refundAmount }); }}><option value="">Manual return</option>{orders.map((o) => <option key={o.id} value={o.id}>{o.id} · {o.customer?.name}</option>)}</SelectField>
             <Field label="Customer" value={draft.customer} onChange={(e) => setDraft({ ...draft, customer: e.target.value })} />
             <Field label="Reason" value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })} />
-            <div className="grid grid-cols-2 gap-3"><Field label="Refund Amount" type="number" value={draft.refundAmount} onChange={(e) => setDraft({ ...draft, refundAmount: safeNumber(e.target.value) })} /><SelectField label="Action" value={draft.action || 'refund'} onChange={(e) => setDraft({ ...draft, action: e.target.value })}><option value="refund">Refund</option><option value="exchange">Exchange</option><option value="store-credit">Store Credit</option><option value="decline">Decline</option></SelectField></div>
+            <div className="tw-grid grid-cols-2 gap-3"><Field label="Refund Amount" type="number" value={draft.refundAmount} onChange={(e) => setDraft({ ...draft, refundAmount: safeNumber(e.target.value) })} /><SelectField label="Action" value={draft.action || 'refund'} onChange={(e) => setDraft({ ...draft, action: e.target.value })}><option value="refund">Refund</option><option value="exchange">Exchange</option><option value="store-credit">Store Credit</option><option value="decline">Decline</option></SelectField></div>
             <SelectField label="Status" value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value })}>{returnStatuses.map((s) => <option key={s}>{s}</option>)}</SelectField>
             <Field label="Notes" as="textarea" rows="4" value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
-            <label className="flex gap-2 text-sm text-[#C8BAD0]"><input type="checkbox" checked={!!draft.restock} onChange={(e) => setDraft({ ...draft, restock: e.target.checked })} /> Restock item after approval</label>
+            <label className="flex gap-2 text-sm text-[#D9D0C7]"><input type="checkbox" checked={!!draft.restock} onChange={(e) => setDraft({ ...draft, restock: e.target.checked })} /> Restock item after approval</label>
             <div className="flex gap-2"><Button type="submit">Save Return</Button><Button type="button" variant="ghost" onClick={() => setDraft(blank)}>Clear</Button></div>
           </form>
         </Card>
@@ -98,7 +98,7 @@ export function ReturnsManager({ view, navigate }) {
           <table className="admin-table">
             <thead><tr><th>Return</th><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{filtered.map((ret) => <tr key={ret.id}>
-              <td><p className="font-bold text-white">{ret.id}</p><p className="text-xs text-[#8A7A98]">{ret.reason}</p></td>
+              <td><p className="font-bold text-white">{ret.id}</p><p className="text-xs text-[#A39A91]">{ret.reason}</p></td>
               <td>{ret.orderId || 'Manual'}</td>
               <td>{ret.customer}</td>
               <td>{money(ret.refundAmount, settings.currency)}</td>
@@ -110,7 +110,7 @@ export function ReturnsManager({ view, navigate }) {
       </div>
 
       {activeReturn && <Modal title={`Return ${activeReturn.id}`} onClose={() => setActiveId(null)} wide>
-        <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+        <div className="tw-grid gap-6 xl:grid-cols-[1fr_360px]">
           <div className="space-y-6">
             <DetailGrid items={[
               ['Order', activeReturn.orderId || 'Manual'], ['Customer', activeReturn.customer], ['Reason', activeReturn.reason], ['Action', activeReturn.action || 'refund'], ['Refund Amount', money(activeReturn.refundAmount, settings.currency)], ['Restocked', activeReturn.restocked ? 'Yes' : 'No']
