@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ImagePlus, Star, X } from 'lucide-react';
 import { Badge, Button, Card, Field, SelectField } from '../../components/Common';
 import { useStore } from '../../context/StoreContext';
-import { uploadApi } from '../../services';
+import { BACKEND_ENABLED, uploadApi } from '../../services';
 import { downloadFile, money, safeNumber } from '../../utils/helpers';
 import { AdminShell, Toolbar, MiniInput, Action } from './_AdminShared.jsx';
 
@@ -169,7 +169,7 @@ export function ProductManager({ view, navigate }) {
         </SelectField>
         <Button variant="outline" onClick={exportProducts}>Export</Button>
         <label className="btn btn--secondary cursor-pointer">Import<input type="file" accept="application/json" className="sr-only" onChange={importProducts} /></label>
-        <Button variant="danger" onClick={resetDemo}>Reset to demo</Button>
+        {!BACKEND_ENABLED && <Button variant="danger" onClick={resetDemo}>Reset to demo</Button>}
       </Toolbar>
 
       <div className="tw-grid gap-6 xl:grid-cols-[440px_1fr]">

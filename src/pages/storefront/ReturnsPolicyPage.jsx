@@ -16,20 +16,24 @@ const policyBlocks = [
 ];
 
 export function ReturnsPolicyPage({ navigate }) {
-  const { upsertReturn, settings } = useStore();
-  const [form, setForm] = useState({ orderId: '', customer: '', reason: 'Wrong item received', refundAmount: '', notes: '' });
+  const { requestReturn, settings, currentUser } = useStore();
+  const [form, setForm] = useState({ orderId: '', customer: currentUser?.name || '', email: currentUser?.email || '', reason: 'Wrong item received', refundAmount: '', notes: '' });
+  const [sending, setSending] = useState(false);
   const [message, setMessage] = useState('');
 
   function update(field, value) { setForm((current) => ({ ...current, [field]: value })); }
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     if (!form.orderId || !form.customer || !form.reason) {
       setMessage('Please enter your order number, name and return reason.');
       return;
     }
-    const created = upsertReturn({ ...form, status: 'requested', refundAmount: Number(form.refundAmount || 0) });
-    setMessage(`Return request ${created.id} is in. We will contact you about it by email.`);
-    setForm({ orderId: '', customer: '', reason: 'Wrong item received', refundAmount: '', notes: '' });
+    setSending(true);
+    const result = await requestReturn({ ...form, orderId: form.orderId.trim().toUpperCase(), details: form.notes, refundAmount: Number(form.refundAmount || 0) });
+    setSending(false);
+    if (!result.ok) { setMessage(result.message); return; }
+    setMessage(`Your return request for ${form.orderId.trim().toUpperCase()} is in. We will contact you about it by email.`);
+    setForm({ orderId: '', customer: currentUser?.name || '', email: currentUser?.email || '', reason: 'Wrong item received', refundAmount: '', notes: '' });
   }
 
   return (
@@ -59,9 +63,10 @@ export function ReturnsPolicyPage({ navigate }) {
             <h2 className="heading-md mt-3">Start a return request.</h2>
             <form onSubmit={submit} className="mt-6 tw-grid gap-4">
               <div className="tw-grid gap-4 md:grid-cols-2">
-                <Field label="Order number" value={form.orderId} onChange={(e) => update('orderId', e.target.value)} placeholder="GH-1001" />
-                <Field label="Customer name" value={form.customer} onChange={(e) => update('customer', e.target.value)} placeholder="Your full name" />
+                <Field label="Order number" value={form.orderId} onChange={(e) => update('orderId', e.target.value)} placeholder="GH-123456" />
+                <Field label="Name used at checkout" value={form.customer} onChange={(e) => update('customer', e.target.value)} autoComplete="name" />
               </div>
+              <Field label="Email used at checkout" type="email" value={form.email} onChange={(e) => update('email', e.target.value)} autoComplete="email" />
               <div className="tw-grid gap-4 md:grid-cols-2">
                 <SelectField label="Return reason" value={form.reason} onChange={(e) => update('reason', e.target.value)}>
                   <option>Wrong item received</option>
@@ -73,9 +78,9 @@ export function ReturnsPolicyPage({ navigate }) {
                 <Field label={`Requested amount (${settings.currency})`} type="number" value={form.refundAmount} onChange={(e) => update('refundAmount', e.target.value)} placeholder="0.00" />
               </div>
               <Field label="Notes" as="textarea" rows="5" value={form.notes} onChange={(e) => update('notes', e.target.value)} placeholder="Tell us what happened and what resolution you prefer." />
-              {message && <div className="rounded-2xl border border-line/20 bg-accent/15 p-4 text-gold">{message}</div>}
+              {message && <div role="status" className="rounded-2xl border border-line/20 bg-accent/15 p-4">{message}</div>}
               <div className="flex flex-wrap gap-3">
-                <Button type="submit">Submit Return Request</Button>
+                <Button type="submit" disabled={sending}>{sending ? 'Sending…' : 'Submit Return Request'}</Button>
                 <Button type="button" variant="outline" onClick={() => navigate('tracking')}>Track Order</Button>
               </div>
             </form>

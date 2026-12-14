@@ -5,12 +5,23 @@ import { Seo } from './components/Seo';
 import { StoreLayout } from './components/Layout';
 import { useRouter } from './hooks/useRouter';
 import { AccountPage, AboutPage, BlogPage, CartPage, CategoriesPage, CheckoutPage, ContactPage, FAQPage, HomeClosing, HomePage, LegalPage, LoginPage, OrderConfirmationPage, PaymentStatusPage, ProductDetailPage, ResetPasswordPage, ReturnsPolicyPage, ReviewsPage, ShopPage, TrackingPage, WishlistPage } from './pages/storefront';
-import { AdminDashboard, AnalyticsPage, CategoryManager, CustomersManager, FinancePage, MarketingPage, OrdersManager, ProductManager, ReturnsManager, SettingsPage, TeamPage } from './pages/admin';
+import { AdminDashboard, AnalyticsPage, CategoryManager, CustomersManager, FinancePage, MarketingPage, MessagesPage, OrdersManager, ProductManager, ReturnsManager, SettingsPage, TeamPage } from './pages/admin';
+import { AdminLayout } from './components/AdminLayout';
+import { can, PAGE_PERMISSION } from './utils/access';
+import { Button } from './components/Common';
 
-function RequireAdmin({ navigate, children }) {
+function RequireAdmin({ view, navigate, children }) {
   const { currentUser } = useStore();
   if (currentUser?.type !== 'admin') {
     return <StoreLayout view="login" navigate={navigate}><LoginPage navigate={navigate} mode="login" /></StoreLayout>;
+  }
+  if (!can(currentUser, PAGE_PERMISSION[view])) {
+    return <AdminLayout view={view} navigate={navigate} title="Not part of your role">
+      <div className="max-w-xl rounded-2xl border border-gold/20 bg-surface-1 p-6">
+        <p className="text-[#D9D0C7]">Your role ({currentUser.role}) does not include this page. Ask the store owner if you need it.</p>
+        <Button className="mt-5" onClick={() => navigate('admin.dashboard')}>Back to the overview</Button>
+      </div>
+    </AdminLayout>;
   }
   return children;
 }
@@ -26,6 +37,7 @@ function AppRouter() {
     'admin.orders': <OrdersManager view={view} navigate={navigate} />,
     'admin.returns': <ReturnsManager view={view} navigate={navigate} />,
     'admin.customers': <CustomersManager view={view} navigate={navigate} />,
+    'admin.messages': <MessagesPage view={view} navigate={navigate} />,
     'admin.analytics': <AnalyticsPage view={view} navigate={navigate} />,
     'admin.marketing': <MarketingPage view={view} navigate={navigate} />,
     'admin.finance': <FinancePage view={view} navigate={navigate} />,
@@ -33,7 +45,7 @@ function AppRouter() {
     'admin.team': <TeamPage view={view} navigate={navigate} />
   }), [view, navigate]);
 
-  if (adminPages[view]) return <><Seo view={view} params={params} /><RequireAdmin navigate={navigate}>{adminPages[view]}</RequireAdmin></>;
+  if (adminPages[view]) return <><Seo view={view} params={params} /><RequireAdmin view={view} navigate={navigate}>{adminPages[view]}</RequireAdmin></>;
 
   let page;
   switch (view) {

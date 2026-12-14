@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { defaultCategories, defaultProducts, defaultReturns, defaultSettings, defaultTeam, demoCustomers, demoOrders } from '../data/defaultData';
 import { normalizeProduct, safeNumber, slugify, todayISO, uid } from '../utils/helpers';
 import {
@@ -33,6 +33,7 @@ import {
   backendSettingsToLocal,
   localSettingsToBackend
 } from '../services';
+import { can } from '../utils/access';
 
 const StoreContext = createContext(null);
 const LS_PREFIX = 'glowoutgh_react_';
@@ -73,10 +74,13 @@ export function StoreProvider({ children }) {
   const [savedAddresses, setSavedAddresses] = useLocalState('saved_addresses', []);
   const [apiStatus, setApiStatus] = useState({ enabled: BACKEND_ENABLED, connected: false, loading: false, message: BACKEND_ENABLED ? 'Backend not checked yet.' : 'Backend integration disabled.', lastSync: '', lastError: '' });
 
+  const fulfilmentTimers = useRef({});
+  const currentUserRef = useRef(currentUser);
+  currentUserRef.current = currentUser;
   const productsById = useMemo(() => Object.fromEntries(products.map((p) => [p.id, p])), [products]);
   const visibleCategories = useMemo(() => categories.filter((c) => c.visible).sort((a, b) => safeNumber(a.order) - safeNumber(b.order)), [categories]);
 
-  function apiTask(label, task, { silent = false } = {}) {
+  function apiTask(label, task, { silent = false, resync = false } = {}) {
     if (!BACKEND_ENABLED) return Promise.resolve(null);
     if (!silent) setApiStatus((s) => ({ ...s, loading: true, message: `${label}...`, lastError: '' }));
     return Promise.resolve()
@@ -86,7 +90,10 @@ export function StoreProvider({ children }) {
         return result;
       })
       .catch((error) => {
-        setApiStatus((s) => ({ ...s, connected: false, loading: false, message: 'Using local fallback data.', lastError: error?.message || String(error) }));
+        const answered = Boolean(error?.status);
+        setApiStatus((s) => ({ ...s, connected: answered, loading: false, message: answered ? `${label} failed.` : 'Using local fallback data.', lastError: error?.message || String(error) }));
+        // the server said no: reload its copy so the screen never shows a change that was not saved
+        if (resync && answered) setTimeout(() => { syncPublicData().then(() => { if (currentUserRef.current?.type === 'admin') syncAdminData(); }); }, 0);
         return null;
       });
   }
@@ -114,14 +121,17 @@ export function StoreProvider({ children }) {
     }
   }
 
-  async function syncAdminData() {
+  async function syncAdminData(forUser) {
     if (!BACKEND_ENABLED) return { ok: false, message: 'Backend disabled.' };
     return apiTask('Syncing admin data', async () => {
+      // ask only for what this role may read
+      const user = forUser || currentUserRef.current;
+      const may = (p) => can(user, p);
       const [apiOrders, apiReturns, apiCustomers, apiTeam] = await Promise.all([
-        orderApi.list().catch(() => null),
-        returnApi.list().catch(() => null),
-        customerApi.list().catch(() => null),
-        teamApi.list().catch(() => null)
+        may('orders.manage') || may('finance.view') ? orderApi.list().catch(() => null) : null,
+        may('returns.manage') ? returnApi.list().catch(() => null) : null,
+        may('customers.manage') ? customerApi.list().catch(() => null) : null,
+        may('team.manage') ? teamApi.list().catch(() => null) : null
       ]);
       if (Array.isArray(apiOrders)) setOrders(apiOrders.map(backendOrderToLocal));
       if (Array.isArray(apiReturns)) setReturns(apiReturns.map(backendReturnToLocal));
@@ -131,13 +141,31 @@ export function StoreProvider({ children }) {
     }, { silent: false }) || { ok: false };
   }
 
+  async function syncCustomerData() {
+    if (!BACKEND_ENABLED) return null;
+    return apiTask('Loading your orders', async () => {
+      const [apiOrders, apiReturns] = await Promise.all([orderApi.list().catch(() => null), returnApi.list().catch(() => null)]);
+      if (Array.isArray(apiOrders)) setOrders(apiOrders.map(backendOrderToLocal));
+      if (Array.isArray(apiReturns)) setReturns(apiReturns.map(backendReturnToLocal));
+    }, { silent: true });
+  }
+  const syncForUser = (user) => (user?.type === 'admin' ? syncAdminData(user) : syncCustomerData());
+
   async function syncWithBackend() {
     const publicResult = await syncPublicData();
-    if (currentUser?.type === 'admin') await syncAdminData();
+    if (currentUser) await syncForUser(currentUser);
     return publicResult;
   }
 
-  useEffect(() => { syncPublicData(); }, []);
+  useEffect(() => {
+    syncPublicData();
+    if (!BACKEND_ENABLED || !currentUser) return;
+    authApi.profile().then((data) => {
+      const user = backendUserToLocal(data?.user || data);
+      setCurrentUser((old) => ({ ...old, ...user }));
+      syncForUser(user);
+    }).catch((error) => { if (error?.status === 401) clearPrivateData(); });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function upsertProduct(raw) {
     const product = normalizeProduct({
@@ -153,14 +181,14 @@ export function StoreProvider({ children }) {
       const mapped = backendProductToLocal(saved);
       setProducts((list) => list.map((p) => p.id === product.id ? mapped : p));
       return mapped;
-    }, { silent: true });
+    }, { silent: true, resync: true });
     return product;
   }
   function deleteProduct(id) {
     setProducts((list) => list.filter((p) => p.id !== id));
     setCart((list) => list.filter((item) => item.productId !== id));
     setWishlist((list) => list.filter((x) => x !== id));
-    apiTask('Deleting product from backend', () => productApi.remove(id), { silent: true });
+    apiTask('Deleting product from backend', () => productApi.remove(id), { silent: true, resync: true });
   }
   function duplicateProduct(product) {
     if (BACKEND_ENABLED && product.id) {
@@ -186,22 +214,23 @@ export function StoreProvider({ children }) {
       const mapped = backendCategoryToLocal(saved);
       setCategories((list) => list.map((c) => c.id === category.id ? mapped : c));
       return mapped;
-    }, { silent: true });
+    }, { silent: true, resync: true });
     return category;
   }
   function deleteCategory(id) {
     const category = categories.find((c) => c.id === id);
     if (!category || category.core) return false;
+    if (products.some((p) => p.category === category.slug)) return false;
     setCategories((list) => list.filter((c) => c.id !== id));
     setProducts((list) => list.map((p) => p.category === category.slug ? { ...p, category: 'perfumes' } : p));
-    apiTask('Deleting category from backend', () => categoryApi.remove(id), { silent: true });
+    apiTask('Deleting category from backend', () => categoryApi.remove(id), { silent: true, resync: true });
     return true;
   }
   function toggleCategory(id, field) {
     setCategories((list) => list.map((c) => {
       if (c.id !== id) return c;
       const next = { ...c, [field]: !c[field] };
-      apiTask('Updating category status', () => categoryApi.update(id, localCategoryToBackend(next)), { silent: true });
+      apiTask('Updating category status', () => categoryApi.update(id, localCategoryToBackend(next)), { silent: true, resync: true });
       return next;
     }));
   }
@@ -323,19 +352,29 @@ export function StoreProvider({ children }) {
   }
 
   function loadDemoOrders() { setOrders((list) => list.length ? list : demoOrders); }
+  // sends only what changed; typed courier details wait for a pause in typing; the server's copy wins
   function upsertOrder(order) {
+    const prev = orders.find((o) => o.id === order.id) || {};
     setOrders((list) => list.some((o) => o.id === order.id) ? list.map((o) => o.id === order.id ? order : o) : [order, ...list]);
     const targetId = order.backendId || order.id;
-    apiTask('Updating backend order', async () => {
-      if (order.status) await orderApi.updateStatus(targetId, toApiOrderStatus(order.status));
-      if (order.paymentStatus) await orderApi.updatePayment(targetId, toApiPaymentStatus(order.paymentStatus));
-      if (order.courier || order.trackingCode || order.notes) await orderApi.updateFulfillment(targetId, { courierName: order.courier, trackingCode: order.trackingCode, fulfillmentNote: order.notes });
-    }, { silent: true });
+    const apply = (saved) => { if (saved) { const mapped = backendOrderToLocal(saved); setOrders((list) => list.map((o) => o.id === mapped.id ? { ...o, ...mapped } : o)); } };
+    if (order.status !== prev.status || order.paymentStatus !== prev.paymentStatus) {
+      apiTask('Updating the order', async () => {
+        if (order.status !== prev.status) apply(await orderApi.updateStatus(targetId, toApiOrderStatus(order.status)));
+        if (order.paymentStatus !== prev.paymentStatus) apply(await orderApi.updatePayment(targetId, toApiPaymentStatus(order.paymentStatus)));
+      }, { silent: true, resync: true });
+    }
+    if (order.courier !== prev.courier || order.trackingCode !== prev.trackingCode || order.notes !== prev.notes) {
+      clearTimeout(fulfilmentTimers.current[order.id]);
+      fulfilmentTimers.current[order.id] = setTimeout(() => {
+        apiTask('Saving courier details', async () => apply(await orderApi.updateFulfillment(targetId, { courierName: order.courier || '', trackingCode: order.trackingCode || '', fulfillmentNote: order.notes || '' })), { silent: true, resync: true });
+      }, 700);
+    }
   }
   function deleteOrder(id) {
     const order = orders.find((o) => o.id === id);
     setOrders((list) => list.filter((o) => o.id !== id));
-    apiTask('Deleting backend order', () => orderApi.remove(order?.backendId || id), { silent: true });
+    apiTask('Deleting backend order', () => orderApi.remove(order?.backendId || id), { silent: true, resync: true });
   }
 
 
@@ -348,10 +387,21 @@ export function StoreProvider({ children }) {
       const mapped = backendReturnToLocal(saved);
       setReturns((list) => list.map((r) => r.id === ret.id ? mapped : r));
       return mapped;
-    }, { silent: true });
+    }, { silent: true, resync: true });
     return ret;
   }
-  function deleteReturn(id) { setReturns((list) => list.filter((r) => r.id !== id)); apiTask('Deleting return from backend', () => returnApi.remove(id), { silent: true }); }
+  // a buyer's return request waits for the server, which checks the order is theirs
+  async function requestReturn(raw) {
+    if (!BACKEND_ENABLED) return { ok: true, ret: upsertReturn(raw) };
+    try {
+      const saved = backendReturnToLocal(await returnApi.create(localReturnToBackend({ ...raw, status: undefined })));
+      setReturns((list) => [saved, ...list.filter((r) => r.id !== saved.id)]);
+      return { ok: true, ret: saved };
+    } catch (error) {
+      return { ok: false, message: error?.message || 'Your request was not sent. Try again.' };
+    }
+  }
+  function deleteReturn(id) { setReturns((list) => list.filter((r) => r.id !== id)); apiTask('Deleting return from backend', () => returnApi.remove(id), { silent: true, resync: true }); }
 
   const customers = useMemo(() => {
     const map = new Map(customersManual.map((c) => [c.email, { ...c }]));
@@ -367,23 +417,36 @@ export function StoreProvider({ children }) {
   function upsertCustomer(raw) {
     const customer = { ...raw, id: raw.id || uid('cust'), email: String(raw.email || '').trim().toLowerCase() };
     setCustomersManual((list) => list.some((c) => c.id === customer.id || c.email?.toLowerCase() === customer.email) ? list.map((c) => (c.id === customer.id || c.email?.toLowerCase() === customer.email) ? { ...c, ...customer } : c) : [customer, ...list]);
-    apiTask('Updating backend customer', () => customerApi.update(customer.id, localCustomerToBackend(customer)), { silent: true });
+    apiTask('Updating backend customer', () => customerApi.update(customer.id, localCustomerToBackend(customer)), { silent: true, resync: true });
     return customer;
   }
   function deleteCustomer(id) { setCustomersManual((list) => list.filter((c) => c.id !== id)); }
 
-  function upsertTeamUser(raw) {
-    const localUser = { ...raw, id: raw.id || uid('user') };
-    setTeam((list) => list.some((u) => u.id === localUser.id) ? list.map((u) => u.id === localUser.id ? localUser : u) : [localUser, ...list]);
-    apiTask('Saving team member to backend', async () => {
-      const payload = localTeamUserToBackend(localUser);
-      const saved = raw.id ? await teamApi.update(raw.id, payload) : await teamApi.create(payload);
-      const mapped = backendUserToLocal(saved);
-      setTeam((list) => list.map((u) => u.id === localUser.id ? mapped : u));
-      return mapped;
-    }, { silent: true });
+  // team changes wait for the server, so the owner sees its answer (a duplicate email, the last-owner rule)
+  async function upsertTeamUser(raw) {
+    const isNew = !raw.id || !team.some((u) => u.id === raw.id);
+    const { password, ...localUser } = { ...raw, id: raw.id || uid('user') };
+    if (!BACKEND_ENABLED) {
+      setTeam((list) => list.some((u) => u.id === localUser.id) ? list.map((u) => u.id === localUser.id ? localUser : u) : [localUser, ...list]);
+      return { ok: true, user: localUser };
+    }
+    try {
+      const payload = localTeamUserToBackend({ ...localUser, password });
+      const saved = backendUserToLocal(isNew ? await teamApi.create(payload) : await teamApi.update(raw.id, payload));
+      setTeam((list) => list.some((u) => u.id === saved.id) ? list.map((u) => u.id === saved.id ? saved : u) : [saved, ...list]);
+      return { ok: true, user: saved };
+    } catch (error) {
+      return { ok: false, message: error?.message || 'The team change was not saved. Try again.' };
+    }
   }
-  function deleteTeamUser(id) { setTeam((list) => list.filter((u) => u.id !== id)); apiTask('Deleting team user from backend', () => teamApi.remove(id), { silent: true }); }
+  async function deleteTeamUser(id) {
+    if (id === currentUser?.id) return { ok: false, message: 'You cannot remove yourself.' };
+    if (BACKEND_ENABLED) {
+      try { await teamApi.remove(id); } catch (error) { return { ok: false, message: error?.message || 'Not removed. Try again.' }; }
+    }
+    setTeam((list) => list.filter((u) => u.id !== id));
+    return { ok: true };
+  }
 
   async function login(email, password) {
     const normalEmail = String(email || '').trim().toLowerCase();
@@ -395,7 +458,7 @@ export function StoreProvider({ children }) {
       setAuthToken(backendResult.token);
       const user = backendUserToLocal(backendResult.user);
       setCurrentUser(user);
-      if (user.type === 'admin') await syncAdminData();
+      await syncForUser(user);
       return { ok: true, user, source: 'backend' };
     }
     return { ok: false, message: errorMessage || 'Login failed. Check your email and password, then try again.' };
@@ -409,7 +472,7 @@ export function StoreProvider({ children }) {
       setAuthToken(backendResult.token);
       const user = backendUserToLocal(backendResult.user);
       setCurrentUser(user);
-      if (user.type === 'admin') await syncAdminData();
+      await syncForUser(user);
       return { ok: true, user, source: 'backend' };
     }
     return { ok: false, message: 'Google sign-in failed. Make sure you already have an account with this email.' };
@@ -426,22 +489,24 @@ export function StoreProvider({ children }) {
       setAuthToken(backendResult.token);
       const user = backendUserToLocal(backendResult.user);
       setCurrentUser(user);
+      await syncCustomerData();
       return { ok: true, user, source: 'backend' };
     }
     return { ok: false, message: errorMessage || 'Unable to create your account right now. Please try again.' };
   }
 
-  function updateCurrentUserProfile(raw) {
+  async function updateCurrentUserProfile(raw) {
     if (!currentUser) return { ok: false, message: 'No active account.' };
-    const updated = { ...currentUser, name: raw.name || currentUser.name, email: String(raw.email || currentUser.email).trim().toLowerCase() };
-    if (currentUser.type === 'customer') {
-      const existing = customers.find((customer) => customer.id === currentUser.id || customer.email.toLowerCase() === currentUser.email.toLowerCase()) || {};
-      upsertCustomer({ ...existing, ...raw, id: existing.id || currentUser.id, name: updated.name, email: updated.email });
-    } else {
-      setTeam((list) => list.map((user) => user.id === currentUser.id ? { ...user, name: updated.name, email: updated.email } : user));
+    const updated = { ...currentUser, name: raw.name || currentUser.name, email: String(raw.email || currentUser.email).trim().toLowerCase(), phone: raw.phone ?? currentUser.phone };
+    if (!BACKEND_ENABLED) { setCurrentUser(updated); return { ok: true, user: updated }; }
+    try {
+      const data = await authApi.updateProfile({ name: updated.name, email: updated.email, phone: raw.phone, address: raw.address, city: raw.city });
+      const user = { ...updated, ...backendUserToLocal(data?.user || data) };
+      setCurrentUser(user);
+      return { ok: true, user };
+    } catch (error) {
+      return { ok: false, message: error?.message || 'We could not save your details. Try again.' };
     }
-    setCurrentUser(updated);
-    return { ok: true, user: updated };
   }
 
   async function changePassword(currentPassword, nextPassword) {
@@ -492,15 +557,23 @@ export function StoreProvider({ children }) {
     if (BACKEND_ENABLED) {
       // Clears the httpOnly auth cookie server-side. Fire-and-forget; we clear
       // local state regardless of the network result.
-      apiTask('Signing out', () => authApi.logout(), { silent: true }).catch(() => {});
+      apiTask('Signing out', () => authApi.logout(), { silent: true, resync: true }).catch(() => {});
     }
     clearAuthToken();
+    clearPrivateData();
+  }
+  function clearPrivateData() {
     setCurrentUser(null);
+    setOrders([]);
+    setReturns([]);
+    setCustomersManual([]);
+    setTeam([]);
+    setSavedAddresses([]);
   }
 
   function setSettings(nextSettings) {
     setSettingsLocal(nextSettings);
-    apiTask('Saving settings to backend', () => settingsApi.update(localSettingsToBackend(nextSettings)), { silent: true });
+    apiTask('Saving settings to backend', () => settingsApi.update(localSettingsToBackend(nextSettings)), { silent: true, resync: true });
   }
   function setCampaigns(nextCampaigns) {
     if (typeof nextCampaigns === 'function') setCampaignsLocal((old) => nextCampaigns(old));
@@ -515,13 +588,14 @@ export function StoreProvider({ children }) {
       const mapped = backendCampaignToLocal(saved);
       setCampaignsLocal((list) => list.map((c) => c.id === localCampaign.id ? mapped : c));
       return mapped;
-    }, { silent: true });
+    }, { silent: true, resync: true });
     return localCampaign;
   }
-  function deleteCampaign(id) { setCampaignsLocal((list) => list.filter((c) => c.id !== id)); apiTask('Deleting campaign from backend', () => marketingApi.remove(id), { silent: true }); }
+  function deleteCampaign(id) { setCampaignsLocal((list) => list.filter((c) => c.id !== id)); apiTask('Deleting campaign from backend', () => marketingApi.remove(id), { silent: true, resync: true }); }
 
   const analytics = useMemo(() => {
-    const revenue = orders.reduce((sum, order) => sum + safeNumber(order.total), 0);
+    const paidOrders = orders.filter((o) => o.paid && o.status !== 'cancelled');
+    const revenue = paidOrders.reduce((sum, order) => sum + safeNumber(order.total), 0);
     const discounts = orders.reduce((sum, order) => sum + safeNumber(order.discount), 0);
     const tax = orders.reduce((sum, order) => sum + safeNumber(order.tax), 0);
     const refunds = returns.reduce((sum, ret) => ['approved', 'refunded'].includes(ret.status) ? sum + safeNumber(ret.refundAmount) : sum, 0);
@@ -533,17 +607,17 @@ export function StoreProvider({ children }) {
       const product = productsById[item.productId];
       if (product) categorySales[product.category] = (categorySales[product.category] || 0) + item.qty * item.price;
     }));
-    return { revenue, discounts, tax, refunds, netRevenue: revenue - refunds, openOrders, lowStock, aov: orders.length ? revenue / orders.length : 0, productSales, categorySales };
+    return { revenue, discounts, tax, refunds, netRevenue: revenue - refunds, openOrders, lowStock, aov: paidOrders.length ? revenue / paidOrders.length : 0, productSales, categorySales };
   }, [orders, products, productsById, returns, settings.lowStockThreshold]);
 
   const value = {
     settings, setSettings, products, setProducts, categories, setCategories, visibleCategories, cart, cartItems, wishlist, orders, setOrders, returns, setReturns, team, customers, campaigns, setCampaigns, currentUser, savedAddresses, apiStatus,
-    syncWithBackend, syncPublicData, syncAdminData,
+    syncWithBackend, syncPublicData, syncAdminData, syncCustomerData,
     upsertProduct, deleteProduct, duplicateProduct, resetProducts,
     upsertCategory, deleteCategory, toggleCategory, resetCategories,
     addToCart, updateCartQty, removeFromCart, clearCart, toggleWishlist, saveForLater, cartTotals, placeOrder, startPaystackPayment, verifyPayment,
     upsertOrder, deleteOrder, loadDemoOrders,
-    upsertReturn, deleteReturn,
+    upsertReturn, deleteReturn, requestReturn,
     upsertCustomer, deleteCustomer,
     upsertTeamUser, deleteTeamUser, login, loginWithGoogle, registerCustomer, updateCurrentUserProfile, changePassword, requestPasswordReset, resetPassword, upsertAddress, deleteAddress, logout,
     upsertCampaign, deleteCampaign,

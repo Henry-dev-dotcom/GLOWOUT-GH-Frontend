@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { BACKEND_ENABLED, backendOrderToLocal, orderApi } from '../../services';
 import { Badge, Button, Card, EmptyState, Field, PageHero, ProductImage, Reveal, StatCard } from '../../components/Common';
 import { money } from '../../utils/helpers';
 
 const steps = [
+  { key: 'pending', title: 'Waiting for payment', text: 'The order is saved. It moves on as soon as the payment is confirmed.' },
   { key: 'processing', title: 'Order confirmed', text: 'Your order has been received and is being checked.' },
   { key: 'packed', title: 'Packed', text: 'Items have been picked, checked and packed for courier handover.' },
   { key: 'shipped', title: 'Shipped', text: 'The courier has received the package and delivery is in progress.' },
@@ -11,14 +13,31 @@ const steps = [
 ];
 
 export function TrackingPage({ params }) {
-  const { orders, products, settings } = useStore();
+  const { orders, products, settings, currentUser } = useStore();
   const [orderId, setOrderId] = useState(params.order || '');
-  const [searched, setSearched] = useState(Boolean(params.order));
-  const order = orders.find((o) => o.id.toLowerCase() === orderId.trim().toLowerCase());
+  const [email, setEmail] = useState(currentUser?.email || '');
+  const [found, setFound] = useState(null);
+  const [state, setState] = useState({ searched: false, loading: false, error: '' });
+  // an order this browser already knows (the buyer's own account), else the server checks number and email
+  const local = orders.find((o) => o.id.toLowerCase() === orderId.trim().toLowerCase());
+  const order = found || (state.searched ? local : null) || (params.order && !state.searched ? local : null);
 
-  function search(event) {
+  // the payment step only shows while an online payment is still open
+  const timeline = steps.filter((s) => s.key !== 'pending' || order?.status === 'pending');
+
+  async function search(event) {
     event?.preventDefault?.();
-    setSearched(true);
+    setFound(null);
+    if (!orderId.trim()) { setState({ searched: false, loading: false, error: 'Enter your order number.' }); return; }
+    if (local || !BACKEND_ENABLED) { setState({ searched: true, loading: false, error: '' }); return; }
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setState({ searched: false, loading: false, error: 'Enter the email you used at checkout.' }); return; }
+    setState({ searched: false, loading: true, error: '' });
+    try {
+      setFound(backendOrderToLocal(await orderApi.track(orderId.trim().toUpperCase(), email.trim().toLowerCase())));
+      setState({ searched: true, loading: false, error: '' });
+    } catch (error) {
+      setState({ searched: true, loading: false, error: error?.status === 404 ? '' : (error?.message || 'Tracking is not answering. Try again in a minute.') });
+    }
   }
 
   return (
@@ -27,10 +46,12 @@ export function TrackingPage({ params }) {
       <section className="pb-16">
         <div className="container-lux max-w-5xl">
           <Card className="p-6">
-            <form onSubmit={search} className="tw-grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-              <Field label="Order ID" value={orderId} onChange={(e) => setOrderId(e.target.value)} placeholder="GH-1001" />
-              <Button type="submit">Search</Button>
+            <form onSubmit={search} className="tw-grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" noValidate>
+              <Field label="Order number" value={orderId} onChange={(e) => setOrderId(e.target.value)} placeholder="GH-123456" autoComplete="off" />
+              <Field label="Email used at checkout" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+              <Button type="submit" disabled={state.loading}>{state.loading ? 'Looking…' : 'Track order'}</Button>
             </form>
+            {state.error && <p role="alert" className="mt-3 text-sm text-rose-deep">{state.error}</p>}
           </Card>
 
           {order ? (
@@ -58,8 +79,9 @@ export function TrackingPage({ params }) {
                 <div>
                   <h4 className="font-display text-2xl font-normal">Fulfilment timeline</h4>
                   <div className="mt-5 space-y-4">
-                    {steps.map((step, index) => {
-                      const complete = steps.findIndex((item) => item.key === order.status) >= index;
+                    {order.status === 'cancelled' && <p className="rounded-2xl bg-surface-2 p-4 text-fg">This order was cancelled. If you did not ask for that, send us the order number.</p>}
+                    {order.status !== 'cancelled' && timeline.map((step, index) => {
+                      const complete = timeline.findIndex((item) => item.key === order.status) >= index;
                       return (
                         <div key={step.key} className="flex gap-4">
                           <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold ${complete ? 'bg-accent text-ink' : 'bg-surface-3 text-muted'}`}>{index + 1}</div>
@@ -76,9 +98,9 @@ export function TrackingPage({ params }) {
                   <h4 className="font-display text-xl font-normal">Delivery details</h4>
                   <div className="mt-4 space-y-3 text-sm text-fg/80">
                     <Info label="Customer" value={order.customer?.name || 'Customer'} />
-                    <Info label="Phone" value={order.customer?.phone || 'Not supplied'} />
-                    <Info label="City" value={order.customer?.city || 'Not supplied'} />
-                    <Info label="Address" value={order.customer?.address || 'Not supplied'} />
+                    {order.customer?.phone && <Info label="Phone" value={order.customer.phone} />}
+                    {order.customer?.city && <Info label="City" value={order.customer.city} />}
+                    {order.customer?.address && <Info label="Address" value={order.customer.address} />}
                     <Info label="Courier" value={order.courier || 'Pending assignment'} />
                   </div>
                 </Card>
@@ -95,8 +117,8 @@ export function TrackingPage({ params }) {
               </div>
             </Card>
             </Reveal>
-          ) : searched ? (
-            <div className="mt-6"><EmptyState title="Order not found">Check the order ID and try again. If you still cannot find your order, contact support with your order number.</EmptyState></div>
+          ) : state.searched && !state.error ? (
+            <div className="mt-6"><EmptyState title="No order matches">Check the order number and the email you used at checkout. Still stuck? Send us the order number and we will look it up.</EmptyState></div>
           ) : null}
         </div>
       </section>

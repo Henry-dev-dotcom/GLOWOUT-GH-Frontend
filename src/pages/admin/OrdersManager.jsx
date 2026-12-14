@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Badge, Button, Card, Field, SelectField, StatCard } from '../../components/Common';
 import { useStore } from '../../context/StoreContext';
+import { BACKEND_ENABLED } from '../../services';
 import { downloadFile, money, safeNumber, toCSV, uid } from '../../utils/helpers';
 import { Action, AdminShell, ConfirmButton, DetailGrid, MiniInput, Modal, SectionTitle, Timeline, Toolbar } from './_AdminShared.jsx';
 
-const statuses = ['processing', 'packed', 'shipped', 'delivered', 'cancelled'];
+const statuses = ['pending', 'processing', 'packed', 'shipped', 'delivered', 'cancelled'];
 const paymentStatuses = ['unpaid', 'pending', 'paid', 'failed', 'refunded'];
 const orderSteps = [
   { key: 'processing', label: 'Processing', desc: 'Order received and being reviewed.' },
@@ -98,7 +99,7 @@ export function OrdersManager({ view, navigate }) {
         <SelectField label="Payment" value={payment} onChange={(e) => setPayment(e.target.value)}><option value="all">All payments</option><option value="paid">Paid</option><option value="unpaid">Unpaid</option><option value="pending">Pending</option><option value="failed">Failed</option><option value="refunded">Refunded</option></SelectField>
         <Field label="From" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
         <Field label="To" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
-        <Button variant="outline" onClick={loadDemoOrders}>Load Demo</Button>
+        {!BACKEND_ENABLED && <Button variant="outline" onClick={loadDemoOrders}>Load Demo</Button>}
         <Button variant="outline" onClick={() => downloadFile('glowoutgh-orders.json', JSON.stringify(filtered, null, 2))}>Export JSON</Button>
         <Button variant="ghost" onClick={exportCSV}>Export CSV</Button>
       </Toolbar>

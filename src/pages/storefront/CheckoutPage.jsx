@@ -86,7 +86,7 @@ export function CheckoutPage({ navigate }) {
 
   useEffect(() => {
     if (currentUser) {
-      setForm((x) => ({ ...x, name: x.name || currentUser.name || '', email: x.email || currentUser.email || '', billingEmail: x.billingEmail || currentUser.email || '' }));
+      setForm((x) => ({ ...x, name: x.name || currentUser.name || '', email: x.email || currentUser.email || '', billingEmail: x.billingEmail || currentUser.email || '', phone: x.phone || currentUser.phone || '', city: x.city || currentUser.city || '', address: x.address || currentUser.address || '' }));
     }
   }, [currentUser]);
 

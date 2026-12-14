@@ -4,7 +4,7 @@ const roleToUi = {
   OWNER: 'Owner', ADMIN: 'Admin', PRODUCT_MANAGER: 'Product Manager', ORDER_MANAGER: 'Order Manager',
   MARKETING_MANAGER: 'Marketing Manager', FINANCE_MANAGER: 'Finance Manager', CUSTOMER_SUPPORT: 'Customer Support', CUSTOMER: 'Customer'
 };
-const roleToApi = Object.fromEntries(Object.entries(roleToUi).map(([api, ui]) => [ui, api]));
+const roleToApi = { ...Object.fromEntries(Object.entries(roleToUi).map(([api, ui]) => [ui, api])), Support: 'CUSTOMER_SUPPORT', Marketing: 'MARKETING_MANAGER', Finance: 'FINANCE_MANAGER' };
 const productStatusToUi = (status) => status === 'ACTIVE';
 const paymentMethodToApi = {
   'Mobile Money': 'MOMO', Card: 'CARD', 'Bank Transfer': 'BANK_TRANSFER', 'Cash on Delivery': 'CASH_ON_DELIVERY', Paystack: 'PAYSTACK'
@@ -103,7 +103,9 @@ export function backendUserToLocal(user) {
     type: user.role && user.role !== 'CUSTOMER' ? 'admin' : 'customer',
     active: user.status ? user.status === 'ACTIVE' : true,
     lastSeen: user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleDateString() : 'Backend account',
-    permissions: user.permissions || {}
+    permissions: Array.isArray(user.permissions) ? user.permissions : [],
+    address: user.address || '',
+    city: user.city || ''
   };
 }
 
@@ -114,7 +116,6 @@ export function localTeamUserToBackend(user) {
     phone: user.phone || undefined,
     role: mapUiRole(user.role),
     status: user.active === false ? 'SUSPENDED' : 'ACTIVE',
-    permissions: user.permissions || {},
     ...(user.password ? { password: user.password } : {})
   };
 }
@@ -171,6 +172,8 @@ export function backendOrderToLocal(order) {
     paid: order.paymentStatus === 'PAID',
     paymentStatus: String(order.paymentStatus || 'UNPAID').toLowerCase(),
     paymentMethod: mapPaymentMethodToUi(order.paymentMethod),
+    deliveryMethod: order.deliveryMethod || 'Standard delivery',
+    paymentReference: order.paymentReference || '',
     courier: order.courierName || order.courier || '',
     trackingCode: order.trackingCode || '',
     notes: order.adminNote || order.fulfillmentNote || order.notes || '',
@@ -223,8 +226,10 @@ export function localReturnToBackend(ret) {
     details: ret.details || ret.notes || undefined,
     resolution: String(ret.resolution || 'NONE').toUpperCase().replaceAll(' ', '_'),
     refundAmount: safeNumber(ret.refundAmount) || undefined,
-    status: ret.status ? String(ret.status).toUpperCase().replaceAll(' ', '_') : undefined,
-    adminNote: ret.notes || undefined
+    status: ret.status ? String(ret.status).toUpperCase().replaceAll(' ', '-') : undefined,
+    adminNote: ret.notes || undefined,
+    customerName: ret.customer || undefined,
+    email: ret.email || undefined
   };
 }
 
@@ -262,6 +267,9 @@ export function localSettingsToBackend(settings = {}) {
   const taxRatePercent = safeNumber(settings.taxRate, 7.5);
   return {
     storeName: settings.storeName || 'GlowOut gh',
+    tagline: settings.tagline || '',
+    address: settings.address || '',
+    lowStockThreshold: safeNumber(settings.lowStockThreshold, 5),
     storeEmail: settings.email || settings.storeEmail || 'hello@glowoutghbeauty.com',
     storePhone: settings.phone || settings.storePhone || '+233 55 000 0000',
     currency: settings.currency === 'GH₵' ? 'GHS' : (settings.currency || 'GHS'),

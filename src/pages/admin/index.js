@@ -9,3 +9,4 @@ export { MarketingPage } from './MarketingPage.jsx';
 export { FinancePage } from './FinancePage.jsx';
 export { SettingsPage } from './SettingsPage.jsx';
 export { TeamPage } from './TeamPage.jsx';
+export { MessagesPage } from './MessagesPage.jsx';

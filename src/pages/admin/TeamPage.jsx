@@ -1,90 +1,109 @@
 import { useState } from 'react';
 import { Badge, Button, Card, Field, SelectField, StatCard } from '../../components/Common';
 import { useStore } from '../../context/StoreContext';
-import { downloadFile, uid } from '../../utils/helpers';
-import { Action, AdminShell, ConfirmButton, PermissionMatrix, SectionTitle, Toolbar } from './_AdminShared.jsx';
+import { PERMISSIONS, ROLE_PERMISSIONS, STAFF_ROLES, roleKey } from '../../utils/access';
+import { Action, AdminShell, ConfirmButton, SectionTitle } from './_AdminShared.jsx';
 
-const roles = ['Owner', 'Admin', 'Product Manager', 'Order Manager', 'Marketing Manager', 'Finance Manager', 'Support'];
-const permissions = [
-  { key: 'products.manage', label: 'Manage products', desc: 'Create, edit, duplicate and delete products.' },
-  { key: 'orders.manage', label: 'Manage orders', desc: 'View order details and update fulfilment.' },
-  { key: 'returns.manage', label: 'Manage returns', desc: 'Approve, decline, refund and restock returns.' },
-  { key: 'customers.manage', label: 'Manage customers', desc: 'View customer profiles, VIPs and notes.' },
-  { key: 'finance.view', label: 'View finance', desc: 'Access sales, tax and refund reports.' },
-  { key: 'settings.manage', label: 'Manage settings', desc: 'Update store profile, fees and policy settings.' },
-  { key: 'team.manage', label: 'Manage team', desc: 'Invite, edit and remove admin users.' }
-];
+const blank = { name: '', email: '', phone: '', role: 'Customer Support', active: true, password: '' };
 
-const defaultPermissions = {
-  Owner: permissions.map((p) => p.key),
-  Admin: permissions.map((p) => p.key).filter((key) => key !== 'team.manage'),
-  'Product Manager': ['products.manage'],
-  'Order Manager': ['orders.manage', 'returns.manage', 'customers.manage'],
-  'Marketing Manager': ['customers.manage'],
-  'Finance Manager': ['finance.view', 'orders.manage'],
-  Support: ['orders.manage', 'returns.manage', 'customers.manage']
-};
-
+// The platform owner's page: who works on the store and what each of them can do.
 export function TeamPage({ view, navigate }) {
-  const { team, upsertTeamUser, deleteTeamUser } = useStore();
-  const [draft, setDraft] = useState({ name: '', email: '', role: 'Support', active: true });
-  const [permissionsByRole, setPermissionsByRole] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('glowoutgh_react_permissions')) || defaultPermissions; } catch { return defaultPermissions; }
-  });
+  const { team, currentUser, upsertTeamUser, deleteTeamUser } = useStore();
+  const [draft, setDraft] = useState(blank);
+  const [errors, setErrors] = useState({});
+  const [notice, setNotice] = useState('');
+  const [failure, setFailure] = useState('');
+  const owners = team.filter((u) => roleKey(u.role) === 'OWNER' && u.active !== false);
+  const editing = Boolean(draft.id);
+  const isSelf = draft.id && draft.id === currentUser?.id;
+  const role = STAFF_ROLES.find((r) => r.label === draft.role) || STAFF_ROLES[6];
 
-  function savePermissions(next) {
-    setPermissionsByRole(next);
-    try { localStorage.setItem('glowoutgh_react_permissions', JSON.stringify(next)); } catch {}
-  }
-
-  function updatePermission(role, permission, checked) {
-    const current = permissionsByRole[role] || [];
-    const next = { ...permissionsByRole, [role]: checked ? [...new Set([...current, permission])] : current.filter((item) => item !== permission) };
-    savePermissions(next);
-  }
-
-  function saveUser(e) {
+  async function saveUser(e) {
     e.preventDefault();
-    if (!draft.name || !draft.email) return alert('Name and email are required.');
-    upsertTeamUser({ ...draft, id: draft.id || uid('user'), active: draft.active !== false, permissions: permissionsByRole[draft.role] || [] });
-    setDraft({ name: '', email: '', role: 'Support', active: true });
+    const next = {};
+    if (!draft.name.trim()) next.name = 'Enter their name.';
+    if (!/^\S+@\S+\.\S+$/.test(draft.email.trim())) next.email = 'Enter a valid email.';
+    else if (!editing && team.some((u) => u.email.toLowerCase() === draft.email.trim().toLowerCase())) next.email = 'This person is already on the team.';
+    if (draft.password && draft.password.length < 8) next.password = 'Use at least 8 characters, or leave it empty to email them a link.';
+    setErrors(next);
+    if (Object.keys(next).length) return;
+    const result = await upsertTeamUser({ ...draft, name: draft.name.trim(), email: draft.email.trim().toLowerCase(), password: draft.password || undefined });
+    if (!result.ok) { setFailure(result.message); return; }
+    setFailure('');
+    setNotice(editing ? `${draft.name} is saved.` : draft.password
+      ? `${draft.name} can sign in now with the password you set. Share it with them in person.`
+      : `${draft.name} was added. We emailed them a link to choose a password (it works for 3 days).`);
+    setDraft(blank);
   }
+
+  async function setActive(user, active) {
+    const result = await upsertTeamUser({ ...user, active });
+    if (!result.ok) { setFailure(result.message); setNotice(''); return; }
+    setFailure('');
+    setNotice(active ? `${user.name} can sign in again.` : `${user.name} is suspended and signed out everywhere.`);
+  }
+
+  const lastOwner = (user) => roleKey(user.role) === 'OWNER' && owners.length <= 1;
 
   return (
     <AdminShell view={view} navigate={navigate} title="Team & Access">
-      <div className="tw-grid gap-4 md:grid-cols-4">
-        <StatCard label="Team Users" value={team.length} />
-        <StatCard label="Active" value={team.filter((user) => user.active !== false).length} />
-        <StatCard label="Owners" value={team.filter((user) => user.role === 'Owner').length} />
-        <StatCard label="Roles" value={new Set(team.map((user) => user.role)).size} />
+      <div className="tw-grid gap-4 md:grid-cols-3">
+        <StatCard label="People on the team" value={team.length} />
+        <StatCard label="Active" value={team.filter((u) => u.active !== false).length} />
+        <StatCard label="Owners" value={owners.length} />
       </div>
 
-      <Toolbar>
-        <Button variant="outline" onClick={() => downloadFile('glowoutgh-team.json', JSON.stringify({ team, permissionsByRole }, null, 2))}>Export Team Setup</Button>
-        <Button variant="ghost" onClick={() => savePermissions(defaultPermissions)}>Reset Permissions</Button>
-      </Toolbar>
+      {notice && <p role="status" className="mt-6 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-4 text-sm text-emerald-100">{notice}</p>}
+      {failure && <p role="alert" className="mt-4 rounded-2xl border border-red-400/30 bg-red-400/10 p-4 text-sm text-red-100">{failure}</p>}
 
-      <div className="tw-grid gap-6 xl:grid-cols-[420px_1fr]">
+      <div className="mt-6 tw-grid gap-6 xl:grid-cols-[420px_1fr]">
         <Card className="p-5">
-          <h2 className="font-display text-2xl font-bold">{draft.id ? 'Edit Team Member' : 'Add Team Member'}</h2>
-          <form onSubmit={saveUser} className="mt-5 space-y-4">
-            <Field label="Full Name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-            <Field label="Email" type="email" value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} />
-            <SelectField label="Role" value={draft.role} onChange={(e) => setDraft({ ...draft, role: e.target.value })}>{roles.map((role) => <option key={role}>{role}</option>)}</SelectField>
-            <label className="flex gap-2 text-sm text-[#D9D0C7]"><input type="checkbox" checked={draft.active !== false} onChange={(e) => setDraft({ ...draft, active: e.target.checked })} /> Active account</label>
-            <div className="rounded-2xl bg-surface-2 p-4 text-sm text-[#A39A91]">New team members receive their login details from the store owner. Passwords should be changed after first sign-in.</div>
-            <div className="flex gap-2"><Button type="submit">Save User</Button><Button type="button" variant="ghost" onClick={() => setDraft({ name: '', email: '', role: 'Support', active: true })}>Clear</Button></div>
+          <h2 className="font-display text-2xl font-bold">{editing ? `Edit ${draft.name || 'team member'}` : 'Add a team member'}</h2>
+          <form onSubmit={saveUser} className="mt-5 space-y-4" noValidate>
+            <Field label="Full name" value={draft.name} error={errors.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+            <Field label="Email" type="email" value={draft.email} error={errors.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} />
+            <Field label="Phone (optional)" type="tel" value={draft.phone || ''} onChange={(e) => setDraft({ ...draft, phone: e.target.value })} />
+            <SelectField label="Role" value={draft.role} disabled={isSelf} onChange={(e) => setDraft({ ...draft, role: e.target.value })}>
+              {STAFF_ROLES.map((r) => <option key={r.api} value={r.label}>{r.label}</option>)}
+            </SelectField>
+            <p className="text-sm text-[#A39A91]">{isSelf ? 'You cannot change your own role. Another owner can.' : role.desc}</p>
+            <Field label={editing ? 'New password (optional)' : 'Password (optional)'} type="password" autoComplete="new-password" value={draft.password || ''} error={errors.password} onChange={(e) => setDraft({ ...draft, password: e.target.value })} />
+            {!editing && <p className="text-sm text-[#A39A91]">Leave the password empty and we email them a link to choose their own.</p>}
+            <div className="flex gap-2"><Button type="submit">{editing ? 'Save changes' : 'Add to the team'}</Button>{editing && <Button variant="ghost" onClick={() => { setDraft(blank); setErrors({}); }}>Cancel</Button>}</div>
           </form>
         </Card>
 
         <Card className="overflow-x-auto p-0">
-          <table className="admin-table"><thead><tr><th>User</th><th>Role</th><th>Status</th><th>Permissions</th><th>Actions</th></tr></thead><tbody>{team.map((user) => <tr key={user.id}><td><p className="font-bold text-white">{user.name}</p><p className="text-xs text-[#A39A91]">{user.email}</p></td><td>{user.role}</td><td><Badge status={user.active !== false ? 'active' : 'hidden'}>{user.active !== false ? 'Active' : 'Disabled'}</Badge></td><td>{(permissionsByRole[user.role] || []).length} permissions</td><td><div className="flex flex-wrap gap-2"><Action onClick={() => setDraft(user)}>Edit</Action><Action onClick={() => upsertTeamUser({ ...user, active: user.active === false })}>{user.active === false ? 'Enable' : 'Disable'}</Action><ConfirmButton message="Remove this team user?" onConfirm={() => deleteTeamUser(user.id)} disabled={user.role === 'Owner'}>Remove</ConfirmButton></div></td></tr>)}</tbody></table>
+          <table className="admin-table">
+            <thead><tr><th>Person</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>{team.map((user) => {
+              const self = user.id === currentUser?.id;
+              return <tr key={user.id}>
+                <td><p className="font-bold text-white">{user.name}{self && <span className="text-[#A39A91]"> (you)</span>}</p><p className="text-xs text-[#A39A91]">{user.email}</p></td>
+                <td>{user.role}</td>
+                <td><Badge status={user.active !== false ? 'active' : 'hidden'}>{user.active !== false ? 'Active' : 'Suspended'}</Badge></td>
+                <td><div className="flex flex-wrap gap-2">
+                  <Action onClick={() => { setDraft({ ...blank, ...user, password: '' }); setErrors({}); }}>Edit</Action>
+                  {!self && !lastOwner(user) && <Action onClick={() => setActive(user, user.active === false)}>{user.active === false ? 'Reactivate' : 'Suspend'}</Action>}
+                  {!self && !lastOwner(user) && <ConfirmButton message={`Remove ${user.name} from the team? Their account stays as a shopper account.`} onConfirm={async () => { const r = await deleteTeamUser(user.id); if (r.ok) { setFailure(''); setNotice(`${user.name} was removed from the team.`); } else { setNotice(''); setFailure(r.message); } }}>Remove</ConfirmButton>}
+                </div></td>
+              </tr>;
+            })}</tbody>
+          </table>
         </Card>
       </div>
 
       <Card className="mt-6 p-5">
-        <SectionTitle title="Permission Matrix">Control which areas of the dashboard each role can manage.</SectionTitle>
-        <PermissionMatrix roles={roles} permissions={permissions} value={permissionsByRole} onChange={updatePermission} />
+        <SectionTitle title="What each role can do">Set by role, and checked by the server on every request.</SectionTitle>
+        <div className="overflow-x-auto">
+          <table className="admin-table">
+            <thead><tr><th>Area</th>{STAFF_ROLES.map((r) => <th key={r.api}>{r.label}</th>)}</tr></thead>
+            <tbody>{PERMISSIONS.map((p) => <tr key={p.key}>
+              <td><p className="font-bold text-white">{p.label}</p><p className="text-xs text-[#A39A91]">{p.desc}</p></td>
+              {STAFF_ROLES.map((r) => <td key={r.api} className="text-center">{ROLE_PERMISSIONS[r.api].includes(p.key) ? <span aria-label="Yes" className="text-gold">✓</span> : <span aria-label="No" className="text-[#6f675f]">–</span>}</td>)}
+            </tr>)}</tbody>
+          </table>
+        </div>
       </Card>
     </AdminShell>
   );

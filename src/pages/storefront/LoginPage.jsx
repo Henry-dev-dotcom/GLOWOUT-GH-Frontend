@@ -85,7 +85,7 @@ export function LoginPage({ navigate, mode = 'login' }) {
               <>
                 <div className="mb-6 tw-grid grid-cols-3 gap-2 rounded-2xl bg-surface-2 p-1">
                   {[['login', 'Login'], ['register', 'Register'], ['forgot', 'Forgot']].map(([id, label]) => (
-                    <button key={id} onClick={() => { setActiveMode(id); setMessage({ type: '', text: '' }); }} className={`rounded-xl px-3 py-2 text-sm font-bold transition ${activeMode === id ? 'bg-accent text-ink' : 'text-fg/80 hover:text-gold'}`}>{label}</button>
+                    <button key={id} type="button" aria-pressed={activeMode === id} onClick={() => { setActiveMode(id); setMessage({ type: '', text: '' }); }} className={`rounded-xl px-3 py-2 text-sm font-bold transition ${activeMode === id ? 'bg-accent text-ink' : 'text-fg/80 hover:text-gold'}`}>{label}</button>
                   ))}
                 </div>
 

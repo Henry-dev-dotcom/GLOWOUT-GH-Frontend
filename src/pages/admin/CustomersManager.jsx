@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Badge, Button, Card, Field, SelectField, StatCard } from '../../components/Common';
 import { useStore } from '../../context/StoreContext';
+import { BACKEND_ENABLED } from '../../services';
 import { downloadFile, money, safeNumber, toCSV, todayISO, uid } from '../../utils/helpers';
 import { Action, AdminShell, ConfirmButton, DetailGrid, Modal, SectionTitle, Toolbar } from './_AdminShared.jsx';
 
@@ -75,7 +76,7 @@ export function CustomersManager({ view, navigate }) {
             <td>{safeNumber(c.orders)}</td>
             <td>{money(c.spend, settings.currency)}</td>
             <td><div className="flex flex-wrap gap-2">{c.vip && <Badge status="active">VIP</Badge>}{c.blocked && <Badge status="blocked">Blocked</Badge>}{!c.vip && !c.blocked && <Badge status="active">Normal</Badge>}</div></td>
-            <td><div className="flex flex-wrap gap-2"><Action onClick={() => setActiveId(c.id)}>Profile</Action><Action onClick={() => toggleFlag(c, 'vip')}>{c.vip ? 'Remove VIP' : 'Make VIP'}</Action><Action onClick={() => toggleFlag(c, 'blocked')}>{c.blocked ? 'Unblock' : 'Block'}</Action><ConfirmButton message="Delete customer?" onConfirm={() => deleteCustomer(c.id)}>Delete</ConfirmButton></div></td>
+            <td><div className="flex flex-wrap gap-2"><Action onClick={() => setActiveId(c.id)}>Profile</Action><Action onClick={() => toggleFlag(c, 'vip')}>{c.vip ? 'Remove VIP' : 'Make VIP'}</Action><Action onClick={() => toggleFlag(c, 'blocked')}>{c.blocked ? 'Unblock' : 'Block'}</Action>{!BACKEND_ENABLED && <ConfirmButton message="Delete customer?" onConfirm={() => deleteCustomer(c.id)}>Delete</ConfirmButton>}</div></td>
           </tr>)}</tbody>
         </table>
       </Card>

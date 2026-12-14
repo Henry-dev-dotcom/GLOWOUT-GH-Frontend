@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { Badge, Button, Card, EmptyState, Field, PageHero, ProductCard, SelectField, StatCard } from '../../components/Common';
 import { money, todayISO } from '../../utils/helpers';
@@ -17,7 +17,7 @@ export function AccountPage({ navigate }) {
   const {
     currentUser, logout, orders, wishlist, products, settings, customers, returns,
     savedAddresses, updateCurrentUserProfile, changePassword, upsertAddress, deleteAddress,
-    upsertReturn, toggleWishlist, addToCart
+    requestReturn, toggleWishlist, addToCart
   } = useStore();
   const [activeTab, setActiveTab] = useState('overview');
   const savedProducts = products.filter((p) => wishlist.includes(p.id));
@@ -29,16 +29,23 @@ export function AccountPage({ navigate }) {
   const [profile, setProfile] = useState(() => ({
     name: currentUser?.name || '',
     email: currentUser?.email || '',
-    phone: customerRecord?.phone || '',
-    city: customerRecord?.city || '',
+    phone: currentUser?.phone || customerRecord?.phone || '',
+    city: currentUser?.city || customerRecord?.city || '',
+    address: currentUser?.address || customerRecord?.address || '',
     birthday: customerRecord?.birthday || '',
     beautyPreference: customerRecord?.beautyPreference || 'Perfumes'
   }));
   const [profileMessage, setProfileMessage] = useState('');
+  // the account is refreshed from the server after the page opens: fill in what the form still lacks
+  useEffect(() => {
+    if (!currentUser) return;
+    setProfile((p) => ({ ...p, phone: p.phone || currentUser.phone || '', city: p.city || currentUser.city || '', address: p.address || currentUser.address || '' }));
+  }, [currentUser?.phone, currentUser?.city, currentUser?.address]); // eslint-disable-line react-hooks/exhaustive-deps
   const [addressForm, setAddressForm] = useState({ label: 'Home', name: currentUser?.name || '', phone: customerRecord?.phone || '', city: customerRecord?.city || '', address: '', landmark: '', primary: true });
   const [returnForm, setReturnForm] = useState({ orderId: '', reason: 'Wrong item', notes: '' });
   const [securityForm, setSecurityForm] = useState({ currentPassword: '', nextPassword: '', confirmPassword: '' });
   const [securityMessage, setSecurityMessage] = useState('');
+  const [returnMessage, setReturnMessage] = useState('');
   const totalSpend = customerOrders.reduce((sum, order) => sum + Number(order.total || 0), 0);
   const latestOrder = customerOrders[0];
 
@@ -51,10 +58,11 @@ export function AccountPage({ navigate }) {
     );
   }
 
-  function saveProfile(e) {
+  async function saveProfile(e) {
     e.preventDefault();
-    const result = updateCurrentUserProfile(profile);
-    setProfileMessage(result.ok ? 'Profile updated successfully.' : result.message);
+    setProfileMessage('Saving…');
+    const result = await updateCurrentUserProfile(profile);
+    setProfileMessage(result.ok ? 'Your details are saved. Checkout fills them in for you.' : result.message);
   }
 
   function saveAddress(e) {
@@ -63,11 +71,12 @@ export function AccountPage({ navigate }) {
     setAddressForm({ label: 'Home', name: currentUser.name, phone: customerRecord?.phone || '', city: '', address: '', landmark: '', primary: false });
   }
 
-  function submitReturn(e) {
+  async function submitReturn(e) {
     e.preventDefault();
     const order = customerOrders.find((item) => item.id === returnForm.orderId);
-    if (!order) return;
-    upsertReturn({
+    if (!order) { setReturnMessage('Choose the order to return.'); return; }
+    setReturnMessage('Sending…');
+    const result = await requestReturn({
       orderId: order.id,
       customer: currentUser.name,
       email: currentUser.email,
@@ -75,9 +84,10 @@ export function AccountPage({ navigate }) {
       status: 'requested',
       refundAmount: order.total,
       createdAt: todayISO(),
-      notes: returnForm.notes
+      details: returnForm.notes
     });
-    setReturnForm({ orderId: '', reason: 'Wrong item', notes: '' });
+    setReturnMessage(result.ok ? `Your return request for ${order.id} is in. We will contact you about it by email.` : result.message);
+    if (result.ok) setReturnForm({ orderId: '', reason: 'Wrong item', notes: '' });
   }
 
   async function updatePassword(e) {
@@ -136,7 +146,7 @@ export function AccountPage({ navigate }) {
                 <form onSubmit={saveProfile} className="mt-6 tw-grid gap-4">
                   <div className="tw-grid gap-4 md:grid-cols-2"><Field label="Full Name" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} /><Field label="Email" type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} /></div>
                   <div className="tw-grid gap-4 md:grid-cols-2"><Field label="Phone" value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} /><Field label="City" value={profile.city} onChange={(e) => setProfile({ ...profile, city: e.target.value })} /></div>
-                  <div className="tw-grid gap-4 md:grid-cols-2"><Field label="Birthday" type="date" value={profile.birthday} onChange={(e) => setProfile({ ...profile, birthday: e.target.value })} /><SelectField label="Beauty Preference" value={profile.beautyPreference} onChange={(e) => setProfile({ ...profile, beautyPreference: e.target.value })}><option>Perfumes</option><option>Skincare</option><option>Wigs</option><option>Bodycare</option></SelectField></div>
+                  <Field label="Delivery address" value={profile.address} onChange={(e) => setProfile({ ...profile, address: e.target.value })} placeholder="Area, street and a landmark" autoComplete="street-address" />
                   {profileMessage && <p className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-sm text-emerald-800">{profileMessage}</p>}
                   <Button className="w-fit" type="submit">Save Profile</Button>
                 </form>
@@ -161,7 +171,7 @@ export function AccountPage({ navigate }) {
             {activeTab === 'returns' && (
               <div className="tw-grid gap-6">
                 <Card className="p-6"><h3 className="font-display text-2xl font-normal">Return Requests</h3>{customerReturns.length ? <div className="mt-4 space-y-3">{customerReturns.map((ret) => <div key={ret.id} className="rounded-2xl bg-surface-2 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-bold text-gold">{ret.id}</p><p className="text-sm text-muted">Order {ret.orderId} · {ret.reason}</p></div><Badge status={ret.status}>{ret.status}</Badge></div><p className="mt-2 text-sm text-muted">{ret.notes}</p></div>)}</div> : <p className="mt-3 text-muted">No return requests yet.</p>}</Card>
-                <Card className="p-6"><h3 className="font-display text-2xl font-normal">Request a Return</h3><form onSubmit={submitReturn} className="mt-6 tw-grid gap-4"><SelectField label="Order" value={returnForm.orderId} onChange={(e) => setReturnForm({ ...returnForm, orderId: e.target.value })} required><option value="">Select order</option>{customerOrders.map((order) => <option key={order.id} value={order.id}>{order.id} — {money(order.total, settings.currency)}</option>)}</SelectField><SelectField label="Reason" value={returnForm.reason} onChange={(e) => setReturnForm({ ...returnForm, reason: e.target.value })}><option>Wrong item</option><option>Damaged item</option><option>Size or fit issue</option><option>Changed mind</option><option>Other</option></SelectField><Field as="textarea" label="Notes" value={returnForm.notes} onChange={(e) => setReturnForm({ ...returnForm, notes: e.target.value })} /><Button className="w-fit" disabled={!customerOrders.length} type="submit">Submit Return Request</Button></form></Card>
+                <Card className="p-6"><h3 className="font-display text-2xl font-normal">Request a Return</h3><form onSubmit={submitReturn} className="mt-6 tw-grid gap-4"><SelectField label="Order" value={returnForm.orderId} onChange={(e) => setReturnForm({ ...returnForm, orderId: e.target.value })} required><option value="">Select order</option>{customerOrders.map((order) => <option key={order.id} value={order.id}>{order.id} — {money(order.total, settings.currency)}</option>)}</SelectField><SelectField label="Reason" value={returnForm.reason} onChange={(e) => setReturnForm({ ...returnForm, reason: e.target.value })}><option>Wrong item</option><option>Damaged item</option><option>Size or fit issue</option><option>Changed mind</option><option>Other</option></SelectField><Field as="textarea" label="Notes" value={returnForm.notes} onChange={(e) => setReturnForm({ ...returnForm, notes: e.target.value })} />{returnMessage && <p role="status" className="rounded-xl border border-line/20 bg-accent/15 p-3 text-sm">{returnMessage}</p>}<Button className="w-fit" disabled={!customerOrders.length} type="submit">Submit Return Request</Button></form></Card>
               </div>
             )}
 
