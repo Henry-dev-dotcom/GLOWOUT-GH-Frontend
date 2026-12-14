@@ -1,6 +1,7 @@
 import { useStore } from '../../context/StoreContext';
 import { imageBank } from '../../data/defaultData';
 import { Arrow, Button, Link, PageHero, imgSrc } from '../../components/Common';
+import { feeRangeText, freeDeliveryEverywhere } from '../../utils/delivery';
 import { money, safeNumber } from '../../utils/helpers';
 
 // The about page: who sells what, how an order travels, where to ask. Every figure comes from the
@@ -17,14 +18,14 @@ export function AboutPage({ navigate }) {
   const steps = [
     ['Order', `On this site, or on WhatsApp${settings.whatsapp ? ` at ${settings.whatsapp}` : ''} if you would rather talk it through.`],
     ['Pay', 'Mobile Money or card at checkout. We confirm the payment before anything leaves.'],
-    ['Packed', `Each order is checked and packed in ${settings.address?.split(',')[0] || 'Accra'}, then handed to a courier.`],
-    ['Delivered', `${money(settings.deliveryFee, cur)} standard, ${money(settings.expressDeliveryFee, cur)} express${free ? `, free over ${money(free, cur)}` : ''}. Track it from your account.`]
+    ['Packed', 'Each order is checked and packed by our team, then handed to a courier for delivery to any of Ghana\'s 16 regions.'],
+    ['Delivered', `Standard delivery ${feeRangeText(settings, money)}${free ? `, free over ${money(free, cur)}${freeDeliveryEverywhere(settings) ? '' : ' in most regions'}` : ''}. Track it from your account.`]
   ];
 
   return (
     <>
-      <PageHero eyebrow="About" title="An Accra shop for wigs, perfume and skincare" image={imageBank.about}>
-        We sell lace wigs, perfume, skincare and body care online, with the price and the stock shown on every item, and deliver across Ghana.
+      <PageHero eyebrow="About" title="A Ghanaian shop for wigs, perfume and skincare" image={imageBank.about}>
+        We sell lace wigs, perfume, skincare and body care online, with the price and the stock shown on every item, and deliver to every region of Ghana, from Greater Accra to the Upper West.
       </PageHero>
 
       <section className="pb-20">

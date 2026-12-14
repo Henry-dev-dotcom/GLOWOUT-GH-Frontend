@@ -120,7 +120,7 @@ function FooterLinks({ navigate }) {
       <div className="grid">
         <div className="span-4 stack-4">
           <Logo navigate={navigate} storeName={settings.storeName} />
-          <p className="footer__lede">Wigs, perfume and skincare from {settings.address || 'Accra, Ghana'}.</p>
+          <p className="footer__lede">Wigs, perfume and skincare, delivered to every region of Ghana.</p>
         </div>
         <div className="span-2 footer__col"><h3>Shop</h3><ul>{visibleCategories.slice(0, 5).map((c) => <li key={c.id}><Link to="shop" params={{ category: c.slug }} navigate={navigate}>{c.name}</Link></li>)}</ul></div>
         <div className="span-2 footer__col"><h3>Orders</h3><ul><li><Link to="tracking" navigate={navigate}>Track an order</Link></li><li><Link to="returns" navigate={navigate}>Returns</Link></li><li><Link to="faq" navigate={navigate}>Questions</Link></li><li><Link to="account" navigate={navigate}>Your account</Link></li></ul></div>

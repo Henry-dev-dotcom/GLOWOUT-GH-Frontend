@@ -99,7 +99,7 @@ export function TrackingPage({ params }) {
                   <div className="mt-4 space-y-3 text-sm text-fg/80">
                     <Info label="Customer" value={order.customer?.name || 'Customer'} />
                     {order.customer?.phone && <Info label="Phone" value={order.customer.phone} />}
-                    {order.customer?.city && <Info label="City" value={order.customer.city} />}
+                    {order.customer?.city && <Info label="City" value={[order.customer.city, order.customer.region].filter(Boolean).join(', ')} />}
                     {order.customer?.address && <Info label="Address" value={order.customer.address} />}
                     <Info label="Courier" value={order.courier || 'Pending assignment'} />
                   </div>

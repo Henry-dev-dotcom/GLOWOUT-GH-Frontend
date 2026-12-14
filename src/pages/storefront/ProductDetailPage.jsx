@@ -3,6 +3,7 @@ import { Heart, Minus, Plus } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { Button, EmptyState, Link, ProductCard, imgSrc } from '../../components/Common';
 import { WhatsAppOrderButton } from '../../components/WhatsAppButton';
+import { feeRangeText, freeDeliveryEverywhere } from '../../utils/delivery';
 import { money, safeNumber } from '../../utils/helpers';
 
 // How to keep each range: general care, by category, shown under the buy box.
@@ -46,7 +47,7 @@ export function ProductDetailPage({ navigate, params }) {
     ['Range', category?.name || product.category],
     ['Item code', product.sku],
     ['Rating', product.reviews ? `${safeNumber(product.rating).toFixed(1)} of 5, from ${product.reviews} reviews` : 'No reviews yet'],
-    ['Delivery', `${money(settings.deliveryFee, settings.currency)} standard, ${money(settings.expressDeliveryFee, settings.currency)} express${free ? `, free over ${money(free, settings.currency)}` : ''}`],
+    ['Delivery', `To every region of Ghana: standard ${feeRangeText(settings, money)}${free ? `, free over ${money(free, settings.currency)}${freeDeliveryEverywhere(settings) ? '' : ' in most regions'}` : ''}`],
     ['Returns', 'Unopened items, requested from your account']
   ];
 

@@ -38,7 +38,7 @@ export function OrdersManager({ view, navigate }) {
       .filter((o) => status === 'all' || o.status === status)
       .filter((o) => payment === 'all' || (payment === 'paid' ? o.paid : !o.paid) || o.paymentStatus === payment)
       .filter((o) => orderMatchesDate(o, from, to))
-      .filter((o) => `${o.id} ${o.customer?.name} ${o.customer?.email} ${o.customer?.phone} ${o.customer?.city} ${o.paymentMethod} ${o.trackingCode}`.toLowerCase().includes(q));
+      .filter((o) => `${o.id} ${o.customer?.name} ${o.customer?.email} ${o.customer?.phone} ${o.customer?.city} ${o.customer?.region} ${o.paymentMethod} ${o.trackingCode}`.toLowerCase().includes(q));
   }, [orders, status, payment, from, to, query]);
 
   const activeOrder = orders.find((order) => order.id === activeOrderId);
@@ -135,7 +135,7 @@ function OrderDetailModal({ order, settings, onClose, updateOrder, addInternalNo
       <div className="tw-grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           <DetailGrid items={[
-            ['Customer', order.customer?.name], ['Email', order.customer?.email], ['Phone', order.customer?.phone], ['City', order.customer?.city], ['Address', order.customer?.address], ['Payment', `${order.paymentMethod} · ${order.paymentStatus || (order.paid ? 'paid' : 'unpaid')}`]
+            ['Customer', order.customer?.name], ['Email', order.customer?.email], ['Phone', order.customer?.phone], ['City', order.customer?.city], ['Region', order.customer?.region || 'Not given'], ['Address', order.customer?.address], ['Payment', `${order.paymentMethod} · ${order.paymentStatus || (order.paid ? 'paid' : 'unpaid')}`]
           ]} />
           <Card className="p-5">
             <SectionTitle title="Order Items" />

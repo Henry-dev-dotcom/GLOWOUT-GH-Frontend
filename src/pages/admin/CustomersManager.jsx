@@ -21,7 +21,7 @@ export function CustomersManager({ view, navigate }) {
   const filtered = useMemo(() => {
     const q = query.toLowerCase();
     return customers
-      .filter((c) => `${c.name} ${c.email} ${c.phone} ${c.city}`.toLowerCase().includes(q))
+      .filter((c) => `${c.name} ${c.email} ${c.phone} ${c.city} ${c.region || ''}`.toLowerCase().includes(q))
       .filter((c) => {
         if (segment === 'vip') return c.vip;
         if (segment === 'blocked') return c.blocked;
@@ -48,7 +48,7 @@ export function CustomersManager({ view, navigate }) {
   }
 
   function exportCSV() {
-    downloadFile('glowoutgh-customers.csv', toCSV(filtered.map((c) => ({ name: c.name, email: c.email, phone: c.phone, city: c.city, vip: c.vip, blocked: c.blocked, orders: c.orders, spend: c.spend }))), 'text/csv');
+    downloadFile('glowoutgh-customers.csv', toCSV(filtered.map((c) => ({ name: c.name, email: c.email, phone: c.phone, city: c.city, region: c.region || '', vip: c.vip, blocked: c.blocked, orders: c.orders, spend: c.spend }))), 'text/csv');
   }
 
   return (
@@ -71,7 +71,7 @@ export function CustomersManager({ view, navigate }) {
         <table className="admin-table">
           <thead><tr><th>Name</th><th>Contact</th><th>Orders</th><th>Spend</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody>{filtered.map((c) => <tr key={c.id}>
-            <td><p className="font-bold text-white">{c.name}</p><p className="text-xs text-[#A39A91]">{c.city || 'No city'}</p></td>
+            <td><p className="font-bold text-white">{c.name}</p><p className="text-xs text-[#A39A91]">{[c.city, c.region].filter(Boolean).join(', ') || 'No city'}</p></td>
             <td>{c.email}<p className="text-xs text-[#A39A91]">{c.phone || 'No phone'}</p></td>
             <td>{safeNumber(c.orders)}</td>
             <td>{money(c.spend, settings.currency)}</td>
@@ -85,7 +85,7 @@ export function CustomersManager({ view, navigate }) {
         <div className="tw-grid gap-6 xl:grid-cols-[1fr_360px]">
           <div className="space-y-6">
             <DetailGrid items={[
-              ['Name', activeCustomer.name], ['Email', activeCustomer.email], ['Phone', activeCustomer.phone], ['City', activeCustomer.city], ['VIP', activeCustomer.vip ? 'Yes' : 'No'], ['Blocked', activeCustomer.blocked ? 'Yes' : 'No']
+              ['Name', activeCustomer.name], ['Email', activeCustomer.email], ['Phone', activeCustomer.phone], ['City', activeCustomer.city], ['Region', activeCustomer.region || 'Not given'], ['VIP', activeCustomer.vip ? 'Yes' : 'No'], ['Blocked', activeCustomer.blocked ? 'Yes' : 'No']
             ]} />
             <Card className="p-5">
               <SectionTitle title="Order History" />

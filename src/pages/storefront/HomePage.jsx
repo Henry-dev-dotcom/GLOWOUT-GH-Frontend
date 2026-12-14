@@ -3,11 +3,12 @@ import { useStore } from '../../context/StoreContext';
 import { imageBank } from '../../data/defaultData';
 import { Arrow, Link, ProductCard, imgSrc } from '../../components/Common';
 import { ClosePhoto, MAIN_ACTION } from '../../components/Layout';
+import { feeRangeText, freeDeliveryEverywhere } from '../../utils/delivery';
 import { money } from '../../utils/helpers';
 
 /*
   Plan (tasteskill 2.5)
-  1. kind: product (an online beauty shop in Accra: wigs, perfume, skincare, body care; nothing happens at a door)
+  1. kind: product (an online beauty shop for all of Ghana: wigs, perfume, skincare, body care; nothing happens at a door)
   2. deal: hero product (photograph edge to edge) · palette: the client's own gold #C9A96E on a warm cream, near-black
      brown ink (start.mjs brand): the gold of the original brand and the amber of perfume and oils · type albert ·
      radius soft · nav-cards · footer-dark · close-photo · rhythm dark-band · buttons arrow · mark stack ·
@@ -68,7 +69,7 @@ export function HomePage({ navigate }) {
           <div className="hero__head">
             <div>
               <h1 id="hero-h">Wigs, perfume and skincare in Ghana</h1>
-              <p className="hero__lead">Lace wigs, perfume, serums and body oils, packed in Accra and delivered across Ghana.{free ? ` Free delivery over ${money(free, cur)}.` : ' Pay by Mobile Money or card.'}</p>
+              <p className="hero__lead">Lace wigs, perfume, serums and body oils, delivered to all 16 regions of Ghana.{free ? ` Free delivery over ${money(free, cur)}.` : ' Pay by Mobile Money or card.'}</p>
             </div>
             <div className="btn-row">
               <Link to="shop" navigate={navigate} className="btn btn--primary">{MAIN_ACTION}<Arrow /></Link>
@@ -146,12 +147,12 @@ export function HomePage({ navigate }) {
           <div className="span-5">
             <div className="section-head">
               <h2 id="delivery-h">Delivery, payment and returns</h2>
-              <p>Orders are checked and packed in Accra, then handed to a courier with a tracking code you can follow on this site.</p>
+              <p>Orders are checked and packed, then handed to a courier for any region of Ghana, with a tracking code you can follow on this site. You see the fee for your region before you pay.</p>
             </div>
             <ul className="rows rows--spec">
-              <li><span className="rows__name">Standard delivery</span><span className="rows__value">{money(settings.deliveryFee, cur)}</span></li>
+              <li><span className="rows__name">Standard delivery</span><span className="rows__value">{feeRangeText(settings, money)}</span></li>
               <li><span className="rows__name">Express delivery</span><span className="rows__value">{money(settings.expressDeliveryFee, cur)}</span></li>
-              {!!free && <li><span className="rows__name">Free delivery</span><span className="rows__value">Over {money(free, cur)}</span></li>}
+              {!!free && <li><span className="rows__name">Free delivery</span><span className="rows__value">Over {money(free, cur)}{freeDeliveryEverywhere(settings) ? '' : ', most regions'}</span></li>}
               <li><span className="rows__name">Payment</span><span className="rows__value">Mobile Money or card</span></li>
               <li><span className="rows__name">Tracking</span><span className="rows__value">From checkout to your door</span></li>
               <li><span className="rows__name">Returns</span><span className="rows__value">Requested from your account</span></li>

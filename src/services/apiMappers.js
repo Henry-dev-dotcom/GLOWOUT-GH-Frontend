@@ -105,7 +105,8 @@ export function backendUserToLocal(user) {
     lastSeen: user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleDateString() : 'Backend account',
     permissions: Array.isArray(user.permissions) ? user.permissions : [],
     address: user.address || '',
-    city: user.city || ''
+    city: user.city || '',
+    region: user.region || ''
   };
 }
 
@@ -127,6 +128,7 @@ export function backendCustomerToLocal(customer) {
     email: customer.email,
     phone: customer.phone || '',
     city: customer.city || '',
+    region: customer.region || '',
     address: customer.address || '',
     vip: Boolean(customer.isVip ?? customer.vip),
     blocked: Boolean(customer.isBlocked ?? customer.blocked),
@@ -182,6 +184,7 @@ export function backendOrderToLocal(order) {
       email: order.customerEmail || order.customer?.email || '',
       phone: order.customerPhone || order.customer?.phone || '',
       city: order.city || order.customer?.city || '',
+      region: order.region || order.customer?.region || '',
       address: order.deliveryAddress || order.customer?.address || ''
     },
     items,
@@ -249,12 +252,13 @@ export function backendSettingsToLocal(settings = {}) {
     email: settings.email || settings.storeEmail || 'hello@glowoutghbeauty.com',
     phone: settings.phone || settings.storePhone || '+233 54 189 6440',
     whatsapp: settings.whatsapp || socialLinks.whatsapp || '+233541896440',
-    address: settings.address || 'Accra, Ghana',
+    address: settings.address || 'Ghana',
     currency,
     taxRate: taxRate * 100,
     deliveryFee: safeNumber(settings.deliveryFee, 35),
     expressDeliveryFee: safeNumber(settings.expressDeliveryFee, 60),
     freeDeliveryThreshold: safeNumber(settings.freeDeliveryThreshold, 800),
+    regionFees: settings.regionFees && typeof settings.regionFees === 'object' ? settings.regionFees : {},
     instagram: settings.instagram || socialLinks.instagram || 'https://instagram.com/glowoutghbeauty',
     tiktok: settings.tiktok || socialLinks.tiktok || 'https://tiktok.com/@glowoutghbeauty',
     facebook: settings.facebook || socialLinks.facebook || 'https://facebook.com/glowoutghbeauty',
@@ -277,6 +281,7 @@ export function localSettingsToBackend(settings = {}) {
     deliveryFee: safeNumber(settings.deliveryFee, 35),
     expressDeliveryFee: safeNumber(settings.expressDeliveryFee, 60),
     freeDeliveryThreshold: safeNumber(settings.freeDeliveryThreshold, 800),
+    regionFees: settings.regionFees || {},
     announcementText: settings.announcement || settings.announcementText || '',
     announcementEnabled: Boolean(settings.announcementActive && (settings.announcement || settings.announcementText)),
     socialLinks: {

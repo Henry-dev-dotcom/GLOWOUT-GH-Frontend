@@ -44,7 +44,7 @@ const NOINDEX_VIEWS = new Set([
   'login', 'register', 'forgot-password', 'reset-password', 'account'
 ]);
 
-const BRAND_DESCRIPTION = 'An online beauty shop in Accra selling lace wigs, perfume, skincare and body care, delivered across Ghana and paid by Mobile Money or card.';
+const BRAND_DESCRIPTION = 'An online beauty shop for all of Ghana: lace wigs, perfume, skincare and body care, delivered to every region and paid by Mobile Money or card.';
 
 function resolveSeo(view, params, store) {
   const { products, settings } = store;

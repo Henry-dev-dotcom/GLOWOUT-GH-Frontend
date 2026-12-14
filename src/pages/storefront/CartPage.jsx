@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { Button, Card, EmptyState, PageHero, ProductCard, ProductImage, Reveal } from '../../components/Common';
+import { feeRangeText, freeDeliveryEverywhere } from '../../utils/delivery';
 import { money, safeNumber } from '../../utils/helpers';
 
 export function CartPage({ navigate }) {
@@ -92,9 +93,9 @@ function DeliveryEstimator({ subtotal, settings }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 className="font-display text-xl font-normal">Delivery estimate</h3>
-          <p className="mt-1 text-sm text-muted">{remaining > 0 ? `Add ${money(remaining, settings.currency)} more to reach the free delivery threshold.` : 'This order qualifies for free delivery based on your store settings.'}</p>
+          <p className="mt-1 text-sm text-muted">{remaining > 0 ? `Add ${money(remaining, settings.currency)} more for free delivery${freeDeliveryEverywhere(settings) ? '' : ' in most regions'}. You choose your region at checkout.` : `This order ships free${freeDeliveryEverywhere(settings) ? '' : ' to most regions'}. You choose your region at checkout.`}</p>
         </div>
-        <span className="rounded-full bg-accent/15 px-4 py-2 text-sm font-bold text-gold">{remaining > 0 ? money(settings.deliveryFee, settings.currency) : 'Free'}</span>
+        <span className="rounded-full bg-accent/15 px-4 py-2 text-sm font-bold text-gold">{remaining > 0 ? feeRangeText(settings, money) : 'Free'}</span>
       </div>
       <div className="mt-4 h-2 overflow-hidden rounded-full bg-surface-3"><div className="h-full rounded-full bg-accent" style={{ width: `${progress}%` }} /></div>
     </Card>

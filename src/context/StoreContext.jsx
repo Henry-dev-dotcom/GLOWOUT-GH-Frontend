@@ -500,7 +500,7 @@ export function StoreProvider({ children }) {
     const updated = { ...currentUser, name: raw.name || currentUser.name, email: String(raw.email || currentUser.email).trim().toLowerCase(), phone: raw.phone ?? currentUser.phone };
     if (!BACKEND_ENABLED) { setCurrentUser(updated); return { ok: true, user: updated }; }
     try {
-      const data = await authApi.updateProfile({ name: updated.name, email: updated.email, phone: raw.phone, address: raw.address, city: raw.city });
+      const data = await authApi.updateProfile({ name: updated.name, email: updated.email, phone: raw.phone, address: raw.address, city: raw.city, region: raw.region });
       const user = { ...updated, ...backendUserToLocal(data?.user || data) };
       setCurrentUser(user);
       return { ok: true, user };

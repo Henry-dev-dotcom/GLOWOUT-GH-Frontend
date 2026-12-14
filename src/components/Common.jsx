@@ -38,8 +38,8 @@ export function Button({ children, variant = 'gold', className = '', type = 'but
   return <button type={type} className={`${variants[variant] || variants.ghost} ${className}`} {...props}>{children}</button>;
 }
 
-export function Card({ children, className = '' }) {
-  return <div className={`lux-card ${className}`}>{children}</div>;
+export function Card({ children, className = '', ...props }) {
+  return <div className={`lux-card ${className}`} {...props}>{children}</div>;
 }
 
 // A labelled field; an error shows under its own field and is announced with it

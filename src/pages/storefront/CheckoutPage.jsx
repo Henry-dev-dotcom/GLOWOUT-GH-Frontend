@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { Badge, Button, Card, EmptyState, Field, PageHero, ProductImage, SelectField } from '../../components/Common';
-import { isValidEmail, isValidGhanaPhone, money, safeNumber } from '../../utils/helpers';
+import { isValidEmail, isValidGhanaPhone, money } from '../../utils/helpers';
+import { GHANA_REGIONS, deliveryPrices } from '../../utils/delivery';
 
 const DELIVERY_METHODS = [
-  { id: 'standard', name: 'Standard delivery', window: '2–4 business days', note: 'Best for regular Accra and nationwide deliveries.' },
-  { id: 'express', name: 'Express delivery', window: 'Same day / next day', note: 'Recommended for urgent beauty restocks within supported areas.' },
+  { id: 'standard', name: 'Standard delivery', window: '2–4 business days', note: 'Delivered by courier to any region of Ghana.' },
+  { id: 'express', name: 'Express delivery', window: 'Same day / next day', note: 'Faster delivery, in the regions where the courier offers it.' },
   { id: 'pickup', name: 'Store pickup', window: 'Ready after confirmation', note: 'Pick up after your order is confirmed by the GLOWOUT GH team.' }
 ];
 
@@ -81,23 +82,24 @@ export function CheckoutPage({ navigate }) {
   const [step, setStep] = useState(1);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [form, setForm] = useState({
-    name: '', email: '', phone: '', city: '', address: '', deliveryMethod: 'standard', paymentMethod: 'Mobile Money', momoNetwork: 'MTN Mobile Money', momo: '', cardName: '', billingEmail: '', bankReference: '', notes: '', terms: false
+    name: '', email: '', phone: '', city: '', region: '', address: '', deliveryMethod: 'standard', paymentMethod: 'Mobile Money', momoNetwork: 'MTN Mobile Money', momo: '', cardName: '', billingEmail: '', bankReference: '', notes: '', terms: false
   });
 
   useEffect(() => {
     if (currentUser) {
-      setForm((x) => ({ ...x, name: x.name || currentUser.name || '', email: x.email || currentUser.email || '', billingEmail: x.billingEmail || currentUser.email || '', phone: x.phone || currentUser.phone || '', city: x.city || currentUser.city || '', address: x.address || currentUser.address || '' }));
+      setForm((x) => ({ ...x, name: x.name || currentUser.name || '', email: x.email || currentUser.email || '', billingEmail: x.billingEmail || currentUser.email || '', phone: x.phone || currentUser.phone || '', city: x.city || currentUser.city || '', region: x.region || currentUser.region || '', address: x.address || currentUser.address || '' }));
     }
   }, [currentUser]);
 
   const selectedAddress = savedAddresses?.[0];
   const selectedDelivery = DELIVERY_METHODS.find((method) => method.id === form.deliveryMethod) || DELIVERY_METHODS[0];
-  // Mirrors the backend pricing rules: pickup is free, express is a flat fee,
-  // standard delivery is free above the configured threshold.
-  const deliveryPricing = useMemo(() => {
-    const standard = cartTotals.subtotal >= safeNumber(settings.freeDeliveryThreshold) ? 0 : safeNumber(settings.deliveryFee, 35);
-    return { standard, express: safeNumber(settings.expressDeliveryFee, 60), pickup: 0 };
-  }, [cartTotals.subtotal, settings]);
+  // The API's own rule (glowout-backend/src/regions.js): the fee depends on the region, pickup is
+  // free, and express is missing (null) where the owner does not offer it.
+  const deliveryPricing = useMemo(() => deliveryPrices(settings, form.region, cartTotals.subtotal), [cartTotals.subtotal, settings, form.region]);
+  // express picked, then a region chosen where it is not offered: fall back to standard
+  useEffect(() => {
+    if (form.deliveryMethod === 'express' && deliveryPricing.express === null) setForm((x) => ({ ...x, deliveryMethod: 'standard' }));
+  }, [deliveryPricing.express, form.deliveryMethod]);
   const checkoutTotals = useMemo(() => {
     const shipping = deliveryPricing[selectedDelivery.id] ?? deliveryPricing.standard;
     const total = cartTotals.subtotal + shipping + cartTotals.tax;
@@ -111,10 +113,11 @@ export function CheckoutPage({ navigate }) {
   function update(key, value) { setForm((x) => ({ ...x, [key]: value })); setMessage({ type: '', text: '' }); }
   function applyAddress(address) {
     if (!address) return;
-    setForm((x) => ({ ...x, name: x.name || address.name || '', phone: x.phone || address.phone || '', city: address.city || x.city, address: address.address || x.address }));
+    setForm((x) => ({ ...x, name: x.name || address.name || '', phone: x.phone || address.phone || '', city: address.city || x.city, region: address.region || x.region, address: address.address || x.address }));
   }
   function validateStep(targetStep = step) {
     if (targetStep >= 1 && (!form.name || !form.email || !form.phone || !form.city || !form.address)) return 'Please complete your contact and delivery address details.';
+    if (targetStep >= 1 && !form.region) return 'Choose your region so we can work out the delivery fee.';
     if (targetStep >= 1 && !isValidEmail(form.email)) return 'Please enter a valid email address.';
     if (targetStep >= 1 && !isValidGhanaPhone(form.phone)) return 'Please enter a valid Ghana phone number, e.g. 024 000 0000.';
     if (targetStep >= 2 && form.paymentMethod === 'Mobile Money' && !isValidGhanaPhone(form.momo)) return 'Please enter a valid Mobile Money number, e.g. 024 000 0000.';
@@ -136,7 +139,7 @@ export function CheckoutPage({ navigate }) {
     const paymentStatus = isOnlinePayment ? 'pending' : 'unpaid';
     setMessage({ type: '', text: 'Creating your order...' });
     const result = await placeOrder(
-      { name: form.name, email: form.email, phone: form.phone, city: form.city, address: form.address },
+      { name: form.name, email: form.email, phone: form.phone, city: form.city, region: form.region, address: form.address },
       form.paymentMethod,
       {
         deliveryMethod: selectedDelivery.name,
@@ -186,13 +189,18 @@ export function CheckoutPage({ navigate }) {
                 <Field label="Full Name" value={form.name} onChange={(e) => update('name', e.target.value)} />
                 <Field label="Email" type="email" value={form.email} onChange={(e) => update('email', e.target.value)} />
                 <Field label="Phone" value={form.phone} onChange={(e) => update('phone', e.target.value)} />
-                <Field label="City" value={form.city} onChange={(e) => update('city', e.target.value)} />
+                <SelectField label="Region" value={form.region} onChange={(e) => update('region', e.target.value)} autoComplete="address-level1">
+                  <option value="">Choose your region</option>
+                  {GHANA_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
+                </SelectField>
+                <Field label="City or town" value={form.city} onChange={(e) => update('city', e.target.value)} autoComplete="address-level2" />
               </div>
               <div className="mt-4"><Field label="Delivery Address" as="textarea" rows="4" value={form.address} onChange={(e) => update('address', e.target.value)} /></div>
               <h4 className="mt-8 font-display text-xl font-normal">Delivery Method</h4>
+              {!form.region && <p className="mt-2 text-sm text-muted">Choose your region above to see the delivery fee for where you are.</p>}
               <div className="mt-4 tw-grid gap-3 md:grid-cols-3">
-                {DELIVERY_METHODS.map((method) => <button type="button" key={method.id} onClick={() => update('deliveryMethod', method.id)} className={`rounded-2xl border p-4 text-left transition ${form.deliveryMethod === method.id ? 'border-fg bg-accent/15' : 'border-line/15 bg-surface-2 hover:border-line/20'}`}>
-                  <div className="flex items-center justify-between gap-3"><span className="font-bold text-fg">{method.name}</span><span className="font-bold text-gold">{deliveryPricing[method.id] === 0 ? 'Free' : money(deliveryPricing[method.id], settings.currency)}</span></div>
+                {DELIVERY_METHODS.map((method) => ({ method, off: deliveryPricing[method.id] === null })).map(({ method, off }) => <button type="button" key={method.id} disabled={off} aria-disabled={off} onClick={() => update('deliveryMethod', method.id)} className={`rounded-2xl border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${form.deliveryMethod === method.id ? 'border-fg bg-accent/15' : 'border-line/15 bg-surface-2 hover:border-line/20'}`}>
+                  <div className="flex items-center justify-between gap-3"><span className="font-bold text-fg">{method.name}</span><span className="font-bold text-gold">{off ? 'Not in your region' : deliveryPricing[method.id] === 0 ? 'Free' : !form.region && method.id !== 'pickup' ? 'By region' : money(deliveryPricing[method.id], settings.currency)}</span></div>
                   <p className="mt-2 text-sm text-fg/80">{method.window}</p><p className="mt-2 text-xs leading-5 text-muted">{method.note}</p>
                 </button>)}
               </div>
@@ -215,7 +223,7 @@ export function CheckoutPage({ navigate }) {
             {step === 3 && <Card className="p-6">
               <h3 className="font-display text-2xl font-normal">Review Order</h3>
               <div className="mt-5 tw-grid gap-4 md:grid-cols-2">
-                <div className="rounded-2xl border border-line/15 bg-surface-2 p-4"><p className="label">Delivery To</p><p className="font-bold text-fg">{form.name}</p><p className="mt-2 text-sm leading-6 text-fg/80">{form.address}<br />{form.city}<br />{form.phone}</p></div>
+                <div className="rounded-2xl border border-line/15 bg-surface-2 p-4"><p className="label">Delivery To</p><p className="font-bold text-fg">{form.name}</p><p className="mt-2 text-sm leading-6 text-fg/80">{form.address}<br />{form.city}, {form.region} Region<br />{form.phone}</p></div>
                 <div className="rounded-2xl border border-line/15 bg-surface-2 p-4"><p className="label">Method</p><p className="font-bold text-fg">{selectedDelivery.name}</p><p className="mt-2 text-sm leading-6 text-fg/80">{selectedDelivery.window}<br />Payment: {form.paymentMethod}</p></div>
               </div>
               <div className="mt-5"><Field label="Order Notes (Optional)" as="textarea" rows="3" value={form.notes} onChange={(e) => update('notes', e.target.value)} placeholder="Delivery instructions, preferred call time, or packaging note" /></div>
@@ -239,7 +247,7 @@ export function CheckoutPage({ navigate }) {
             </div>
             <div className="mt-5 space-y-3 border-t border-line/15 pt-5">
               <Row label="Subtotal" value={money(checkoutTotals.subtotal, settings.currency)} />
-              <Row label={`Delivery · ${selectedDelivery.name}`} value={money(checkoutTotals.shipping, settings.currency)} />
+              <Row label={`Delivery · ${selectedDelivery.name}`} value={!form.region && selectedDelivery.id !== 'pickup' ? 'Choose region' : money(checkoutTotals.shipping, settings.currency)} />
               <Row label={`VAT (${settings.taxRate}%)`} value={money(checkoutTotals.tax, settings.currency)} />
               <Row label="Total" value={money(checkoutTotals.total, settings.currency)} big />
             </div>

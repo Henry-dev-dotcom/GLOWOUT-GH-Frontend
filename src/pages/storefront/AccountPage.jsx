@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { Badge, Button, Card, EmptyState, Field, PageHero, ProductCard, SelectField, StatCard } from '../../components/Common';
 import { money, todayISO } from '../../utils/helpers';
+import { GHANA_REGIONS } from '../../utils/delivery';
 
 const tabs = [
   ['overview', 'Overview'],
@@ -31,6 +32,7 @@ export function AccountPage({ navigate }) {
     email: currentUser?.email || '',
     phone: currentUser?.phone || customerRecord?.phone || '',
     city: currentUser?.city || customerRecord?.city || '',
+    region: currentUser?.region || customerRecord?.region || '',
     address: currentUser?.address || customerRecord?.address || '',
     birthday: customerRecord?.birthday || '',
     beautyPreference: customerRecord?.beautyPreference || 'Perfumes'
@@ -39,9 +41,9 @@ export function AccountPage({ navigate }) {
   // the account is refreshed from the server after the page opens: fill in what the form still lacks
   useEffect(() => {
     if (!currentUser) return;
-    setProfile((p) => ({ ...p, phone: p.phone || currentUser.phone || '', city: p.city || currentUser.city || '', address: p.address || currentUser.address || '' }));
-  }, [currentUser?.phone, currentUser?.city, currentUser?.address]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [addressForm, setAddressForm] = useState({ label: 'Home', name: currentUser?.name || '', phone: customerRecord?.phone || '', city: customerRecord?.city || '', address: '', landmark: '', primary: true });
+    setProfile((p) => ({ ...p, phone: p.phone || currentUser.phone || '', city: p.city || currentUser.city || '', region: p.region || currentUser.region || '', address: p.address || currentUser.address || '' }));
+  }, [currentUser?.phone, currentUser?.city, currentUser?.region, currentUser?.address]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [addressForm, setAddressForm] = useState({ label: 'Home', name: currentUser?.name || '', phone: customerRecord?.phone || '', city: customerRecord?.city || '', region: currentUser?.region || customerRecord?.region || '', address: '', landmark: '', primary: true });
   const [returnForm, setReturnForm] = useState({ orderId: '', reason: 'Wrong item', notes: '' });
   const [securityForm, setSecurityForm] = useState({ currentPassword: '', nextPassword: '', confirmPassword: '' });
   const [securityMessage, setSecurityMessage] = useState('');
@@ -68,7 +70,7 @@ export function AccountPage({ navigate }) {
   function saveAddress(e) {
     e.preventDefault();
     upsertAddress(addressForm);
-    setAddressForm({ label: 'Home', name: currentUser.name, phone: customerRecord?.phone || '', city: '', address: '', landmark: '', primary: false });
+    setAddressForm({ label: 'Home', name: currentUser.name, phone: customerRecord?.phone || '', city: '', region: '', address: '', landmark: '', primary: false });
   }
 
   async function submitReturn(e) {
@@ -150,7 +152,7 @@ export function AccountPage({ navigate }) {
                 <h3 className="font-display text-2xl font-normal">Profile Details</h3>
                 <form onSubmit={saveProfile} className="mt-6 tw-grid gap-4">
                   <div className="tw-grid gap-4 md:grid-cols-2"><Field label="Full Name" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} /><Field label="Email" type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} /></div>
-                  <div className="tw-grid gap-4 md:grid-cols-2"><Field label="Phone" value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} /><Field label="City" value={profile.city} onChange={(e) => setProfile({ ...profile, city: e.target.value })} /></div>
+                  <div className="tw-grid gap-4 md:grid-cols-2"><Field label="Phone" value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} /><Field label="City or town" value={profile.city} onChange={(e) => setProfile({ ...profile, city: e.target.value })} /><SelectField label="Region" value={profile.region || ''} onChange={(e) => setProfile({ ...profile, region: e.target.value })}><option value="">Choose your region</option>{GHANA_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}</SelectField></div>
                   <Field label="Delivery address" value={profile.address} onChange={(e) => setProfile({ ...profile, address: e.target.value })} placeholder="Area, street and a landmark" autoComplete="street-address" />
                   {profileMessage && <p className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-sm text-emerald-800">{profileMessage}</p>}
                   <Button className="w-fit" type="submit">Save Profile</Button>
@@ -161,7 +163,7 @@ export function AccountPage({ navigate }) {
             {activeTab === 'addresses' && (
               <div className="tw-grid gap-6">
                 <Card className="p-6"><h3 className="font-display text-2xl font-normal">Saved Addresses</h3>{accountAddresses.length ? <div className="mt-5 tw-grid gap-4 md:grid-cols-2">{accountAddresses.map((address) => <div key={address.id} className="rounded-2xl bg-surface-2 p-4"><div className="flex items-center justify-between"><p className="font-bold text-gold">{address.label}</p>{address.primary && <Badge>Primary</Badge>}</div><p className="mt-2 text-sm text-fg">{address.name} · {address.phone}</p><p className="mt-1 text-sm text-muted">{address.address}, {address.city}</p>{address.landmark && <p className="mt-1 text-xs text-muted">Landmark: {address.landmark}</p>}<Button variant="danger" className="mt-4" onClick={() => deleteAddress(address.id)}>Remove</Button></div>)}</div> : <p className="mt-3 text-muted">No saved addresses yet.</p>}</Card>
-                <Card className="p-6"><h3 className="font-display text-2xl font-normal">Add Delivery Address</h3><form onSubmit={saveAddress} className="mt-6 tw-grid gap-4"><div className="tw-grid gap-4 md:grid-cols-2"><Field label="Label" value={addressForm.label} onChange={(e) => setAddressForm({ ...addressForm, label: e.target.value })} /><Field label="Receiver Name" value={addressForm.name} onChange={(e) => setAddressForm({ ...addressForm, name: e.target.value })} /></div><div className="tw-grid gap-4 md:grid-cols-2"><Field label="Phone" value={addressForm.phone} onChange={(e) => setAddressForm({ ...addressForm, phone: e.target.value })} /><Field label="City" value={addressForm.city} onChange={(e) => setAddressForm({ ...addressForm, city: e.target.value })} /></div><Field label="Address" value={addressForm.address} onChange={(e) => setAddressForm({ ...addressForm, address: e.target.value })} /><Field label="Landmark" value={addressForm.landmark} onChange={(e) => setAddressForm({ ...addressForm, landmark: e.target.value })} /><label className="flex items-center gap-3 text-sm text-fg/80"><input type="checkbox" checked={addressForm.primary} onChange={(e) => setAddressForm({ ...addressForm, primary: e.target.checked })} /> Make this primary address</label><Button className="w-fit" type="submit">Save Address</Button></form></Card>
+                <Card className="p-6"><h3 className="font-display text-2xl font-normal">Add Delivery Address</h3><form onSubmit={saveAddress} className="mt-6 tw-grid gap-4"><div className="tw-grid gap-4 md:grid-cols-2"><Field label="Label" value={addressForm.label} onChange={(e) => setAddressForm({ ...addressForm, label: e.target.value })} /><Field label="Receiver Name" value={addressForm.name} onChange={(e) => setAddressForm({ ...addressForm, name: e.target.value })} /></div><div className="tw-grid gap-4 md:grid-cols-2"><Field label="Phone" value={addressForm.phone} onChange={(e) => setAddressForm({ ...addressForm, phone: e.target.value })} /><Field label="City or town" value={addressForm.city} onChange={(e) => setAddressForm({ ...addressForm, city: e.target.value })} /><SelectField label="Region" value={addressForm.region || ''} onChange={(e) => setAddressForm({ ...addressForm, region: e.target.value })}><option value="">Choose your region</option>{GHANA_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}</SelectField></div><Field label="Address" value={addressForm.address} onChange={(e) => setAddressForm({ ...addressForm, address: e.target.value })} /><Field label="Landmark" value={addressForm.landmark} onChange={(e) => setAddressForm({ ...addressForm, landmark: e.target.value })} /><label className="flex items-center gap-3 text-sm text-fg/80"><input type="checkbox" checked={addressForm.primary} onChange={(e) => setAddressForm({ ...addressForm, primary: e.target.checked })} /> Make this primary address</label><Button className="w-fit" type="submit">Save Address</Button></form></Card>
               </div>
             )}
 

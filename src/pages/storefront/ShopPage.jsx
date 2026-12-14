@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { Badge, Button, Card, EmptyState, Field, PageHero, ProductCard, ProductImage, Reveal, SelectField } from '../../components/Common';
 import { money, safeNumber } from '../../utils/helpers';
@@ -17,6 +17,10 @@ export function ShopPage({ navigate, params }) {
   const [sort, setSort] = useState('featured');
   const [page, setPage] = useState(1);
   const [quickView, setQuickView] = useState(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const searchRef = useRef(null);
+  // a search started from the menu while already on this page
+  useEffect(() => { if (params.q !== undefined) { setQuery(params.q || ''); setPage(1); } }, [params.q]);
 
   const brands = useMemo(() => [...new Set(products.map((p) => p.brand).filter(Boolean))].sort(), [products]);
   const categoryMap = useMemo(() => Object.fromEntries(categories.map((c) => [c.slug, c])), [categories]);
@@ -31,9 +35,13 @@ export function ShopPage({ navigate, params }) {
     if (rating !== 'all') list = list.filter((p) => safeNumber(p.rating) >= safeNumber(rating));
     if (priceMin !== '') list = list.filter((p) => safeNumber(p.price) >= safeNumber(priceMin));
     if (priceMax !== '') list = list.filter((p) => safeNumber(p.price) <= safeNumber(priceMax));
-    if (query.trim()) {
-      const q = query.toLowerCase();
-      list = list.filter((p) => `${p.name} ${p.brand} ${p.description} ${p.sku}`.toLowerCase().includes(q));
+    // every word must match somewhere: "rose perfume" finds a rose-scented perfume, whatever the order
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (words.length) {
+      list = list.filter((p) => {
+        const text = `${p.name} ${p.brand} ${categoryMap[p.category]?.name || p.category} ${p.description} ${p.sku} ${(p.tags || []).join(' ')}`.toLowerCase();
+        return words.every((w) => text.includes(w));
+      });
     }
     if (sort === 'price-low') list.sort((a, b) => safeNumber(a.price) - safeNumber(b.price));
     if (sort === 'price-high') list.sort((a, b) => safeNumber(b.price) - safeNumber(a.price));
@@ -42,7 +50,8 @@ export function ShopPage({ navigate, params }) {
     if (sort === 'newest') list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     if (sort === 'featured') list.sort((a, b) => Number(b.featured) - Number(a.featured));
     return list;
-  }, [products, query, category, brand, stock, rating, priceMin, priceMax, sort, settings.lowStockThreshold]);
+  }, [products, query, category, brand, stock, rating, priceMin, priceMax, sort, settings.lowStockThreshold, categoryMap]);
+  const activeFilters = [category !== 'all', brand !== 'all', stock !== 'available', rating !== 'all', priceMin !== '', priceMax !== ''].filter(Boolean).length;
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const visibleProducts = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -69,14 +78,27 @@ export function ShopPage({ navigate, params }) {
         Lace wigs, perfume, serums and body oils, with the price and the stock on every item. Filter by range, brand or budget.
       </PageHero>
       <section className="pb-16">
+        <div className="container-lux mb-6">
+          <form role="search" onSubmit={(e) => { e.preventDefault(); searchRef.current?.blur(); }} className="relative">
+            <label htmlFor="shop-search" className="sr-only">Search products</label>
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input ref={searchRef} id="shop-search" type="search" enterKeyHint="search" autoComplete="off" value={query} onChange={applyAndReset(setQuery)}
+              placeholder="Search wigs, perfume, serums…" className="field !h-14 !rounded-full !pl-12 !pr-14 shadow-sm" />
+            {query && <button type="button" onClick={() => { setQuery(''); setPage(1); searchRef.current?.focus(); }} aria-label="Clear the search" className="absolute right-1.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-xl text-muted hover:text-fg">×</button>}
+          </form>
+          <div className="mt-3 flex items-center gap-3 lg:hidden">
+            <button type="button" onClick={() => setFiltersOpen((o) => !o)} aria-expanded={filtersOpen} aria-controls="shop-filters" className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line/20 px-4 text-sm font-bold">
+              {filtersOpen ? 'Hide filters' : 'Filters and sort'}{activeFilters ? <span className="rounded-full bg-accent px-2 text-xs text-ink">{activeFilters}</span> : null}
+            </button>
+          </div>
+        </div>
         <div className="container-lux tw-grid gap-8 lg:grid-cols-[300px_1fr]">
-          <Card className="h-fit p-5 lg:sticky lg:top-24">
+          <Card id="shop-filters" className={`h-fit p-5 lg:sticky lg:top-24 lg:block ${filtersOpen ? 'block' : 'hidden'}`}>
             <div className="mb-5 flex items-center justify-between gap-3">
               <h2 className="font-display text-2xl font-normal">Filters</h2>
               <button onClick={clearFilters} className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-gold">Reset</button>
             </div>
             <div className="space-y-4">
-              <Field label="Search" value={query} onChange={applyAndReset(setQuery)} placeholder="Perfume, wig, serum..." />
               <SelectField label="Category" value={category} onChange={applyAndReset(setCategory)}>
                 <option value="all">All Categories</option>
                 {categories.filter((c) => c.visible).map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
@@ -115,7 +137,7 @@ export function ShopPage({ navigate, params }) {
           <div>
             <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-line/15 bg-surface-1/70 p-4 sm:flex-row sm:items-center">
               <div>
-                <p className="text-muted"><strong className="text-fg">{filtered.length}</strong> products found</p>
+                <p className="text-muted"><strong className="text-fg">{filtered.length}</strong> {filtered.length === 1 ? 'product' : 'products'}{query.trim() ? <> for “<span className="text-fg">{query.trim()}</span>”</> : ' found'}</p>
                 <p className="text-sm text-muted">Page {page} of {pageCount} · {category === 'all' ? 'All categories' : categoryMap[category]?.name || category}</p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -144,8 +166,8 @@ export function ShopPage({ navigate, params }) {
                 </div>
               </>
             ) : (
-              <EmptyState title="No products found" action={<Button onClick={clearFilters}>Clear filters</Button>}>
-                Try another category, price range or search term.
+              <EmptyState title={query.trim() ? `Nothing matches “${query.trim()}”` : 'No products found'} action={<Button onClick={clearFilters}>{query.trim() ? 'Clear search and filters' : 'Clear filters'}</Button>}>
+                {query.trim() ? 'Check the spelling, try a shorter word such as "wig" or "serum", or clear the filters.' : 'Try another category, price range or search term.'}
               </EmptyState>
             )}
           </div>
