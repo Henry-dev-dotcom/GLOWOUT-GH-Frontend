@@ -22,7 +22,7 @@ export function WishlistPage({ navigate }) {
                     <div>
                       <p className="text-xs font-bold uppercase tracking-[.16em] text-muted">{product.brand}</p>
                       <button onClick={() => navigate('product', { product: product.slug || product.id })} className="font-display text-xl font-normal hover:text-gold">{product.name}</button>
-                      <p className="mt-1 text-sm text-muted">★ {product.rating} · {product.stock > 0 ? `${product.stock} left` : 'Out of stock'}</p>
+                      <p className="mt-1 text-sm text-muted">{product.reviews > 0 ? `★ ${product.rating} · ` : ''}{product.stock > 0 ? `${product.stock} left` : 'Out of stock'}</p>
                       <p className="mt-2 text-sm leading-6 text-fg/80">{product.description}</p>
                     </div>
                     <div className="flex flex-col gap-3 text-right">

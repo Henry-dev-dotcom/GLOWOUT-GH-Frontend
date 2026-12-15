@@ -85,51 +85,8 @@ export const defaultCategories = [
   }
 ];
 
-export const defaultProducts = [
-  {
-    id: 'p_luna_001', sku: 'GOGH-PER-001', name: 'Luna Oud Eau de Parfum', brand: 'GLOWOUT GH Select', category: 'perfumes',
-    price: 420, wasPrice: 520, stock: 14, available: true, featured: true, badge: 'Best Seller', rating: 4.9, reviews: 126,
-    images: ['https://images.unsplash.com/photo-1615634260167-c8cdede054de?auto=format&fit=crop&w=900&q=80'],
-    description: 'A warm, lasting oud fragrance with amber, rose and soft vanilla notes for evening confidence.',
-    createdAt: '2026-03-04'
-  },
-  {
-    id: 'p_rose_002', sku: 'GOGH-PER-002', name: 'Rose Velvet Body Mist', brand: 'Maison Bloom', category: 'perfumes',
-    price: 165, wasPrice: 0, stock: 28, available: true, featured: false, badge: 'New', rating: 4.7, reviews: 64,
-    images: ['https://images.unsplash.com/photo-1458538977777-0549b2370168?auto=format&fit=crop&w=900&q=80'],
-    description: 'A feminine everyday mist with rose petals, pear and creamy musk.', createdAt: '2026-05-10'
-  },
-  {
-    id: 'p_glow_003', sku: 'GOGH-SKI-003', name: 'Radiance Vitamin C Serum', brand: 'Skin Ritual', category: 'skincare',
-    price: 210, wasPrice: 260, stock: 7, available: true, featured: true, badge: 'Sale', rating: 4.8, reviews: 91,
-    images: ['https://images.unsplash.com/photo-1713768704571-6aeb0d0e5105?auto=format&fit=crop&w=900&q=80'],
-    description: 'A brightening serum made for dull skin, uneven tone and a healthy morning glow.', createdAt: '2026-02-16'
-  },
-  {
-    id: 'p_hydra_004', sku: 'GOGH-SKI-004', name: 'Hydra Cloud Moisturiser', brand: 'Glow Lab', category: 'skincare',
-    price: 180, wasPrice: 0, stock: 21, available: true, featured: false, badge: '', rating: 4.6, reviews: 53,
-    images: ['https://images.unsplash.com/photo-1693004925174-d9e06209d0ee?auto=format&fit=crop&w=900&q=80'],
-    description: 'Lightweight daily hydration with a soft finish under sunscreen or makeup.', createdAt: '2026-04-11'
-  },
-  {
-    id: 'p_bob_005', sku: 'GOGH-WIG-005', name: 'Silk Press Bob Wig', brand: 'Haus Hair', category: 'wigs',
-    price: 760, wasPrice: 899, stock: 5, available: true, featured: true, badge: 'Limited', rating: 4.9, reviews: 44,
-    images: ['https://images.unsplash.com/photo-1663582816260-ea903f9441eb?auto=format&fit=crop&w=900&q=80', 'https://images.unsplash.com/photo-1663582816222-0058880a9fdc?auto=format&fit=crop&w=900&q=80'],
-    description: 'A sleek, ready-to-wear bob unit with natural movement and soft lace finish.', createdAt: '2026-01-20'
-  },
-  {
-    id: 'p_curls_006', sku: 'GOGH-WIG-006', name: 'Luxury Deep Wave Unit', brand: 'Haus Hair', category: 'wigs',
-    price: 980, wasPrice: 0, stock: 3, available: true, featured: false, badge: 'Low Stock', rating: 4.8, reviews: 36,
-    images: ['https://images.unsplash.com/photo-1645736279976-59f8fd22720c?auto=format&fit=crop&w=900&q=80'],
-    description: 'Defined deep wave texture with volume, soft bounce and premium finish.', createdAt: '2026-05-01'
-  },
-  {
-    id: 'p_body_007', sku: 'GOGH-BOD-007', name: 'Golden Body Oil', brand: 'Glow Ritual', category: 'bodycare',
-    price: 145, wasPrice: 190, stock: 18, available: true, featured: true, badge: 'Glow Pick', rating: 4.7, reviews: 77,
-    images: ['https://images.unsplash.com/photo-1556760544-74068565f05c?auto=format&fit=crop&w=900&q=80'],
-    description: 'Silky body oil for a soft sheen, evening moisture and fragrance layering.', createdAt: '2026-04-17'
-  }
-];
+// No sample products: the catalogue comes from the API and the owner adds every item.
+export const defaultProducts = [];
 
 export const demoOrders = [
   {

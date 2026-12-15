@@ -58,7 +58,7 @@ const toApiPaymentStatus = (status) => String(status || 'UNPAID').toUpperCase().
 
 export function StoreProvider({ children }) {
   const [settings, setSettingsLocal] = useLocalState('settings', defaultSettings);
-  const [products, setProducts] = useLocalState('products_v2', defaultProducts);
+  const [products, setProducts] = useLocalState('products_v3', defaultProducts);
   const [categories, setCategories] = useLocalState('categories_v2', defaultCategories);
   const [cart, setCart] = useLocalState('cart', []);
   const [wishlist, setWishlist] = useLocalState('wishlist', []);

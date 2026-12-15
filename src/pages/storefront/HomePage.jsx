@@ -102,6 +102,7 @@ export function HomePage({ navigate }) {
         </div>
       </section>
 
+      {featured.length > 0 && (
       <section className="section" id="in-stock" aria-labelledby="stock-h">
         <div className="wrap">
           <div className="section-head section-head--row">
@@ -113,6 +114,7 @@ export function HomePage({ navigate }) {
           </div>
         </div>
       </section>
+      )}
 
       <section className="section ground-inverse" id="wigs" aria-labelledby="wigs-h">
         <div className="wrap">

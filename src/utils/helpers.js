@@ -56,7 +56,7 @@ export function normalizeProduct(product = {}) {
     price: safeNumber(product.price),
     wasPrice: safeNumber(product.wasPrice),
     stock: safeNumber(product.stock),
-    rating: safeNumber(product.rating, 4.5),
+    rating: safeNumber(product.rating, 0),
     reviews: safeNumber(product.reviews),
     images: Array.isArray(product.images) ? product.images.filter(Boolean) : String(product.images || '').split(',').map((x) => x.trim()).filter(Boolean),
     available: Boolean(product.available)

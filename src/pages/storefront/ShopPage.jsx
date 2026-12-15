@@ -207,7 +207,7 @@ function QuickViewModal({ product, settings, liked, onClose, onAdd, onWishlist, 
               {product.wasPrice > 0 && <span className="text-muted line-through">{money(product.wasPrice, settings.currency)}</span>}
             </div>
             <div className="mt-5 tw-grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">Rating</p><p className="font-bold">★ {product.rating}</p></div>
+              <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">Rating</p><p className="font-bold">{product.reviews > 0 ? `★ ${product.rating}` : 'No reviews yet'}</p></div>
               <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">Stock</p><p className="font-bold">{product.stock} left</p></div>
               <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">SKU</p><p className="font-bold">{product.sku}</p></div>
             </div>
