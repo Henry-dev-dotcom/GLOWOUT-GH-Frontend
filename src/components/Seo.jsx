@@ -103,7 +103,7 @@ function resolveSeo(view, params, store) {
     case 'privacy':
       return { ...base, title: `Privacy Policy | ${storeName}`, description: `How ${storeName} collects, uses and protects your information.` };
     case 'reviews':
-      return { ...base, title: `Customer Reviews | ${storeName}` };
+      return { ...base, title: `Review a Product | ${storeName}`, description: `Tell ${storeName} how a wig, perfume or skincare product worked for you.` };
     case 'blog':
       return { ...base, title: `Beauty Journal | ${storeName}`, type: 'article' };
     case 'tracking':

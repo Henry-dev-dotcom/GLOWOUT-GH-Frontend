@@ -79,7 +79,7 @@ export function AdminDashboard({ view, navigate }) {
               <div><p className="font-bold text-white">{order.id} · {order.customer?.name}</p><p className="text-xs text-[#A39A91]">{new Date(order.createdAt).toLocaleString()} · {order.paymentMethod}</p></div>
               <div className="flex items-center gap-3"><Badge status={order.status}>{order.status}</Badge><span className="font-bold text-gold">{money(order.total, settings.currency)}</span></div>
             </button>
-          ))}</div> : <p className="text-[#A39A91]">No orders yet. Load demo orders from Orders Manager or place a checkout order.</p>}
+          ))}</div> : <p className="text-[#A39A91]">No orders yet. They appear here as soon as a customer checks out.</p>}
         </Card>
 
         <Card className="p-6">

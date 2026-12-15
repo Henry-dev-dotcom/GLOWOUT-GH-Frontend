@@ -46,7 +46,6 @@ export function ProductDetailPage({ navigate, params }) {
     ['Brand', product.brand],
     ['Range', category?.name || product.category],
     ['Item code', product.sku],
-    ['Rating', product.reviews ? `${safeNumber(product.rating).toFixed(1)} of 5, from ${product.reviews} reviews` : 'No reviews yet'],
     ['Delivery', `To every region of Ghana: standard ${feeRangeText(settings, money)}${free ? `, free over ${money(free, settings.currency)}${freeDeliveryEverywhere(settings) ? '' : ' in most regions'}` : ''}`],
     ['Returns', 'Unopened items, requested from your account']
   ];

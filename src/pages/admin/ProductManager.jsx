@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ImagePlus, Star, X } from 'lucide-react';
 import { Badge, Button, Card, Field, SelectField } from '../../components/Common';
 import { useStore } from '../../context/StoreContext';
-import { BACKEND_ENABLED, uploadApi } from '../../services';
+import { uploadApi } from '../../services';
 import { downloadFile, money, safeNumber } from '../../utils/helpers';
 import { AdminShell, Toolbar, MiniInput, Action } from './_AdminShared.jsx';
 
@@ -87,8 +87,8 @@ function ImagesField({ images, onChange }) {
 }
 
 export function ProductManager({ view, navigate }) {
-  const { products, categories, upsertProduct, deleteProduct, duplicateProduct, resetProducts, setProducts, settings } = useStore();
-  const empty = { name: '', brand: '', category: categories[0]?.slug || 'perfumes', price: 0, wasPrice: 0, stock: 0, available: true, featured: false, badge: '', rating: 0, reviews: 0, sku: '', description: '', images: [] };
+  const { products, categories, upsertProduct, deleteProduct, duplicateProduct, setProducts, settings } = useStore();
+  const empty = { name: '', brand: '', category: categories[0]?.slug || 'perfumes', price: 0, wasPrice: 0, stock: 0, available: true, featured: false, badge: '', sku: '', description: '', images: [] };
   const [draft, setDraft] = useState(empty);
   const [errors, setErrors] = useState({});
   const [notice, setNotice] = useState('');
@@ -152,7 +152,6 @@ export function ProductManager({ view, navigate }) {
     });
     e.target.value = '';
   }
-  function resetDemo() { if (confirm('Replace every product with the demo catalogue? Your own products are removed from this browser.')) resetProducts(); }
 
   const low = safeNumber(settings.lowStockThreshold, 5);
 
@@ -169,7 +168,6 @@ export function ProductManager({ view, navigate }) {
         </SelectField>
         <Button variant="outline" onClick={exportProducts}>Export</Button>
         <label className="btn btn--secondary cursor-pointer">Import<input type="file" accept="application/json" className="sr-only" onChange={importProducts} /></label>
-        {!BACKEND_ENABLED && <Button variant="danger" onClick={resetDemo}>Reset to demo</Button>}
       </Toolbar>
 
       <div className="tw-grid gap-6 xl:grid-cols-[440px_1fr]">

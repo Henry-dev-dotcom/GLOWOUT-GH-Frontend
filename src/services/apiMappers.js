@@ -56,8 +56,6 @@ export function localProductToBackend(product) {
     sku: product.sku || undefined,
     status: product.available === false ? 'HIDDEN' : 'ACTIVE',
     badge: product.badge || undefined,
-    rating: safeNumber(product.rating, 0) || undefined,
-    reviewCount: safeNumber(product.reviews, 0),
     tags: product.tags || [],
     attributes: { featured: Boolean(product.featured) },
     images: (product.images || []).filter(Boolean).map((url, index) => ({ url, alt: product.name, sortOrder: index, isMain: index === 0 }))

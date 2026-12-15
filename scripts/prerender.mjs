@@ -7,20 +7,20 @@
 // description, image and price baked into the <head>. Vercel serves those
 // static files (crawlers get real tags); the React app still hydrates on top.
 //
-// It is INTENTIONALLY best-effort: if PRERENDER_API_URL is unset or the fetch
+// It is INTENTIONALLY best-effort: if the fetch
 // fails, it logs and exits 0 so the build never breaks — the SPA continues to
 // serve every product page client-side, just without a per-product preview.
 //
-// Configure in the Vercel project:
-//   PRERENDER_API_URL   e.g. https://your-api.up.railway.app/api   (required)
-//   PRERENDER_SITE_URL  e.g. https://your-domain.com               (optional, for absolute og:url)
+// Both default to the live shop; set them in the Vercel project to change them:
+//   PRERENDER_API_URL   the API, e.g. https://glowout-gh-backend.onrender.com/api
+//   PRERENDER_SITE_URL  the shop's address, for absolute og:url and canonical links
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const DIST = resolve(process.cwd(), 'dist');
-const API = process.env.PRERENDER_API_URL || '';
-const SITE = (process.env.PRERENDER_SITE_URL || '').replace(/\/$/, '');
+const API = process.env.PRERENDER_API_URL || 'https://glowout-gh-backend.onrender.com/api';
+const SITE = (process.env.PRERENDER_SITE_URL || 'https://glowout-gh-frontend.vercel.app').replace(/\/$/, '');
 
 const escAttr = (value = '') => String(value)
   .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -93,7 +93,7 @@ async function main() {
 
   let products = [];
   try {
-    const res = await fetch(`${API.replace(/\/$/, '')}/products`);
+    const res = await fetch(`${API.replace(/\/$/, '')}/products`, { signal: AbortSignal.timeout(90000) });
     const json = await res.json();
     products = Array.isArray(json) ? json : (json.data || []);
   } catch (error) {

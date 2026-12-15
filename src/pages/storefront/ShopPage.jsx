@@ -11,7 +11,6 @@ export function ShopPage({ navigate, params }) {
   const [category, setCategory] = useState(params.category || 'all');
   const [brand, setBrand] = useState('all');
   const [stock, setStock] = useState('available');
-  const [rating, setRating] = useState('all');
   const [priceMin, setPriceMin] = useState('');
   const [priceMax, setPriceMax] = useState('');
   const [sort, setSort] = useState('featured');
@@ -32,7 +31,6 @@ export function ShopPage({ navigate, params }) {
     if (stock === 'out') list = list.filter((p) => !p.available || safeNumber(p.stock) <= 0);
     if (category !== 'all') list = list.filter((p) => p.category === category);
     if (brand !== 'all') list = list.filter((p) => p.brand === brand);
-    if (rating !== 'all') list = list.filter((p) => safeNumber(p.rating) >= safeNumber(rating));
     if (priceMin !== '') list = list.filter((p) => safeNumber(p.price) >= safeNumber(priceMin));
     if (priceMax !== '') list = list.filter((p) => safeNumber(p.price) <= safeNumber(priceMax));
     // every word must match somewhere: "rose perfume" finds a rose-scented perfume, whatever the order
@@ -45,13 +43,12 @@ export function ShopPage({ navigate, params }) {
     }
     if (sort === 'price-low') list.sort((a, b) => safeNumber(a.price) - safeNumber(b.price));
     if (sort === 'price-high') list.sort((a, b) => safeNumber(b.price) - safeNumber(a.price));
-    if (sort === 'rating') list.sort((a, b) => safeNumber(b.rating) - safeNumber(a.rating));
     if (sort === 'stock') list.sort((a, b) => safeNumber(b.stock) - safeNumber(a.stock));
     if (sort === 'newest') list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     if (sort === 'featured') list.sort((a, b) => Number(b.featured) - Number(a.featured));
     return list;
-  }, [products, query, category, brand, stock, rating, priceMin, priceMax, sort, settings.lowStockThreshold, categoryMap]);
-  const activeFilters = [category !== 'all', brand !== 'all', stock !== 'available', rating !== 'all', priceMin !== '', priceMax !== ''].filter(Boolean).length;
+  }, [products, query, category, brand, stock, priceMin, priceMax, sort, settings.lowStockThreshold, categoryMap]);
+  const activeFilters = [category !== 'all', brand !== 'all', stock !== 'available', priceMin !== '', priceMax !== ''].filter(Boolean).length;
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const visibleProducts = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -117,16 +114,9 @@ export function ShopPage({ navigate, params }) {
                 <option value="out">Out of stock</option>
                 <option value="all">All stock states</option>
               </SelectField>
-              <SelectField label="Rating" value={rating} onChange={applyAndReset(setRating)}>
-                <option value="all">All ratings</option>
-                <option value="4.5">4.5 stars and above</option>
-                <option value="4">4 stars and above</option>
-                <option value="3">3 stars and above</option>
-              </SelectField>
               <SelectField label="Sort" value={sort} onChange={applyAndReset(setSort)}>
                 <option value="featured">Featured</option>
                 <option value="newest">Newest</option>
-                <option value="rating">Highest Rated</option>
                 <option value="price-low">Price: Low to High</option>
                 <option value="price-high">Price: High to Low</option>
                 <option value="stock">Stock</option>
@@ -143,7 +133,6 @@ export function ShopPage({ navigate, params }) {
               <div className="flex flex-wrap gap-2">
                 {category !== 'all' && <Badge>{categoryMap[category]?.name || category}</Badge>}
                 {brand !== 'all' && <Badge>{brand}</Badge>}
-                {rating !== 'all' && <Badge>★ {rating}+</Badge>}
               </div>
             </div>
 
@@ -207,7 +196,6 @@ function QuickViewModal({ product, settings, liked, onClose, onAdd, onWishlist, 
               {product.wasPrice > 0 && <span className="text-muted line-through">{money(product.wasPrice, settings.currency)}</span>}
             </div>
             <div className="mt-5 tw-grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">Rating</p><p className="font-bold">{product.reviews > 0 ? `★ ${product.rating}` : 'No reviews yet'}</p></div>
               <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">Stock</p><p className="font-bold">{product.stock} left</p></div>
               <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">SKU</p><p className="font-bold">{product.sku}</p></div>
             </div>

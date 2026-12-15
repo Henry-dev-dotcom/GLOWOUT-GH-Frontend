@@ -4,9 +4,8 @@ import { Badge, Button, Card, Field, PageHero, Reveal } from '../../components/C
 
 const extendedPosts = blogPosts.map((post, index) => ({
   ...post,
-  author: ['GLOWOUT GH Editorial', 'Skin Ritual Team', 'Haus Hair Desk'][index] || 'GLOWOUT GH Editorial',
-  readTime: ['4 min read', '5 min read', '6 min read'][index] || '4 min read',
-  date: ['June 12, 2026', 'June 8, 2026', 'June 2, 2026'][index] || 'June 2026',
+  author: 'GlowOut gh',
+  readTime: '1 min read',
   body: [
     'A refined beauty routine starts with intention. Choose a hero product, understand when to use it, then build supportive steps around it instead of overloading your shelf.',
     'For a clean GLOWOUT GH routine, focus on consistency: cleanse gently, hydrate daily, protect your skin, then treat specific concerns with one focused active at a time.',
@@ -40,8 +39,6 @@ export function BlogPage({ navigate, params = {} }) {
               <article className="p-8">
                 <div className="mb-6 flex flex-wrap items-center gap-3 text-sm text-muted">
                   <Badge>{activePost.category}</Badge>
-                  <span>{activePost.date}</span>
-                  <span>•</span>
                   <span>{activePost.readTime}</span>
                   <span>•</span>
                   <span>{activePost.author}</span>

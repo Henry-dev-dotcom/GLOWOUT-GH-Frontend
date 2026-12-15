@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { Badge, Button, Card, EmptyState, Field, SelectField, StatCard } from '../../components/Common';
 import { useStore } from '../../context/StoreContext';
 import { BACKEND_ENABLED } from '../../services';
-import { demoOrders } from '../../data/defaultData';
 import { downloadFile, money, safeNumber, slugify, statusClass, toCSV, todayISO, uid } from '../../utils/helpers';
 import { AdminShell, Toolbar, MiniInput, Action } from './_AdminShared.jsx';
 

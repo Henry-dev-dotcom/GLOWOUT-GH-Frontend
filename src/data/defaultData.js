@@ -88,37 +88,13 @@ export const defaultCategories = [
 // No sample products: the catalogue comes from the API and the owner adds every item.
 export const defaultProducts = [];
 
-export const demoOrders = [
-  {
-    id: 'GH-1001', createdAt: '2026-06-12T10:30:00.000Z', status: 'processing', paid: true, paymentMethod: 'Mobile Money', courier: 'Bolt Courier', trackingCode: 'BT-98210', notes: 'Pack with thank-you card.',
-    customer: { name: 'Ama Mensah', email: 'ama@example.com', phone: '+233 24 111 2222', city: 'Accra', address: 'East Legon, Accra' },
-    items: [{ productId: 'p_luna_001', name: 'Luna Oud Eau de Parfum', qty: 1, price: 420 }, { productId: 'p_glow_003', name: 'Radiance Vitamin C Serum', qty: 1, price: 210 }],
-    subtotal: 630, shipping: 35, tax: 47.25, discount: 0, total: 712.25
-  },
-  {
-    id: 'GH-1002', createdAt: '2026-06-14T15:45:00.000Z', status: 'shipped', paid: true, paymentMethod: 'Card', courier: 'DHL Local', trackingCode: 'DHL-00145', notes: '',
-    customer: { name: 'Nana Boateng', email: 'nana@example.com', phone: '+233 50 333 4444', city: 'Kumasi', address: 'Ahodwo, Kumasi' },
-    items: [{ productId: 'p_bob_005', name: 'Silk Press Bob Wig', qty: 1, price: 760 }],
-    subtotal: 760, shipping: 35, tax: 57, discount: 0, total: 852
-  }
-];
+export const demoOrders = [];
 
-export const defaultReturns = [
-  {
-    id: 'RET-1001', orderId: 'GH-1001', customer: 'Ama Mensah', reason: 'Wrong scent selected', status: 'requested', refundAmount: 165, createdAt: '2026-06-15', notes: 'Customer wants exchange if possible.'
-  }
-];
+export const defaultReturns = [];
 
-export const defaultTeam = [
-  { id: 'u_owner', name: 'Store Owner', email: 'owner@glowoutgh.test', role: 'Owner', active: true, lastSeen: 'Today' },
-  { id: 'u_admin', name: 'Admin Manager', email: 'admin@glowoutgh.test', role: 'Admin', active: true, lastSeen: 'Yesterday' },
-  { id: 'u_staff', name: 'Product Assistant', email: 'staff@glowoutgh.test', role: 'Product Manager', active: true, lastSeen: 'This week' }
-];
+export const defaultTeam = [];
 
-export const demoCustomers = [
-  { id: 'cust_demo_1', name: 'Ama Mensah', email: 'ama@example.com', phone: '+233 24 111 2222', city: 'Accra', vip: true, blocked: false, orders: 3, spend: 1840 },
-  { id: 'cust_demo_2', name: 'Nana Boateng', email: 'nana@example.com', phone: '+233 50 333 4444', city: 'Kumasi', vip: false, blocked: false, orders: 1, spend: 852 }
-];
+export const demoCustomers = [];
 
 export const blogPosts = [
   { id: 'b1', category: 'Perfume Guide', title: 'How to layer fragrance without overpowering your look', image: imageBank.perfume, excerpt: 'A simple routine for making your scent last from morning to evening.' },

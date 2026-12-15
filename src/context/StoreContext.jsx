@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { defaultCategories, defaultProducts, defaultReturns, defaultSettings, defaultTeam, demoCustomers, demoOrders } from '../data/defaultData';
+import { defaultCategories, defaultProducts, defaultReturns, defaultSettings, defaultTeam, demoCustomers } from '../data/defaultData';
 import { normalizeProduct, safeNumber, slugify, todayISO, uid } from '../utils/helpers';
 import {
   BACKEND_ENABLED,
@@ -63,9 +63,9 @@ export function StoreProvider({ children }) {
   const [cart, setCart] = useLocalState('cart', []);
   const [wishlist, setWishlist] = useLocalState('wishlist', []);
   const [orders, setOrders] = useLocalState('orders', []);
-  const [returns, setReturns] = useLocalState('returns', defaultReturns);
-  const [team, setTeam] = useLocalState('team', defaultTeam);
-  const [customersManual, setCustomersManual] = useLocalState('customers', demoCustomers);
+  const [returns, setReturns] = useLocalState('returns_v2', defaultReturns);
+  const [team, setTeam] = useLocalState('team_v2', defaultTeam);
+  const [customersManual, setCustomersManual] = useLocalState('customers_v2', demoCustomers);
   const [campaigns, setCampaignsLocal] = useLocalState('campaigns', [
     { id: 'camp_1', title: 'Weekend Glow Drop', description: 'Feature perfumes and skincare bundles for the weekend.', active: true },
     { id: 'camp_2', title: 'Wig Care Week', description: 'Promote wig units with care instructions and bundle offer.', active: false }
@@ -200,7 +200,6 @@ export function StoreProvider({ children }) {
     }
     return upsertProduct({ ...product, id: '', name: `${product.name} Copy`, sku: `${product.sku || 'SKU'}-COPY`, createdAt: todayISO() });
   }
-  function resetProducts() { setProducts(defaultProducts); }
 
   function upsertCategory(raw) {
     const oldCategory = categories.find((c) => c.id === raw.id);
@@ -351,7 +350,6 @@ export function StoreProvider({ children }) {
     }
   }
 
-  function loadDemoOrders() { setOrders((list) => list.length ? list : demoOrders); }
   // sends only what changed; typed courier details wait for a pause in typing; the server's copy wins
   function upsertOrder(order) {
     const prev = orders.find((o) => o.id === order.id) || {};
@@ -613,10 +611,10 @@ export function StoreProvider({ children }) {
   const value = {
     settings, setSettings, products, setProducts, categories, setCategories, visibleCategories, cart, cartItems, wishlist, orders, setOrders, returns, setReturns, team, customers, campaigns, setCampaigns, currentUser, savedAddresses, apiStatus,
     syncWithBackend, syncPublicData, syncAdminData, syncCustomerData,
-    upsertProduct, deleteProduct, duplicateProduct, resetProducts,
+    upsertProduct, deleteProduct, duplicateProduct,
     upsertCategory, deleteCategory, toggleCategory, resetCategories,
     addToCart, updateCartQty, removeFromCart, clearCart, toggleWishlist, saveForLater, cartTotals, placeOrder, startPaystackPayment, verifyPayment,
-    upsertOrder, deleteOrder, loadDemoOrders,
+    upsertOrder, deleteOrder,
     upsertReturn, deleteReturn, requestReturn,
     upsertCustomer, deleteCustomer,
     upsertTeamUser, deleteTeamUser, login, loginWithGoogle, registerCustomer, updateCurrentUserProfile, changePassword, requestPasswordReset, resetPassword, upsertAddress, deleteAddress, logout,

@@ -6,7 +6,7 @@ const faqGroups = [
     title: 'Shopping & Products',
     items: [
       ['Are GlowOut gh products authentic?', 'Yes. We source every perfume, skincare product and wig from trusted suppliers and verified distributors, and each product page shows clear details so you know exactly what you are buying.'],
-      ['How do I choose the right product?', 'Use category pages, product descriptions, ratings, related products and the contact page for support. Product guides in the Beauty Journal also help customers compare options.'],
+      ['How do I choose the right product?', 'Use the category pages, the product descriptions and related products, or ask us on the contact page or WhatsApp. Product guides in the Beauty Journal also help customers compare options.'],
       ['Can I save products for later?', 'Yes. Use the wishlist button on a product card or product detail page to save products and move them to cart later.']
     ]
   },
