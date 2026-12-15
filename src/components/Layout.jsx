@@ -111,8 +111,8 @@ function QuickBar({ view, navigate, wishlistCount, cartCount, signedIn }) {
     <nav className="quickbar" aria-label="Quick links">
       {items.map(([id, label, Icon, count]) => (
         <Link key={id} to={id} navigate={navigate} aria-current={view === id ? 'page' : undefined}>
-          <Icon size={20} aria-hidden="true" />{label}
-          {Number(count) > 0 && <span className="nav__count">{count}</span>}
+          <span className="quickbar__icon"><Icon size={20} strokeWidth={1.75} aria-hidden="true" />{Number(count) > 0 && <span className="nav__count">{count}</span>}</span>
+          <span className="quickbar__label">{label}</span>
         </Link>
       ))}
     </nav>

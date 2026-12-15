@@ -114,8 +114,37 @@ html[data-buttons] .theme-admin .btn--secondary:hover { background: rgb(var(--tw
   :root:has(.quickbar) .nav__toggle { display: none !important; }
   :root:has(.quickbar) .nav__bag { margin-left: auto; }
 }
-/* the bottom bar: the page you are on sits in a champagne pill */
-.quickbar a::before { content: ""; position: absolute; top: 6px; left: 50%; width: 56px; height: 28px; transform: translateX(-50%); border-radius: 999px; background: transparent; transition: background .18s ease; z-index: -1; }
-.quickbar a { isolation: isolate; }
-.quickbar a[aria-current="page"] { font-weight: 700; }
-.quickbar a[aria-current="page"]::before { background: #EFE6D5; }
+/* ---------------------------------------------------------------- the two bars, aligned
+   top bar: 64px on a phone, the logo and the cart centred on one line, 24px from each edge;
+   on a tablet the main button and the cart sit together at the right edge, 12px apart */
+@media (max-width: 639px) { html:root { --nav: 64px; } }
+@media (max-width: 1023px) {
+  .nav .nav__bag { height: 44px; padding: 0 16px; gap: 8px; border-radius: 999px; border-color: rgba(180, 155, 115, 0.35);
+    background: #FFFDF9; font-size: 15px; font-weight: 500; transition: border-color .18s ease, background-color .18s ease, transform .18s ease; }
+  .nav .nav__bag:hover { border-color: rgba(180, 155, 115, 0.6); background: #F7F1E8; }
+  .nav .nav__bag:active { transform: scale(.97); }
+  .nav .nav__bag .nav__count { margin-left: -2px; }
+  .nav .nav__toggle { border-radius: 999px; border-color: rgba(180, 155, 115, 0.35); background: #FFFDF9; transition: border-color .18s ease, background-color .18s ease; }
+  .nav .nav__toggle:hover { border-color: rgba(180, 155, 115, 0.6); background: #F7F1E8; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  html:root:has(.quickbar) .nav .nav__bag { margin-left: 0; }
+  :root .nav:not(.is-open) .nav__actions .btn { border-radius: 999px; }
+}
+
+/* bottom bar: 4 equal columns; each holds the icon in a 56x32 pill over its label, the pair centred in the
+   column, 8px above and below; the page you are on fills its pill in champagne */
+nav.quickbar { padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-top-color: rgba(180, 155, 115, 0.22);
+  box-shadow: 0 -4px 20px rgba(35, 25, 15, 0.04); }
+nav.quickbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; padding: 0;
+  font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .01em; color: var(--muted); -webkit-tap-highlight-color: transparent; }
+.quickbar__icon { position: relative; display: grid; place-items: center; width: 56px; height: 32px; border-radius: 999px;
+  transition: background-color .18s ease, transform .18s ease; }
+.quickbar a:hover .quickbar__icon { background: rgba(239, 230, 213, 0.55); }
+.quickbar a:active .quickbar__icon { transform: scale(.94); }
+.quickbar a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+.quickbar a[aria-current="page"] .quickbar__icon { background: #EFE6D5; }
+nav.quickbar .nav__count { position: absolute; top: 0; left: auto; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px;
+  box-shadow: 0 0 0 2px var(--bg); }
+@media (max-width: 1023px) { :root main > .page { padding-bottom: calc(var(--s-9) + 69px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .quickbar__icon, .nav__bag { transition: none; } .quickbar a:active .quickbar__icon, .nav__bag:active { transform: none; } }
