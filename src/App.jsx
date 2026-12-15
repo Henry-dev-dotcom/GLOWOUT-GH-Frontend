@@ -62,7 +62,7 @@ function AppRouter() {
     case 'register': page = <LoginPage navigate={navigate} mode="register" />; break;
     case 'forgot-password': page = <LoginPage navigate={navigate} mode="forgot" />; break;
     case 'reset-password': page = <ResetPasswordPage navigate={navigate} params={params} />; break;
-    case 'account': page = <AccountPage navigate={navigate} />; break;
+    case 'account': page = <AccountPage navigate={navigate} params={params} />; break;
     case 'contact': page = <ContactPage />; break;
     case 'about': page = <AboutPage navigate={navigate} />; break;
     case 'faq': page = <FAQPage navigate={navigate} />; break;
