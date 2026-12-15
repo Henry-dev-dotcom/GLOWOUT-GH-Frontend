@@ -190,7 +190,8 @@ export function backendOrderToLocal(order) {
     shipping: safeNumber(order.shippingTotal),
     tax: safeNumber(order.taxTotal),
     discount: safeNumber(order.discountTotal),
-    total: safeNumber(order.grandTotal)
+    total: safeNumber(order.grandTotal),
+    history: Array.isArray(order.history) ? order.history.map((h) => ({ stage: String(h.stage || '').toLowerCase(), note: h.note || '', at: h.at })) : []
   };
 }
 

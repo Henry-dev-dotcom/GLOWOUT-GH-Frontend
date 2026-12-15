@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { BACKEND_ENABLED, backendOrderToLocal, orderApi } from '../../services';
 import { Badge, Button, Card, EmptyState, Field, PageHero, ProductImage, Reveal, StatCard } from '../../components/Common';
 import { money } from '../../utils/helpers';
+
+// what each history entry is called on the page
+const STAGE_NAMES = { placed: 'Order received', paid: 'Payment received', processing: 'Order confirmed', packed: 'Packed', shipped: 'On its way', delivered: 'Delivered', cancelled: 'Cancelled', refunded: 'Refunded', pending: 'Waiting for payment' };
 
 const steps = [
   { key: 'pending', title: 'Waiting for payment', text: 'The order is saved. It moves on as soon as the payment is confirmed.' },
@@ -21,6 +24,17 @@ export function TrackingPage({ params }) {
   // an order this browser already knows (the buyer's own account), else the server checks number and email
   const local = orders.find((o) => o.id.toLowerCase() === orderId.trim().toLowerCase());
   const order = found || (state.searched ? local : null) || (params.order && !state.searched ? local : null);
+
+  // the link in our emails carries a token, so the order opens without asking for the email
+  useEffect(() => {
+    if (!params.order || !params.t || !BACKEND_ENABLED) return;
+    let cancelled = false;
+    setState({ searched: false, loading: true, error: '' });
+    orderApi.track(params.order.toUpperCase(), '', params.t)
+      .then((o) => { if (!cancelled) { setFound(backendOrderToLocal(o)); setState({ searched: true, loading: false, error: '' }); } })
+      .catch(() => { if (!cancelled) setState({ searched: false, loading: false, error: 'This link has expired. Enter your order number and email instead.' }); });
+    return () => { cancelled = true; };
+  }, [params.order, params.t]);
 
   // the payment step only shows while an online payment is still open
   const timeline = steps.filter((s) => s.key !== 'pending' || order?.status === 'pending');
@@ -94,6 +108,23 @@ export function TrackingPage({ params }) {
                     })}
                   </div>
                 </div>
+                <div className="tw-grid gap-6">
+                {order.history?.length > 0 && (
+                  <Card className="p-5">
+                    <h4 className="font-display text-xl font-normal">History</h4>
+                    <ol className="mt-4 space-y-3">
+                      {[...order.history].reverse().map((h, i) => (
+                        <li key={`${h.stage}-${h.at}`} className="flex gap-3">
+                          <span aria-hidden="true" className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${i === 0 ? 'bg-accent' : 'bg-surface-3'}`} />
+                          <div>
+                            <p className={i === 0 ? 'font-bold text-fg' : 'text-fg/80'}>{STAGE_NAMES[h.stage] || h.stage}</p>
+                            <p className="text-sm text-muted"><time dateTime={h.at}>{new Date(h.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time></p>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  </Card>
+                )}
                 <Card className="bg-surface-2 p-5">
                   <h4 className="font-display text-xl font-normal">Delivery details</h4>
                   <div className="mt-4 space-y-3 text-sm text-fg/80">
@@ -104,6 +135,7 @@ export function TrackingPage({ params }) {
                     <Info label="Courier" value={order.courier || 'Pending assignment'} />
                   </div>
                 </Card>
+                </div>
               </div>
 
               <div className="mt-8">
