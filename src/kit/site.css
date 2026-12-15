@@ -102,8 +102,9 @@ main > .page :is(h1, h2, h3).font-display { font-family: var(--font-display); fo
 .close__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-5); }
 .close__head .section-head { margin-bottom: 0; }
 
-/* the admin keeps its own dark ground across the whole screen */
+/* the admin workspace: the shop's light ground across the whole screen */
 .theme-admin { min-height: 100vh; background: rgb(var(--tw-s0)); color: rgb(var(--tw-fg)); }
+.admin-dark { background: rgb(var(--tw-s0)); color: rgb(var(--tw-fg)); color-scheme: dark; }
 
 /* ---------------------------------------------------------------- round 1 fixes */
 #root { display: contents; }

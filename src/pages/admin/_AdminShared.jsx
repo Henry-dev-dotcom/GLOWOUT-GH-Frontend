@@ -1,25 +1,30 @@
 import { AdminLayout } from '../../components/AdminLayout';
+import { AdminIcon } from '../../components/AdminIcon';
 import { useStore } from '../../context/StoreContext';
 import { Button, Card } from '../../components/Common';
 import { money, safeNumber } from '../../utils/helpers';
 
-export function AdminShell({ view, navigate, title, children }) {
+export function AdminShell({ view, navigate, title, lead, actions, children }) {
   const { apiStatus, syncWithBackend } = useStore();
   const lastSync = apiStatus.lastSync ? new Date(apiStatus.lastSync).toLocaleString() : 'Not synced yet';
   const healthy = apiStatus.connected && !apiStatus.lastError;
-  return <AdminLayout view={view} navigate={navigate} title={title}>
+  return <AdminLayout view={view} navigate={navigate} title={title} lead={lead} actions={actions}>
     {healthy ? (
-      // all is well: one quiet line, so the page's own content comes first (most of all on a phone)
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 text-sm text-[#A39A91]" role="status" aria-live="polite">
-        <p><span className="mr-2 inline-block h-2 w-2 rounded-full bg-emerald-400 align-middle" aria-hidden="true" />Up to date · {apiStatus.lastSync ? new Date(apiStatus.lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'now'}</p>
-        <button onClick={syncWithBackend} className="min-h-[44px] px-1 font-bold text-gold disabled:opacity-50" disabled={apiStatus.loading}>{apiStatus.loading ? 'Syncing…' : 'Sync now'}</button>
+      // all is well: one quiet line, so the page's own work comes first (most of all on a phone)
+      <div className="-mt-3 mb-5 flex flex-wrap items-center gap-x-2 text-[13px] text-muted lg:-mt-5" role="status" aria-live="polite">
+        <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+        <span>Saved to the server{apiStatus.lastSync ? ` · ${new Date(apiStatus.lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}</span>
+        <button onClick={syncWithBackend} className="inline-flex min-h-[44px] items-center gap-1 px-1 text-fg/80 underline-offset-4 hover:text-fg hover:underline disabled:opacity-50" disabled={apiStatus.loading}><AdminIcon name="refresh-cw" size={14} className={apiStatus.loading ? 'animate-spin' : ''} />{apiStatus.loading ? 'Refreshing…' : 'Refresh'}</button>
       </div>
-    ) : <div className={`mb-4 tw-grid gap-3 rounded-2xl border p-4 text-sm md:grid-cols-[1fr_auto] md:items-center ${apiStatus.connected ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-100' : 'border-amber-300/20 bg-amber-300/10 text-amber-100'}`} role="status" aria-live="polite">
-      <div>
-        <p><strong>Backend:</strong> {apiStatus.connected ? 'Connected' : 'Local fallback'} · {apiStatus.message}</p>
-        <p className="mt-1 text-xs opacity-80">Last sync: {lastSync}{apiStatus.lastError ? ` · ${apiStatus.lastError}` : ''}</p>
+    ) : <div className={`mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-sm ${apiStatus.connected ? 'status-ok' : 'status-wait'}`} role="status" aria-live="polite">
+      <div className="flex min-w-0 gap-3">
+        <AdminIcon name="triangle-alert" size={20} className="mt-0.5" />
+        <div className="min-w-0">
+          <p className="font-medium">{apiStatus.connected ? 'Connected, with a problem' : 'Not connected: changes are kept on this device only'}</p>
+          <p className="mt-0.5 opacity-80">{apiStatus.message}{apiStatus.lastError ? ` · ${apiStatus.lastError}` : ''} · Last saved: {lastSync}</p>
+        </div>
       </div>
-      <button onClick={syncWithBackend} className="min-h-[44px] rounded-xl border border-current px-4 py-2 font-bold disabled:opacity-50" disabled={apiStatus.loading}>{apiStatus.loading ? 'Syncing...' : 'Sync now'}</button>
+      <button onClick={syncWithBackend} className="btn btn--secondary min-h-[44px]" disabled={apiStatus.loading}>{apiStatus.loading ? 'Trying…' : 'Try again'}</button>
     </div>}
     {children}
   </AdminLayout>;
@@ -27,28 +32,29 @@ export function AdminShell({ view, navigate, title, children }) {
 
 export function Toolbar({ children }) {
   // phones: a two-column grid, the first control (usually search) across both columns
-  return <Card className="mb-6 tw-grid grid-cols-2 items-end gap-3 p-4 [&>*:first-child]:col-span-2 [&_.field]:w-full sm:flex sm:flex-wrap sm:gap-4 sm:[&>*:first-child]:col-span-1">{children}</Card>;
+  return <Card className="mb-6 tw-grid grid-cols-2 items-end gap-3 p-4 sm:p-5 [&>*:first-child]:col-span-2 [&_.field]:w-full sm:flex sm:flex-wrap sm:gap-4 sm:[&>*:first-child]:col-span-1">{children}</Card>;
 }
 
 export function MiniInput(props) {
   return <input className="field py-2" {...props} />;
 }
 
-export function Action({ children, ...props }) {
-  return <button className="min-h-[36px] rounded-lg border border-[rgba(201,169,110,.18)] px-3 py-1.5 text-xs font-bold max-sm:min-h-[44px] max-sm:text-sm text-[#D9D0C7] hover:border-gold/50 hover:text-gold disabled:opacity-40" {...props}>{children}</button>;
+export function Action({ children, tone, ...props }) {
+  const look = tone === 'danger' ? 'text-rose-deep hover:border-rose-deep/40 hover:bg-rose-deep/5' : 'text-fg hover:border-line/40 hover:bg-surface-2';
+  return <button className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line/20 bg-surface-1 px-3 text-sm font-medium transition-colors max-sm:min-h-[44px] disabled:opacity-40 ${look}`} {...props}>{children}</button>;
 }
 
 export function Modal({ title, children, onClose, footer, wide = false }) {
   if (!title && !children) return null;
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div className={`max-h-[90vh] w-full overflow-y-auto rounded-3xl border border-gold/20 bg-surface-1 shadow-2xl ${wide ? 'max-w-5xl' : 'max-w-2xl'}`}>
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[rgba(201,169,110,.12)] bg-surface-1/95 p-5 backdrop-blur">
-          <h2 className="font-display text-2xl font-bold text-white">{title}</h2>
-          <button onClick={onClose} className="rounded-xl border border-gold/20 px-3 py-2 text-sm text-[#D9D0C7] hover:text-gold">Close</button>
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/40 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title} onKeyDown={(e) => e.key === 'Escape' && onClose?.()}>
+      <div className={`flex max-h-[94vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface-1 shadow-2xl sm:max-h-[90vh] sm:rounded-2xl ${wide ? 'sm:max-w-5xl' : 'sm:max-w-2xl'}`}>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line/15 px-5 py-3">
+          <h2 className="min-w-0 truncate text-xl tracking-tight text-fg">{title}</h2>
+          <button onClick={onClose} autoFocus className="flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-sm text-fg/80 hover:bg-surface-2 hover:text-fg"><AdminIcon name="x" size={18} />Close</button>
         </div>
-        <div className="p-5">{children}</div>
-        {footer && <div className="border-t border-[rgba(201,169,110,.12)] p-5">{footer}</div>}
+        <div className="flex-1 overflow-y-auto p-5">{children}</div>
+        {footer && <div className="shrink-0 border-t border-line/15 bg-surface-1 px-5 py-3 safe-bottom">{footer}</div>}
       </div>
     </div>
   );
@@ -58,9 +64,9 @@ export function DetailGrid({ items }) {
   return (
     <div className="tw-grid gap-3 md:grid-cols-2">
       {items.map(([label, value]) => (
-        <div key={label} className="rounded-2xl border border-[rgba(201,169,110,.12)] bg-surface-2 p-4">
-          <p className="text-xs font-bold uppercase tracking-[.14em] text-[#A39A91]">{label}</p>
-          <p className="mt-1 text-sm font-semibold text-white">{value || '—'}</p>
+        <div key={label} className="rounded-xl bg-surface-2 p-4">
+          <p className="text-[13px] text-muted">{label}</p>
+          <p className="mt-1 text-[15px] text-fg [overflow-wrap:anywhere]">{value || '—'}</p>
         </div>
       ))}
     </div>
@@ -75,10 +81,10 @@ export function Timeline({ steps = [], current }) {
         const done = index <= currentIndex;
         return (
           <div key={step.key} className="flex gap-3">
-            <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${done ? 'border-gold bg-gold text-ink' : 'border-gold/20 bg-surface-3 text-[#A39A91]'}`}>{index + 1}</div>
+            <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${done ? 'border-ink bg-ink text-surface-0' : 'border-line/25 bg-surface-1 text-muted'}`}>{index + 1}</div>
             <div>
-              <p className="font-bold text-white">{step.label}</p>
-              <p className="text-sm text-[#A39A91]">{step.desc}</p>
+              <p className="font-medium text-fg">{step.label}</p>
+              <p className="text-sm text-muted">{step.desc}</p>
             </div>
           </div>
         );
@@ -96,10 +102,10 @@ export function BarList({ items = [], currency = '', maxValue }) {
         return (
           <div key={item.label}>
             <div className="mb-1 flex justify-between gap-3 text-sm">
-              <span className="font-semibold text-white">{item.label}</span>
-              <span className="text-gold">{currency ? money(item.value, currency) : item.value}</span>
+              <span className="text-fg">{item.label}</span>
+              <span className="tabular-nums text-muted">{currency ? money(item.value, currency) : item.value}</span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-surface-3"><div className="h-full rounded-full bg-gold" style={{ width: `${width}%` }} /></div>
+            <div className="h-2 overflow-hidden rounded-full bg-surface-3"><div className="h-full rounded-full bg-accent" style={{ width: `${width}%` }} /></div>
           </div>
         );
       })}
@@ -109,11 +115,11 @@ export function BarList({ items = [], currency = '', maxValue }) {
 
 export function PermissionMatrix({ roles = [], permissions = [], value = {}, onChange }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-[rgba(201,169,110,.12)]">
+    <div className="overflow-x-auto rounded-2xl border border-line/15">
       <table className="admin-table">
         <thead><tr><th>Permission</th>{roles.map((role) => <th key={role}>{role}</th>)}</tr></thead>
         <tbody>
-          {permissions.map((permission) => <tr key={permission.key}><td><p className="font-bold text-white">{permission.label}</p><p className="text-xs text-[#A39A91]">{permission.desc}</p></td>{roles.map((role) => {
+          {permissions.map((permission) => <tr key={permission.key}><td><p className="font-medium text-fg">{permission.label}</p><p className="text-xs text-muted">{permission.desc}</p></td>{roles.map((role) => {
             const checked = value?.[role]?.includes(permission.key) || role === 'Owner';
             return <td key={role}><input type="checkbox" disabled={role === 'Owner'} checked={checked} onChange={(e) => onChange?.(role, permission.key, e.target.checked)} /></td>;
           })}</tr>)}
@@ -124,9 +130,9 @@ export function PermissionMatrix({ roles = [], permissions = [], value = {}, onC
 }
 
 export function SectionTitle({ title, children, action }) {
-  return <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><h2 className="font-display text-2xl font-bold text-white">{title}</h2>{children && <p className="mt-1 text-sm text-[#A39A91]">{children}</p>}</div>{action}</div>;
+  return <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl tracking-tight text-fg">{title}</h2>{children && <p className="mt-1 text-sm text-muted">{children}</p>}</div>{action}</div>;
 }
 
 export function ConfirmButton({ children, message = 'Are you sure?', onConfirm, ...props }) {
-  return <Action {...props} onClick={() => window.confirm(message) && onConfirm?.()}>{children}</Action>;
+  return <Action tone="danger" {...props} onClick={() => window.confirm(message) && onConfirm?.()}>{children}</Action>;
 }

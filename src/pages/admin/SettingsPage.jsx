@@ -108,7 +108,7 @@ export function SettingsPage({ view, navigate }) {
   }
 
   return (
-    <AdminShell view={view} navigate={navigate} title="Store Settings">
+    <AdminShell view={view} navigate={navigate} title="Settings" lead="Shop details, payments, delivery fees by region and stock alerts.">
       <form onSubmit={save} noValidate className="max-w-4xl space-y-6">
         <Card className="p-6">
           <h2 className="text-xl">Announcement banner</h2>

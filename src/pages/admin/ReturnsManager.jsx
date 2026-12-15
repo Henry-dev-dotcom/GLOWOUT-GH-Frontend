@@ -18,6 +18,7 @@ export function ReturnsManager({ view, navigate }) {
   const { returns, upsertReturn, deleteReturn, orders, products, upsertProduct, settings } = useStore();
   const blank = { orderId: '', customer: '', reason: '', status: 'requested', refundAmount: 0, notes: '', action: 'refund', restock: false };
   const [draft, setDraft] = useState(blank);
+  const [formOpen, setFormOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('all');
   const [activeId, setActiveId] = useState(null);
@@ -35,7 +36,7 @@ export function ReturnsManager({ view, navigate }) {
   };
 
   function save(e) {
-    e.preventDefault();
+    e?.preventDefault();
     if (!draft.customer && draft.orderId) {
       const order = orders.find((item) => item.id === draft.orderId);
       upsertReturn({ ...draft, customer: order?.customer?.name || '' });
@@ -43,6 +44,7 @@ export function ReturnsManager({ view, navigate }) {
       upsertReturn(draft);
     }
     setDraft(blank);
+    setFormOpen(false);
   }
 
   function advanceReturn(ret, nextStatus) {
@@ -64,7 +66,7 @@ export function ReturnsManager({ view, navigate }) {
   }
 
   return (
-    <AdminShell view={view} navigate={navigate} title="Returns Manager">
+    <AdminShell view={view} navigate={navigate} title="Returns" lead="Decide each return request, refund it and put the stock back." actions={<Button variant="outline" onClick={() => { setDraft(blank); setFormOpen(true); }}>Record a return</Button>}>
       <div className="tw-grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <StatCard label="Returns" value={stats.total} />
         <StatCard label="Open" value={stats.open} />
@@ -79,35 +81,36 @@ export function ReturnsManager({ view, navigate }) {
         <Button variant="ghost" onClick={exportCSV}>Export CSV</Button>
       </Toolbar>
 
-      <div className="tw-grid gap-6 xl:grid-cols-[420px_1fr]">
-        <Card className="p-5">
-          <h2 className="font-display text-2xl font-bold">{draft.id ? 'Edit Return' : 'Create Return'}</h2>
-          <form onSubmit={save} className="mt-5 space-y-4">
-            <SelectField label="Linked Order" value={draft.orderId} onChange={(e) => { const order = orders.find((x) => x.id === e.target.value); setDraft({ ...draft, orderId: e.target.value, customer: order?.customer?.name || draft.customer, refundAmount: order?.total || draft.refundAmount }); }}><option value="">Manual return</option>{orders.map((o) => <option key={o.id} value={o.id}>{o.id} · {o.customer?.name}</option>)}</SelectField>
-            <Field label="Customer" value={draft.customer} onChange={(e) => setDraft({ ...draft, customer: e.target.value })} />
-            <Field label="Reason" value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })} />
-            <div className="tw-grid grid-cols-2 gap-3"><Field label="Refund Amount" type="number" value={draft.refundAmount} onChange={(e) => setDraft({ ...draft, refundAmount: safeNumber(e.target.value) })} /><SelectField label="Action" value={draft.action || 'refund'} onChange={(e) => setDraft({ ...draft, action: e.target.value })}><option value="refund">Refund</option><option value="exchange">Exchange</option><option value="store-credit">Store Credit</option><option value="decline">Decline</option></SelectField></div>
-            <SelectField label="Status" value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value })}>{returnStatuses.map((s) => <option key={s}>{s}</option>)}</SelectField>
-            <Field label="Notes" as="textarea" rows="4" value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
-            <label className="flex gap-2 text-sm text-[#D9D0C7]"><input type="checkbox" checked={!!draft.restock} onChange={(e) => setDraft({ ...draft, restock: e.target.checked })} /> Restock item after approval</label>
-            <div className="flex gap-2"><Button type="submit">Save Return</Button><Button type="button" variant="ghost" onClick={() => setDraft(blank)}>Clear</Button></div>
-          </form>
-        </Card>
-
+{filtered.length === 0 ? <Card className="p-10 text-center text-muted">No returns. When a buyer asks to return an order, it shows here.</Card> : (
         <Card className="overflow-x-auto p-0">
           <table className="admin-table">
             <thead><tr><th>Return</th><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{filtered.map((ret) => <tr key={ret.id}>
-              <td><p className="font-bold text-white">{ret.id}</p><p className="text-xs text-[#A39A91]">{ret.reason}</p></td>
+              <td><p className="font-bold text-fg">{ret.id}</p><p className="text-xs text-muted">{ret.reason}</p></td>
               <td>{ret.orderId || 'Manual'}</td>
               <td>{ret.customer}</td>
               <td>{money(ret.refundAmount, settings.currency)}</td>
               <td><select className="field py-2" value={ret.status} onChange={(e) => advanceReturn(ret, e.target.value)}>{returnStatuses.map((s) => <option key={s}>{s}</option>)}</select></td>
-              <td><div className="flex flex-wrap gap-2"><Action onClick={() => setActiveId(ret.id)}>Review</Action><Action onClick={() => setDraft(ret)}>Edit</Action><ConfirmButton message="Delete return request?" onConfirm={() => deleteReturn(ret.id)}>Delete</ConfirmButton></div></td>
+              <td><div className="flex flex-wrap gap-2"><Action onClick={() => setActiveId(ret.id)}>Review</Action><Action onClick={() => { setDraft(ret); setFormOpen(true); }}>Edit</Action><ConfirmButton message="Delete return request?" onConfirm={() => deleteReturn(ret.id)}>Delete</ConfirmButton></div></td>
             </tr>)}</tbody>
           </table>
-        </Card>
-      </div>
+        </Card>)}
+
+      {formOpen && (
+        <Modal title={draft.id ? `Edit return ${draft.id}` : 'Record a return'} onClose={() => { setFormOpen(false); setDraft(blank); }}
+          footer={<div className="flex justify-end gap-2"><Button variant="outline" onClick={() => { setFormOpen(false); setDraft(blank); }}>Cancel</Button><Button onClick={save}>Save return</Button></div>}>
+          <form onSubmit={save} className="space-y-4">
+            <SelectField label="Order" value={draft.orderId} onChange={(e) => { const order = orders.find((x) => x.id === e.target.value); setDraft({ ...draft, orderId: e.target.value, customer: order?.customer?.name || draft.customer, refundAmount: order?.total || draft.refundAmount }); }}><option value="">No order (enter by hand)</option>{orders.map((o) => <option key={o.id} value={o.id}>{o.id} · {o.customer?.name}</option>)}</SelectField>
+            <Field label="Customer" value={draft.customer} onChange={(e) => setDraft({ ...draft, customer: e.target.value })} />
+            <Field label="Reason" value={draft.reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })} />
+            <div className="tw-grid grid-cols-2 gap-3"><Field label="Refund amount" type="number" value={draft.refundAmount} onChange={(e) => setDraft({ ...draft, refundAmount: safeNumber(e.target.value) })} /><SelectField label="Outcome" value={draft.action || 'refund'} onChange={(e) => setDraft({ ...draft, action: e.target.value })}><option value="refund">Refund</option><option value="exchange">Exchange</option><option value="store-credit">Store Credit</option><option value="decline">Decline</option></SelectField></div>
+            <SelectField label="Status" value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value })}>{returnStatuses.map((s) => <option key={s}>{s}</option>)}</SelectField>
+            <Field label="Notes" as="textarea" rows="4" value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
+            <label className="flex min-h-[44px] items-center gap-2 text-[15px] text-fg"><input type="checkbox" checked={!!draft.restock} onChange={(e) => setDraft({ ...draft, restock: e.target.checked })} /> Put the item back in stock once approved</label>
+            <button type="submit" className="sr-only">Save</button>
+          </form>
+        </Modal>
+      )}
 
       {activeReturn && <Modal title={`Return ${activeReturn.id}`} onClose={() => setActiveId(null)} wide>
         <div className="tw-grid gap-6 xl:grid-cols-[1fr_360px]">

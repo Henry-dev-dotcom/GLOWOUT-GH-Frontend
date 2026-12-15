@@ -24,9 +24,9 @@
   .soft { @apply text-fg/80; }
   .badge { @apply inline-flex items-center rounded-full border border-line/15 bg-surface-2 px-3 py-1 text-[13px] font-medium text-fg; }
   .admin-table { @apply w-full border-collapse overflow-hidden text-left text-sm; }
-  .admin-table th { @apply border-b border-[rgba(201,169,110,.12)] px-4 py-3 text-xs font-bold uppercase tracking-[.12em] text-[#A39A91]; }
-  .admin-table td { @apply border-b border-[rgba(201,169,110,.08)] px-4 py-3 text-[#D9D0C7]; }
-  .admin-table tr:hover td { @apply bg-surface-2 text-white; }
+  .admin-table th { @apply border-b border-line/15 px-4 py-3 text-[13px] font-medium text-muted; }
+  .admin-table td { @apply border-b border-line/10 px-4 py-3 align-middle text-fg; }
+  .admin-table tbody tr:hover td { @apply bg-surface-2/60; }
   .status-panel { @apply rounded-2xl border p-4 text-sm leading-6; }
   .mobile-card-grid { @apply grid gap-4 sm:grid-cols-2 xl:grid-cols-3; }
   .focus-ring { @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fg focus-visible:ring-offset-2; }
@@ -37,10 +37,6 @@
   .btn-danger:hover { background: rgb(var(--tw-rose)); }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
 
-  /* the admin's fields sit on the dark ground */
-  .theme-admin .field { @apply border-[rgba(201,169,110,.16)] bg-surface-2 text-white focus:border-gold/60 focus:bg-surface-3; }
-  .theme-admin .label { @apply text-[#A39A91]; }
-  .theme-admin .badge { @apply border-gold/25 bg-gold/10 text-gold; }
 }
 
 .product-image { background-size: cover; background-position: center; }
@@ -65,17 +61,12 @@
   .field { font-size: 16px; }
 }
 
-/* order and stock states: dark text on a pale tint in the shop, light text on the admin's dark ground */
+/* order and stock states: dark text on a pale tint, in the shop and the admin alike */
 .status-ok   { background: #e3efe6; color: #1f5a33; border-color: #b9d6c1; }
 .status-wait { background: #f6ecd6; color: #6b4a0f; border-color: #e3cf9f; }
 .status-move { background: #e2ecf5; color: #1d4a6e; border-color: #b8cde0; }
 .status-stop { background: #f6e3e6; color: #8b2a3e; border-color: #e5bcc4; }
 .status-info { background: #efe7da; color: #5e4316; border-color: #dccba9; }
-.theme-admin .status-ok   { background: rgba(52,211,153,.1); color: #6ee7b7; border-color: rgba(52,211,153,.2); }
-.theme-admin .status-wait { background: rgba(251,191,36,.1); color: #fcd34d; border-color: rgba(251,191,36,.2); }
-.theme-admin .status-move { background: rgba(56,189,248,.1); color: #7dd3fc; border-color: rgba(56,189,248,.2); }
-.theme-admin .status-stop { background: rgba(212,120,138,.1); color: #f0a6b4; border-color: rgba(212,120,138,.2); }
-.theme-admin .status-info { background: rgba(201,169,110,.1); color: #c9a96e; border-color: rgba(201,169,110,.2); }
 
 /* form text at 16px everywhere: below that, iPhones zoom the page in when a field is tapped.
    input.field outranks the kit's .field rule */
@@ -96,3 +87,13 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; flex: n
 
 /* The shop search has its own clear button; hide the browser's built-in one. */
 input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+/* the admin: one boxed button pair, with no arrow after a label (the shop's text-link secondary and arrows
+   suit selling; a work screen needs plain, boxed controls) */
+.theme-admin { --r-btn: 10px; --btn-h: 44px; }
+.theme-admin .btn::after { content: none !important; display: none !important; }
+html[data-buttons] .theme-admin .btn--secondary { background: rgb(var(--tw-s1)); border-color: rgb(var(--tw-line) / .22); text-decoration: none; padding-inline: var(--s-4); }
+html[data-buttons] .theme-admin .btn--secondary:hover { background: rgb(var(--tw-s2)); border-color: rgb(var(--tw-line) / .4); }
+
+/* a grid cell never grows past its column for a wide table inside it (the table scrolls in its card) */
+.theme-admin .tw-grid > * { min-width: 0; }

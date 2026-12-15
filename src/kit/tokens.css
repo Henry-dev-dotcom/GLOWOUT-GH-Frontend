@@ -34,8 +34,9 @@
   --tw-s4: 212 203 192;
 }
 
-/* admin dashboard: the inverse ground (dark brown, gold), so staff never confuse it with the shop */
-.theme-admin {
+/* admin: a light workspace in the shop's own tokens; the sidebar and the phone bar take this dark brown ground,
+   so staff never confuse the dashboard with the shop */
+.admin-dark {
   --tw-fg: 245 239 232;
   --tw-muted: 163 154 145;
   --tw-accent: 201 169 110;

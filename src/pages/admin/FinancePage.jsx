@@ -62,7 +62,7 @@ export function FinancePage({ view, navigate }) {
   }
 
   return (
-    <AdminShell view={view} navigate={navigate} title="Finance Reports">
+    <AdminShell view={view} navigate={navigate} title="Finance" lead="Money in, discounts, delivery fees and refunds for any dates you pick.">
       <Toolbar>
         <Field label="From" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
         <Field label="To" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
@@ -85,12 +85,12 @@ export function FinancePage({ view, navigate }) {
       </div>
 
       <div className="mt-6 tw-grid gap-6 xl:grid-cols-2">
-        <Card className="p-6"><SectionTitle title="Daily Sales" />{dailySales.length ? <BarList items={dailySales} currency={settings.currency} /> : <p className="text-sm text-[#A39A91]">No sales in selected period.</p>}</Card>
-        <Card className="p-6"><SectionTitle title="Payment Method Breakdown" />{paymentBreakdown.length ? <BarList items={paymentBreakdown} currency={settings.currency} /> : <p className="text-sm text-[#A39A91]">No payment data in selected period.</p>}</Card>
+        <Card className="p-6"><SectionTitle title="Daily Sales" />{dailySales.length ? <BarList items={dailySales} currency={settings.currency} /> : <p className="text-sm text-muted">No sales in selected period.</p>}</Card>
+        <Card className="p-6"><SectionTitle title="Payment Method Breakdown" />{paymentBreakdown.length ? <BarList items={paymentBreakdown} currency={settings.currency} /> : <p className="text-sm text-muted">No payment data in selected period.</p>}</Card>
       </div>
 
       <Card className="mt-6 overflow-x-auto p-0">
-        <table className="admin-table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Payment</th><th>Discount</th><th>Tax</th><th>Total</th></tr></thead><tbody>{filteredOrders.map((order) => <tr key={order.id}><td>{order.id}</td><td>{String(order.createdAt).slice(0, 10)}</td><td>{order.customer?.name}</td><td>{order.paymentMethod}<p className="text-xs text-[#A39A91]">{order.paymentStatus}</p></td><td>{money(order.discount, settings.currency)}</td><td>{money(order.tax, settings.currency)}</td><td>{money(order.total, settings.currency)}</td></tr>)}</tbody></table>
+        <table className="admin-table"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Payment</th><th>Discount</th><th>Tax</th><th>Total</th></tr></thead><tbody>{filteredOrders.map((order) => <tr key={order.id}><td>{order.id}</td><td>{String(order.createdAt).slice(0, 10)}</td><td>{order.customer?.name}</td><td>{order.paymentMethod}<p className="text-xs text-muted">{order.paymentStatus}</p></td><td>{money(order.discount, settings.currency)}</td><td>{money(order.tax, settings.currency)}</td><td>{money(order.total, settings.currency)}</td></tr>)}</tbody></table>
       </Card>
     </AdminShell>
   );

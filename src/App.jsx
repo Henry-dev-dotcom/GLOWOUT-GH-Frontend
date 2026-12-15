@@ -31,19 +31,19 @@ function AppRouter() {
   const { view, params } = route;
 
   const adminPages = useMemo(() => ({
-    'admin.dashboard': <AdminDashboard view={view} navigate={navigate} />,
-    'admin.products': <ProductManager view={view} navigate={navigate} />,
-    'admin.categories': <CategoryManager view={view} navigate={navigate} />,
-    'admin.orders': <OrdersManager view={view} navigate={navigate} />,
-    'admin.returns': <ReturnsManager view={view} navigate={navigate} />,
-    'admin.customers': <CustomersManager view={view} navigate={navigate} />,
-    'admin.messages': <MessagesPage view={view} navigate={navigate} />,
-    'admin.analytics': <AnalyticsPage view={view} navigate={navigate} />,
-    'admin.marketing': <MarketingPage view={view} navigate={navigate} />,
-    'admin.finance': <FinancePage view={view} navigate={navigate} />,
-    'admin.settings': <SettingsPage view={view} navigate={navigate} />,
-    'admin.team': <TeamPage view={view} navigate={navigate} />
-  }), [view, navigate]);
+    'admin.dashboard': <AdminDashboard view={view} navigate={navigate} params={params} />,
+    'admin.products': <ProductManager view={view} navigate={navigate} params={params} />,
+    'admin.categories': <CategoryManager view={view} navigate={navigate} params={params} />,
+    'admin.orders': <OrdersManager view={view} navigate={navigate} params={params} />,
+    'admin.returns': <ReturnsManager view={view} navigate={navigate} params={params} />,
+    'admin.customers': <CustomersManager view={view} navigate={navigate} params={params} />,
+    'admin.messages': <MessagesPage view={view} navigate={navigate} params={params} />,
+    'admin.analytics': <AnalyticsPage view={view} navigate={navigate} params={params} />,
+    'admin.marketing': <MarketingPage view={view} navigate={navigate} params={params} />,
+    'admin.finance': <FinancePage view={view} navigate={navigate} params={params} />,
+    'admin.settings': <SettingsPage view={view} navigate={navigate} params={params} />,
+    'admin.team': <TeamPage view={view} navigate={navigate} params={params} />
+  }), [view, navigate, params]);
 
   if (adminPages[view]) return <><Seo view={view} params={params} /><RequireAdmin view={view} navigate={navigate}>{adminPages[view]}</RequireAdmin></>;
 

@@ -49,7 +49,7 @@ export function MessagesPage({ view, navigate }) {
   const whatsappLink = (m) => `https://wa.me/${String(m.phone).replace(/\D/g, '').replace(/^0/, '233')}`;
 
   return (
-    <AdminShell view={view} navigate={navigate} title="Messages">
+    <AdminShell view={view} navigate={navigate} title="Messages" lead="Questions from the contact form and product reviews from buyers.">
       <div className="tw-grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
         <StatCard label="New" value={messages.filter((m) => m.status === 'NEW').length} />
         <StatCard label="Waiting for a reply" value={messages.filter((m) => m.status === 'NEW' || m.status === 'READ').length} />
@@ -66,20 +66,20 @@ export function MessagesPage({ view, navigate }) {
       {state.error && <p role="alert" className="mb-4 rounded-2xl border border-red-400/30 bg-red-400/10 p-4 text-sm text-red-100">{state.error}</p>}
 
       <Card className="p-0">
-        {!state.loading && !shown.length && <p className="p-6 text-[#A39A91]">{filter === 'open' ? 'Nothing waiting. New messages from the contact form and reviews land here.' : 'No messages here.'}</p>}
-        <ul className="divide-y divide-[rgba(201,169,110,.12)]">
+        {!state.loading && !shown.length && <p className="p-6 text-muted">{filter === 'open' ? 'Nothing waiting. New messages from the contact form and reviews land here.' : 'No messages here.'}</p>}
+        <ul className="divide-y divide-line/10">
           {shown.map((m) => (
             <li key={m.id} className="p-5">
               <button className="flex w-full flex-wrap items-start justify-between gap-3 text-left" aria-expanded={openId === m.id} onClick={() => open(m)}>
                 <span className="min-w-0">
-                  <span className={`block text-white ${m.status === 'NEW' ? 'font-bold' : 'font-semibold'}`}>{m.subject}</span>
-                  <span className="mt-1 block text-sm text-[#A39A91]">{m.name} · {m.email}{m.type ? ` · ${m.type}` : ''} · {new Date(m.createdAt).toLocaleString()}</span>
+                  <span className={`block text-fg ${m.status === 'NEW' ? 'font-bold' : 'font-semibold'}`}>{m.subject}</span>
+                  <span className="mt-1 block text-sm text-muted">{m.name} · {m.email}{m.type ? ` · ${m.type}` : ''} · {new Date(m.createdAt).toLocaleString()}</span>
                 </span>
                 <Badge status={m.status === 'NEW' ? 'pending' : m.status === 'REPLIED' ? 'active' : 'hidden'}>{m.status.toLowerCase()}</Badge>
               </button>
               {openId === m.id && (
                 <div className="mt-4">
-                  <p className="whitespace-pre-wrap rounded-2xl bg-surface-2 p-4 text-[#D9D0C7]">{m.message}</p>
+                  <p className="whitespace-pre-wrap rounded-2xl bg-surface-2 p-4 text-fg/80">{m.message}</p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <a className="rounded-lg border border-gold/40 px-3 py-1.5 text-xs font-bold text-gold hover:bg-gold/10" href={replyLink(m)} onClick={() => setStatus(m, 'REPLIED')}>Reply by email</a>
                     {m.phone && <a className="rounded-lg border border-gold/40 px-3 py-1.5 text-xs font-bold text-gold hover:bg-gold/10" href={whatsappLink(m)} target="_blank" rel="noreferrer" onClick={() => setStatus(m, 'REPLIED')}>Reply on WhatsApp</a>}

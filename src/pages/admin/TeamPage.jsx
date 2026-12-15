@@ -46,7 +46,7 @@ export function TeamPage({ view, navigate }) {
   const lastOwner = (user) => roleKey(user.role) === 'OWNER' && owners.length <= 1;
 
   return (
-    <AdminShell view={view} navigate={navigate} title="Team & Access">
+    <AdminShell view={view} navigate={navigate} title="Team and access" lead="Who can sign in to this dashboard, and what each person can change.">
       <div className="tw-grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
         <StatCard label="People on the team" value={team.length} />
         <StatCard label="Active" value={team.filter((u) => u.active !== false).length} />
@@ -58,7 +58,7 @@ export function TeamPage({ view, navigate }) {
 
       <div className="mt-6 tw-grid gap-6 xl:grid-cols-[420px_1fr]">
         <Card className="p-5">
-          <h2 className="font-display text-2xl font-bold">{editing ? `Edit ${draft.name || 'team member'}` : 'Add a team member'}</h2>
+          <h2 className="text-xl tracking-tight">{editing ? `Edit ${draft.name || 'team member'}` : 'Add a team member'}</h2>
           <form onSubmit={saveUser} className="mt-5 space-y-4" noValidate>
             <Field label="Full name" value={draft.name} error={errors.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
             <Field label="Email" type="email" value={draft.email} error={errors.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} />
@@ -66,9 +66,9 @@ export function TeamPage({ view, navigate }) {
             <SelectField label="Role" value={draft.role} disabled={isSelf} onChange={(e) => setDraft({ ...draft, role: e.target.value })}>
               {STAFF_ROLES.map((r) => <option key={r.api} value={r.label}>{r.label}</option>)}
             </SelectField>
-            <p className="text-sm text-[#A39A91]">{isSelf ? 'You cannot change your own role. Another owner can.' : role.desc}</p>
+            <p className="text-sm text-muted">{isSelf ? 'You cannot change your own role. Another owner can.' : role.desc}</p>
             <Field label={editing ? 'New password (optional)' : 'Password (optional)'} type="password" autoComplete="new-password" value={draft.password || ''} error={errors.password} onChange={(e) => setDraft({ ...draft, password: e.target.value })} />
-            {!editing && <p className="text-sm text-[#A39A91]">Leave the password empty and we email them a link to choose their own.</p>}
+            {!editing && <p className="text-sm text-muted">Leave the password empty and we email them a link to choose their own.</p>}
             <div className="flex gap-2"><Button type="submit">{editing ? 'Save changes' : 'Add to the team'}</Button>{editing && <Button variant="ghost" onClick={() => { setDraft(blank); setErrors({}); }}>Cancel</Button>}</div>
           </form>
         </Card>
@@ -79,7 +79,7 @@ export function TeamPage({ view, navigate }) {
             <tbody>{team.map((user) => {
               const self = user.id === currentUser?.id;
               return <tr key={user.id}>
-                <td><p className="font-bold text-white">{user.name}{self && <span className="text-[#A39A91]"> (you)</span>}</p><p className="text-xs text-[#A39A91]">{user.email}</p></td>
+                <td><p className="font-bold text-fg">{user.name}{self && <span className="text-muted"> (you)</span>}</p><p className="text-xs text-muted">{user.email}</p></td>
                 <td>{user.role}</td>
                 <td><Badge status={user.active !== false ? 'active' : 'hidden'}>{user.active !== false ? 'Active' : 'Suspended'}</Badge></td>
                 <td><div className="flex flex-wrap gap-2">
@@ -99,7 +99,7 @@ export function TeamPage({ view, navigate }) {
           <table className="admin-table">
             <thead><tr><th>Area</th>{STAFF_ROLES.map((r) => <th key={r.api}>{r.label}</th>)}</tr></thead>
             <tbody>{PERMISSIONS.map((p) => <tr key={p.key}>
-              <td><p className="font-bold text-white">{p.label}</p><p className="text-xs text-[#A39A91]">{p.desc}</p></td>
+              <td><p className="font-bold text-fg">{p.label}</p><p className="text-xs text-muted">{p.desc}</p></td>
               {STAFF_ROLES.map((r) => <td key={r.api} className="text-center">{ROLE_PERMISSIONS[r.api].includes(p.key) ? <span aria-label="Yes" className="text-gold">✓</span> : <span aria-label="No" className="text-[#6f675f]">–</span>}</td>)}
             </tr>)}</tbody>
           </table>
