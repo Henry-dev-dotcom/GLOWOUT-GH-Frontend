@@ -20,7 +20,7 @@ export function LoginPage({ navigate, mode = 'login' }) {
     const result = await login(loginForm.email, loginForm.password);
     if (!result.ok) return setMessage({ type: 'error', text: result.message });
     setMessage({ type: 'success', text: 'Login successful. Redirecting...' });
-    navigate(result.user.type === 'admin' ? 'admin.dashboard' : 'account');
+    navigate(result.user.type === 'admin' ? 'admin.dashboard' : 'shop');
   }
 
   async function handleGoogleCredential(credential) {
@@ -28,7 +28,7 @@ export function LoginPage({ navigate, mode = 'login' }) {
     const result = await loginWithGoogle(credential);
     if (!result.ok) return setMessage({ type: 'error', text: result.message });
     setMessage({ type: 'success', text: 'Login successful. Redirecting...' });
-    navigate(result.user.type === 'admin' ? 'admin.dashboard' : 'account');
+    navigate(result.user.type === 'admin' ? 'admin.dashboard' : 'shop');
   }
 
   async function submitRegister(e) {
@@ -40,8 +40,8 @@ export function LoginPage({ navigate, mode = 'login' }) {
     setMessage({ type: '', text: 'Creating account...' });
     const result = await registerCustomer(registerForm);
     if (!result.ok) return setMessage({ type: 'error', text: result.message });
-    setMessage({ type: 'success', text: 'Account created successfully. Redirecting to your account...' });
-    navigate('account');
+    setMessage({ type: 'success', text: 'Account created. Taking you to the shop...' });
+    navigate('shop');
   }
 
   async function submitReset(e) {
@@ -77,7 +77,7 @@ export function LoginPage({ navigate, mode = 'login' }) {
                 <h3 className="mt-4 font-display text-3xl font-normal">You are logged in</h3>
                 <p className="mt-2 text-muted">{currentUser.name} · {currentUser.email}</p>
                 <div className="mt-6 tw-grid gap-3">
-                  <Button onClick={() => navigate(currentUser.type === 'admin' ? 'admin.dashboard' : 'account')}>Continue</Button>
+                  <Button onClick={() => navigate(currentUser.type === 'admin' ? 'admin.dashboard' : 'shop')}>{currentUser.type === 'admin' ? 'Go to the dashboard' : 'Continue shopping'}</Button>
                   <Button variant="ghost" onClick={logout}>Logout</Button>
                 </div>
               </div>

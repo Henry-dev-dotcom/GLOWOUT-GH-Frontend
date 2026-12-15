@@ -90,6 +90,10 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
 
 /* the admin: one boxed button pair, with no arrow after a label (the shop's text-link secondary and arrows
    suit selling; a work screen needs plain, boxed controls) */
+/* the Shop panel stays closed after a click until the pointer leaves it */
+.nav__item.is-shut > .nav__menu { opacity: 0 !important; visibility: hidden !important; transition: none !important; }
+.nav__item.is-shut > .nav__link .chev { transform: none !important; }
+
 .theme-admin { --r-btn: 10px; --btn-h: 44px; }
 .theme-admin .btn::after { content: none !important; display: none !important; }
 html[data-buttons] .theme-admin .btn--secondary { background: rgb(var(--tw-s1)); border-color: rgb(var(--tw-line) / .22); text-decoration: none; padding-inline: var(--s-4); }
