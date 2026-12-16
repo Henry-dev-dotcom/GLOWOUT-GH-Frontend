@@ -5,7 +5,6 @@ import {
   BACKEND_ENABLED,
   clearAuthToken,
   healthApi,
-  setAuthToken,
   authApi,
   productApi,
   categoryApi,
@@ -452,8 +451,7 @@ export function StoreProvider({ children }) {
     if (!BACKEND_ENABLED) return { ok: false, message: 'Login is temporarily unavailable. Please try again shortly.' };
     let errorMessage = '';
     const backendResult = await apiTask('Logging in', () => authApi.login({ email: normalEmail, password: normalPassword }).catch((error) => { errorMessage = error?.message || ''; throw error; }), { silent: false });
-    if (backendResult?.user && backendResult?.token) {
-      setAuthToken(backendResult.token);
+    if (backendResult?.user) {
       const user = backendUserToLocal(backendResult.user);
       setCurrentUser(user);
       await syncForUser(user);
@@ -466,8 +464,7 @@ export function StoreProvider({ children }) {
     if (!credential) return { ok: false, message: 'Google sign-in was cancelled.' };
     if (!BACKEND_ENABLED) return { ok: false, message: 'Google sign-in requires the backend API to be enabled.' };
     const backendResult = await apiTask('Verifying Google sign-in', () => authApi.google(credential), { silent: false });
-    if (backendResult?.user && backendResult?.token) {
-      setAuthToken(backendResult.token);
+    if (backendResult?.user) {
       const user = backendUserToLocal(backendResult.user);
       setCurrentUser(user);
       await syncForUser(user);
@@ -483,8 +480,7 @@ export function StoreProvider({ children }) {
     if (!BACKEND_ENABLED) return { ok: false, message: 'Registration is temporarily unavailable. Please try again shortly.' };
     let errorMessage = '';
     const backendResult = await apiTask('Creating account', () => authApi.register({ name: raw.name, email, phone: raw.phone || undefined, password: raw.password, role: 'CUSTOMER' }).catch((error) => { errorMessage = error?.message || ''; throw error; }), { silent: false });
-    if (backendResult?.user && backendResult?.token) {
-      setAuthToken(backendResult.token);
+    if (backendResult?.user) {
       const user = backendUserToLocal(backendResult.user);
       setCurrentUser(user);
       await syncCustomerData();
@@ -495,10 +491,11 @@ export function StoreProvider({ children }) {
 
   async function updateCurrentUserProfile(raw) {
     if (!currentUser) return { ok: false, message: 'No active account.' };
-    const updated = { ...currentUser, name: raw.name || currentUser.name, email: String(raw.email || currentUser.email).trim().toLowerCase(), phone: raw.phone ?? currentUser.phone };
+    // the email is changed only through changeEmail (password + a link to the new address)
+    const updated = { ...currentUser, name: raw.name || currentUser.name, phone: raw.phone ?? currentUser.phone };
     if (!BACKEND_ENABLED) { setCurrentUser(updated); return { ok: true, user: updated }; }
     try {
-      const data = await authApi.updateProfile({ name: updated.name, email: updated.email, phone: raw.phone, address: raw.address, city: raw.city, region: raw.region });
+      const data = await authApi.updateProfile({ name: updated.name, phone: raw.phone, address: raw.address, city: raw.city, region: raw.region });
       const user = { ...updated, ...backendUserToLocal(data?.user || data) };
       setCurrentUser(user);
       return { ok: true, user };
@@ -515,6 +512,54 @@ export function StoreProvider({ children }) {
     const result = await apiTask('Updating password', () => authApi.changePassword({ currentPassword, newPassword: nextPassword }).catch((error) => { errorMessage = error?.message || ''; throw error; }), { silent: false });
     if (result !== null) return { ok: true, message: 'Password updated.' };
     return { ok: false, message: errorMessage || 'Unable to update your password. Check your current password and try again.' };
+  }
+
+  // reloads the signed-in account (after confirming an email, for example) and the orders it can now see
+  async function refreshAccount() {
+    if (!BACKEND_ENABLED || !currentUser) return null;
+    try {
+      const data = await authApi.profile();
+      const user = { ...currentUser, ...backendUserToLocal(data?.user || data) };
+      setCurrentUser(user);
+      await syncForUser(user);
+      return user;
+    } catch { return null; }
+  }
+
+  // confirms an email from a link: a new account's email, or a change of email (change = true)
+  async function verifyEmail(token, change = false) {
+    if (!token) return { ok: false, message: 'This link is missing its token.' };
+    if (!BACKEND_ENABLED) return { ok: false, message: 'Email confirmation is temporarily unavailable.' };
+    try {
+      await (change ? authApi.confirmEmailChange(token) : authApi.verifyEmail(token));
+      await refreshAccount();
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, message: error?.message || 'This link is invalid or has expired.' };
+    }
+  }
+
+  async function resendVerification() {
+    if (!BACKEND_ENABLED || !currentUser) return { ok: false, message: 'Sign in first.' };
+    try {
+      await authApi.resendVerification();
+      return { ok: true, message: `We sent a new link to ${currentUser.email}. Check your inbox and spam folder.` };
+    } catch (error) {
+      return { ok: false, message: error?.message || 'The email was not sent. Try again in a few minutes.' };
+    }
+  }
+
+  async function changeEmail(newEmail, currentPassword) {
+    if (!currentUser) return { ok: false, message: 'Sign in first.' };
+    const email = String(newEmail || '').trim().toLowerCase();
+    if (!email) return { ok: false, message: 'Enter the new email.' };
+    if (!BACKEND_ENABLED) return { ok: false, message: 'Email changes are temporarily unavailable.' };
+    try {
+      await authApi.changeEmail({ newEmail: email, currentPassword });
+      return { ok: true, message: `We sent a link to ${email}. Your email changes when you open it.` };
+    } catch (error) {
+      return { ok: false, message: error?.message || 'Your email was not changed. Try again.' };
+    }
   }
 
   async function requestPasswordReset(email) {
@@ -617,7 +662,7 @@ export function StoreProvider({ children }) {
     upsertOrder, deleteOrder,
     upsertReturn, deleteReturn, requestReturn,
     upsertCustomer, deleteCustomer,
-    upsertTeamUser, deleteTeamUser, login, loginWithGoogle, registerCustomer, updateCurrentUserProfile, changePassword, requestPasswordReset, resetPassword, upsertAddress, deleteAddress, logout,
+    upsertTeamUser, deleteTeamUser, login, loginWithGoogle, registerCustomer, updateCurrentUserProfile, changePassword, requestPasswordReset, resetPassword, refreshAccount, verifyEmail, resendVerification, changeEmail, upsertAddress, deleteAddress, logout,
     upsertCampaign, deleteCampaign,
     analytics
   };

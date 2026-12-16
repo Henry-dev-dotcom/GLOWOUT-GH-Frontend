@@ -8,5 +8,9 @@ export const authApi = {
   logout: () => apiRequest('/auth/logout', { method: 'POST' }),
   requestPasswordReset: (email) => apiRequest('/auth/request-password-reset', { method: 'POST', body: JSON.stringify({ email }) }),
   resetPassword: (token, newPassword) => apiRequest('/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, newPassword }) }),
-  changePassword: (payload) => apiRequest('/auth/change-password', { method: 'POST', body: JSON.stringify(payload) })
+  changePassword: (payload) => apiRequest('/auth/change-password', { method: 'POST', body: JSON.stringify(payload) }),
+  verifyEmail: (token) => apiRequest('/auth/verify-email', { method: 'POST', body: JSON.stringify({ token }) }),
+  resendVerification: () => apiRequest('/auth/resend-verification', { method: 'POST' }),
+  changeEmail: (payload) => apiRequest('/auth/change-email', { method: 'POST', body: JSON.stringify(payload) }),
+  confirmEmailChange: (token) => apiRequest('/auth/confirm-email-change', { method: 'POST', body: JSON.stringify({ token }) })
 };

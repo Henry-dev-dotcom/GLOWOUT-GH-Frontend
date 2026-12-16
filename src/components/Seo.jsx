@@ -41,7 +41,7 @@ function setJsonLd(data) {
 // Pages that must never be indexed (private, transactional, or admin).
 const NOINDEX_VIEWS = new Set([
   'cart', 'checkout', 'order-confirmation', 'payment-status', 'wishlist',
-  'login', 'register', 'forgot-password', 'reset-password', 'account'
+  'login', 'register', 'forgot-password', 'reset-password', 'verify-email', 'account'
 ]);
 
 const BRAND_DESCRIPTION = 'An online beauty shop for all of Ghana: lace wigs, perfume, skincare and body care, delivered to every region and paid by Mobile Money or card.';

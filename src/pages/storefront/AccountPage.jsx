@@ -32,7 +32,7 @@ function Row({ icon: Icon, children, onClick }) {
 export function AccountPage({ navigate, params = {} }) {
   const {
     currentUser, logout, orders, wishlist, products, settings, customers, returns,
-    savedAddresses, updateCurrentUserProfile, changePassword, upsertAddress, deleteAddress,
+    savedAddresses, updateCurrentUserProfile, changePassword, changeEmail, resendVerification, upsertAddress, deleteAddress,
     requestReturn, toggleWishlist, addToCart
   } = useStore();
   const activeTab = SECTIONS[params.tab] ? params.tab : 'overview';
@@ -64,6 +64,9 @@ export function AccountPage({ navigate, params = {} }) {
   const [securityForm, setSecurityForm] = useState({ currentPassword: '', nextPassword: '', confirmPassword: '' });
   const [securityMessage, setSecurityMessage] = useState('');
   const [returnMessage, setReturnMessage] = useState('');
+  const [emailForm, setEmailForm] = useState({ newEmail: '', currentPassword: '' });
+  const [emailMessage, setEmailMessage] = useState('');
+  const [verifyMessage, setVerifyMessage] = useState('');
   const latestOrder = customerOrders[0];
   const activeOrders = customerOrders.filter((order) => !DONE.includes(String(order.status).toLowerCase())).length;
   const count = (n, one, many, none) => (n ? `${n} ${n === 1 ? one : many}` : none);
@@ -109,6 +112,19 @@ export function AccountPage({ navigate, params = {} }) {
     if (result.ok) setReturnForm({ orderId: '', reason: 'Wrong item', notes: '' });
   }
 
+  async function sendVerification() {
+    setVerifyMessage('Sending…');
+    setVerifyMessage((await resendVerification()).message);
+  }
+
+  async function submitEmailChange(e) {
+    e.preventDefault();
+    setEmailMessage('Sending…');
+    const result = await changeEmail(emailForm.newEmail, emailForm.currentPassword);
+    setEmailMessage(result.message);
+    if (result.ok) setEmailForm({ newEmail: '', currentPassword: '' });
+  }
+
   async function updatePassword(e) {
     e.preventDefault();
     if (securityForm.nextPassword !== securityForm.confirmPassword) return setSecurityMessage('New passwords do not match.');
@@ -123,6 +139,12 @@ export function AccountPage({ navigate, params = {} }) {
       <section className="acct pb-16 pt-4 lg:pt-10">
         <div className="container-lux mx-auto max-w-[960px]">
           <h1 className="sr-only">My account</h1>
+          {currentUser.emailVerified === false && (
+            <div role="status" className="acct-card mb-4 flex flex-wrap items-center justify-between gap-3 border border-line/20 bg-accent/15 p-4 text-sm">
+              <p className="min-w-0 flex-1 leading-6">Confirm your email: open the link we sent to <strong>{currentUser.email}</strong>. Orders you placed before signing up show here once it is confirmed.{verifyMessage && <span className="mt-1 block text-gold">{verifyMessage}</span>}</p>
+              <Button variant="outline" type="button" onClick={sendVerification}>Send the link again</Button>
+            </div>
+          )}
           {activeTab === 'overview' ? (
             <div className="acct-card flex items-center gap-4 p-4 sm:p-5">
               <div aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#EFE6D5] font-display text-2xl text-gold">{currentUser.name.slice(0, 1).toUpperCase()}</div>
@@ -184,7 +206,7 @@ export function AccountPage({ navigate, params = {} }) {
               <Card className="acct-card p-5 sm:p-6">
                 <h3 className="font-display text-xl font-normal">Profile Details</h3>
                 <form onSubmit={saveProfile} className="mt-6 tw-grid gap-4">
-                  <div className="tw-grid gap-4 md:grid-cols-2"><Field label="Full Name" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} /><Field label="Email" type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} /></div>
+                  <div className="tw-grid gap-4 md:grid-cols-2"><Field label="Full Name" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} /><Field label="Email" type="email" value={currentUser.email} readOnly aria-describedby="email-change-note" /></div><p id="email-change-note" className="-mt-2 text-xs text-muted">To use a different email, use Change email below: we send a link to the new address first.</p>
                   <div className="tw-grid gap-4 md:grid-cols-2"><Field label="Phone" value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} /><Field label="City or town" value={profile.city} onChange={(e) => setProfile({ ...profile, city: e.target.value })} /><SelectField label="Region" value={profile.region || ''} onChange={(e) => setProfile({ ...profile, region: e.target.value })}><option value="">Choose your region</option>{GHANA_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}</SelectField></div>
                   <Field label="Delivery address" value={profile.address} onChange={(e) => setProfile({ ...profile, address: e.target.value })} placeholder="Area, street and a landmark" autoComplete="street-address" />
                   {profileMessage && <p className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3 text-sm text-emerald-800">{profileMessage}</p>}
@@ -216,7 +238,7 @@ export function AccountPage({ navigate, params = {} }) {
             )}
 
             {activeTab === 'profile' && (
-              <Card className="acct-card p-5 sm:p-6"><h3 className="font-display text-xl font-normal">Security</h3><p className="mt-2 text-sm leading-6 text-muted">Change your account password. Use at least 8 characters with a mix of letters and numbers.</p><form onSubmit={updatePassword} className="mt-6 tw-grid gap-4"><Field label="Current Password" type="password" value={securityForm.currentPassword} onChange={(e) => setSecurityForm({ ...securityForm, currentPassword: e.target.value })} /><div className="tw-grid gap-4 md:grid-cols-2"><Field label="New Password" type="password" value={securityForm.nextPassword} onChange={(e) => setSecurityForm({ ...securityForm, nextPassword: e.target.value })} /><Field label="Confirm New Password" type="password" value={securityForm.confirmPassword} onChange={(e) => setSecurityForm({ ...securityForm, confirmPassword: e.target.value })} /></div>{securityMessage && <p className="rounded-xl border border-line/20 bg-accent/15 p-3 text-sm text-gold">{securityMessage}</p>}<Button className="w-fit" type="submit">Update Password</Button></form></Card>
+              <Card className="acct-card p-5 sm:p-6"><h3 className="font-display text-xl font-normal">Security</h3><p className="mt-2 text-sm leading-6 text-muted">Change your account password. Use at least 8 characters with a mix of letters and numbers.</p><form onSubmit={updatePassword} className="mt-6 tw-grid gap-4"><Field label="Current Password" type="password" value={securityForm.currentPassword} onChange={(e) => setSecurityForm({ ...securityForm, currentPassword: e.target.value })} /><div className="tw-grid gap-4 md:grid-cols-2"><Field label="New Password" type="password" value={securityForm.nextPassword} onChange={(e) => setSecurityForm({ ...securityForm, nextPassword: e.target.value })} /><Field label="Confirm New Password" type="password" value={securityForm.confirmPassword} onChange={(e) => setSecurityForm({ ...securityForm, confirmPassword: e.target.value })} /></div>{securityMessage && <p className="rounded-xl border border-line/20 bg-accent/15 p-3 text-sm text-gold">{securityMessage}</p>}<Button className="w-fit" type="submit">Update Password</Button></form><h3 className="mt-8 font-display text-xl font-normal">Change email</h3><p className="mt-2 text-sm leading-6 text-muted">We send a link to the new email and tell your current one. The change happens when you open the link.</p><form onSubmit={submitEmailChange} className="mt-6 tw-grid gap-4"><div className="tw-grid gap-4 md:grid-cols-2"><Field label="New email" type="email" autoComplete="email" required value={emailForm.newEmail} onChange={(e) => setEmailForm({ ...emailForm, newEmail: e.target.value })} /><Field label="Current password" type="password" autoComplete="current-password" value={emailForm.currentPassword} onChange={(e) => setEmailForm({ ...emailForm, currentPassword: e.target.value })} /></div>{emailMessage && <p role="status" className="rounded-xl border border-line/20 bg-accent/15 p-3 text-sm text-gold">{emailMessage}</p>}<Button className="w-fit" type="submit">Send confirmation link</Button></form></Card>
             )}
           </div>
         </div>

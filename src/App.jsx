@@ -4,7 +4,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Seo } from './components/Seo';
 import { StoreLayout } from './components/Layout';
 import { useRouter } from './hooks/useRouter';
-import { AccountPage, AboutPage, BlogPage, CartPage, CategoriesPage, CheckoutPage, ContactPage, FAQPage, HomeClosing, HomePage, LegalPage, LoginPage, OrderConfirmationPage, PaymentStatusPage, ProductDetailPage, ResetPasswordPage, ReturnsPolicyPage, ReviewsPage, ShopPage, TrackingPage, WishlistPage } from './pages/storefront';
+import { AccountPage, AboutPage, BlogPage, CartPage, CategoriesPage, CheckoutPage, ContactPage, FAQPage, HomeClosing, HomePage, LegalPage, LoginPage, OrderConfirmationPage, PaymentStatusPage, ProductDetailPage, ResetPasswordPage, ReturnsPolicyPage, VerifyEmailPage, ReviewsPage, ShopPage, TrackingPage, WishlistPage } from './pages/storefront';
 // The admin is loaded only when someone opens it, so shoppers never download it.
 const loadAdmin = () => import('./pages/admin');
 const adminPage = (name) => lazy(() => loadAdmin().then((m) => ({ default: m[name] })));
@@ -80,6 +80,7 @@ function AppRouter() {
     case 'register': page = <LoginPage navigate={navigate} mode="register" />; break;
     case 'forgot-password': page = <LoginPage navigate={navigate} mode="forgot" />; break;
     case 'reset-password': page = <ResetPasswordPage navigate={navigate} params={params} />; break;
+    case 'verify-email': page = <VerifyEmailPage navigate={navigate} params={params} />; break;
     case 'account': page = <AccountPage navigate={navigate} params={params} />; break;
     case 'contact': page = <ContactPage />; break;
     case 'about': page = <AboutPage navigate={navigate} />; break;
@@ -93,7 +94,7 @@ function AppRouter() {
       page = <HomePage navigate={navigate} />;
   }
 
-  const home = !['shop','categories','product','cart','checkout','order-confirmation','payment-status','wishlist','tracking','login','register','forgot-password','reset-password','account','contact','about','faq','returns','terms','privacy','reviews','blog'].includes(view);
+  const home = !['shop','categories','product','cart','checkout','order-confirmation','payment-status','wishlist','tracking','login','register','forgot-password','reset-password','verify-email','account','contact','about','faq','returns','terms','privacy','reviews','blog'].includes(view);
   return <><Seo view={view} params={params} /><StoreLayout view={home ? 'home' : view} navigate={navigate} closing={home ? <HomeClosing navigate={navigate} /> : null}><ErrorBoundary key={`${view}:${JSON.stringify(params)}`}>{page}</ErrorBoundary></StoreLayout></>;
 }
 

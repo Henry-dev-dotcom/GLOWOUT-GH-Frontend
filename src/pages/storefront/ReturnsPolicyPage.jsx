@@ -24,8 +24,8 @@ export function ReturnsPolicyPage({ navigate }) {
   function update(field, value) { setForm((current) => ({ ...current, [field]: value })); }
   async function submit(e) {
     e.preventDefault();
-    if (!form.orderId || !form.customer || !form.reason) {
-      setMessage('Please enter your order number, name and return reason.');
+    if (!form.orderId || !form.email || !form.reason) {
+      setMessage('Please enter your order number, the email used at checkout and the return reason.');
       return;
     }
     setSending(true);
@@ -63,10 +63,10 @@ export function ReturnsPolicyPage({ navigate }) {
             <h2 className="heading-md mt-3">Start a return request.</h2>
             <form onSubmit={submit} className="mt-6 tw-grid gap-4">
               <div className="tw-grid gap-4 md:grid-cols-2">
-                <Field label="Order number" value={form.orderId} onChange={(e) => update('orderId', e.target.value)} placeholder="GH-123456" />
+                <Field label="Order number" value={form.orderId} onChange={(e) => update('orderId', e.target.value)} placeholder="GH-7K4M9QXA" />
                 <Field label="Name used at checkout" value={form.customer} onChange={(e) => update('customer', e.target.value)} autoComplete="name" />
               </div>
-              <Field label="Email used at checkout" type="email" value={form.email} onChange={(e) => update('email', e.target.value)} autoComplete="email" />
+              <Field label="Email used at checkout" type="email" required value={form.email} onChange={(e) => update('email', e.target.value)} autoComplete="email" />
               <div className="tw-grid gap-4 md:grid-cols-2">
                 <SelectField label="Return reason" value={form.reason} onChange={(e) => update('reason', e.target.value)}>
                   <option>Wrong item received</option>
