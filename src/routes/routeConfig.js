@@ -12,6 +12,7 @@ export const storefrontRoutes = {
   login: 'Login',
   register: 'Register',
   'forgot-password': 'Forgot Password',
+  'verify-email': 'Confirm Email',
   account: 'Account',
   contact: 'Contact',
   about: 'About',

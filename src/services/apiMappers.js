@@ -102,6 +102,8 @@ export function backendUserToLocal(user) {
     active: user.status ? user.status === 'ACTIVE' : true,
     lastSeen: user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleDateString() : 'Backend account',
     permissions: Array.isArray(user.permissions) ? user.permissions : [],
+    // false only when the server says so: until a buyer confirms their email, orders matched by email stay hidden
+    emailVerified: user.emailVerified !== false,
     address: user.address || '',
     city: user.city || '',
     region: user.region || ''

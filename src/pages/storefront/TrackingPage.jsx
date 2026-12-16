@@ -61,7 +61,7 @@ export function TrackingPage({ params }) {
         <div className="container-lux max-w-5xl">
           <Card className="p-6">
             <form onSubmit={search} className="tw-grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" noValidate>
-              <Field label="Order number" value={orderId} onChange={(e) => setOrderId(e.target.value)} placeholder="GH-123456" autoComplete="off" />
+              <Field label="Order number" value={orderId} onChange={(e) => setOrderId(e.target.value)} placeholder="GH-7K4M9QXA" autoComplete="off" />
               <Field label="Email used at checkout" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
               <Button type="submit" disabled={state.loading}>{state.loading ? 'Looking…' : 'Track order'}</Button>
             </form>

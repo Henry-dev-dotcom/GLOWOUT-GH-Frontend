@@ -8,6 +8,7 @@ export { WishlistPage } from './WishlistPage.jsx';
 export { TrackingPage } from './TrackingPage.jsx';
 export { LoginPage } from './LoginPage.jsx';
 export { ResetPasswordPage } from './ResetPasswordPage.jsx';
+export { VerifyEmailPage } from './VerifyEmailPage.jsx';
 export { AccountPage } from './AccountPage.jsx';
 export { ContactPage } from './ContactPage.jsx';
 export { AboutPage } from './AboutPage.jsx';
