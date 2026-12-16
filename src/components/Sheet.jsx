@@ -4,7 +4,7 @@ import { createSpring, project, rubberBand } from '../utils/spring';
 // A phone bottom sheet that behaves like a physical object: it rises on a spring, follows the finger 1:1
 // from wherever it was grabbed, can be caught mid-flight, keeps the finger's speed on release, decides
 // open or closed from where a flick is heading, and resists softly when pulled past the top.
-export function Sheet({ open, onClose, title, action = null, footer = null, children, labelledBy = 'sheet-title' }) {
+export function Sheet({ open, onClose, title, action = null, footer = null, children, labelledBy = 'sheet-title', layerClassName = '' }) {
   const [mounted, setMounted] = useState(open);
   const panel = useRef(null);
   const scrim = useRef(null);
@@ -98,7 +98,7 @@ export function Sheet({ open, onClose, title, action = null, footer = null, chil
   };
 
   return (
-    <div className="sheet-layer" role="presentation">
+    <div className={`sheet-layer ${layerClassName}`} role="presentation">
       <div ref={scrim} className="sheet-scrim" onClick={onClose} aria-hidden="true" />
       <div ref={panel} className="sheet" role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1}>
         <div className="sheet__grip" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>

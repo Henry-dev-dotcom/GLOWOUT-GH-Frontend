@@ -5,6 +5,7 @@ import { useStore } from '../../context/StoreContext';
 import { Button, Card } from '../../components/Common';
 import { Sheet } from '../../components/Sheet';
 import { money, safeNumber } from '../../utils/helpers';
+import { askConfirm, splitMessage } from '../../components/ConfirmSheet';
 
 export function AdminShell({ view, navigate, title, lead, actions, children }) {
   const { apiStatus, syncWithBackend } = useStore();
@@ -157,5 +158,5 @@ export function SectionTitle({ title, children, action }) {
 }
 
 export function ConfirmButton({ children, message = 'Are you sure?', onConfirm, ...props }) {
-  return <Action tone="danger" {...props} onClick={() => window.confirm(message) && onConfirm?.()}>{children}</Action>;
+  return <Action tone="danger" {...props} onClick={() => askConfirm({ ...splitMessage(message), confirmLabel: typeof children === 'string' ? children : 'Delete' }).then((ok) => ok && onConfirm?.())}>{children}</Action>;
 }

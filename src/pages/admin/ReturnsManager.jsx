@@ -3,6 +3,7 @@ import { Badge, Button, Card, Field, SelectField, StatCard } from '../../compone
 import { useStore } from '../../context/StoreContext';
 import { downloadFile, money, safeNumber, toCSV } from '../../utils/helpers';
 import { Action, AdminShell, ConfirmButton, DetailGrid, Modal, SectionTitle, Timeline, Toolbar } from './_AdminShared.jsx';
+import { tell } from '../../components/ConfirmSheet';
 
 const returnStatuses = ['requested', 'reviewing', 'approved', 'item-received', 'refunded', 'declined', 'closed'];
 const returnSteps = [
@@ -53,7 +54,7 @@ export function ReturnsManager({ view, navigate }) {
 
   function restockOrderItems(ret) {
     const order = orders.find((item) => item.id === ret.orderId);
-    if (!order) return alert('No linked order found for restock.');
+    if (!order) return tell({ title: 'No linked order found', body: 'This return is not linked to an order, so nothing can go back into stock automatically.' });
     order.items.forEach((item) => {
       const product = products.find((p) => p.id === item.productId);
       if (product) upsertProduct({ ...product, stock: safeNumber(product.stock) + safeNumber(item.qty) });

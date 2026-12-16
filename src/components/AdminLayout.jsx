@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { can, PAGE_PERMISSION } from '../utils/access';
 import { AdminIcon } from './AdminIcon';
+import { ConfirmHost } from './ConfirmSheet';
 
 // The menu in the order the work comes: the daily jobs first, set-up last.
 const groups = [
@@ -89,6 +90,7 @@ export function AdminLayout({ view, navigate, title, lead, actions, children }) 
   return (
     <div className="theme-admin min-h-screen">
       <a href="#admin-main" className="skip-link">Skip to content</a>
+      <ConfirmHost />
 
       {/* desktop: the dark sidebar */}
       <aside className="admin-dark fixed inset-y-0 left-0 z-40 hidden w-64 flex-col px-4 py-5 lg:flex">

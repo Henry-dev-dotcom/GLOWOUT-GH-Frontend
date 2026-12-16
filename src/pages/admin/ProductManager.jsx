@@ -5,6 +5,7 @@ import { uploadApi } from '../../services';
 import { downloadFile, money, safeNumber } from '../../utils/helpers';
 import { AdminIcon } from '../../components/AdminIcon';
 import { Action, AdminShell, Modal, Toolbar } from './_AdminShared.jsx';
+import { askConfirm, tell } from '../../components/ConfirmSheet';
 
 const MAX_MB = 5;
 
@@ -140,7 +141,12 @@ export function ProductManager({ view, navigate, params = {} }) {
 
   function bulk(action) {
     if (!selected.length) return;
-    if (action === 'delete') { if (!confirm(`Delete ${selected.length} product${selected.length === 1 ? '' : 's'}? This cannot be undone.`)) return; selected.forEach(deleteProduct); }
+    if (action === 'delete') {
+      const ids = selected;
+      askConfirm({ title: `Delete ${ids.length} product${ids.length === 1 ? '' : 's'}?`, body: 'This cannot be undone.' })
+        .then((ok) => { if (ok) { ids.forEach(deleteProduct); setSelected([]); } });
+      return;
+    }
     if (action === 'in') setProducts((list) => list.map((p) => selected.includes(p.id) ? { ...p, available: true } : p));
     if (action === 'out') setProducts((list) => list.map((p) => selected.includes(p.id) ? { ...p, available: false } : p));
     setSelected([]);
@@ -153,8 +159,8 @@ export function ProductManager({ view, navigate, params = {} }) {
       try {
         const data = JSON.parse(text);
         if (!Array.isArray(data)) throw new Error();
-        if (confirm(`Replace the catalogue with the ${data.length} products in ${file.name}?`)) setProducts(data);
-      } catch { alert('That file is not a product export (a JSON list).'); }
+        askConfirm({ title: `Replace the catalogue with the ${data.length} products in ${file.name}?`, body: 'The products in the shop now are swapped for the ones in this file.', confirmLabel: 'Replace' }).then((ok) => ok && setProducts(data));
+      } catch { tell({ title: 'That file is not a product export', body: 'Choose a .json file made with Export: a list of products.' }); }
     });
     e.target.value = '';
   }
@@ -265,7 +271,7 @@ export function ProductManager({ view, navigate, params = {} }) {
                         <Action onClick={() => edit(p)}>Edit</Action>
                         <Action onClick={() => navigate('product', { product: p.slug || p.id })} title="Open in the shop"><AdminIcon name="store" size={16} /><span className="sr-only">View {p.name} in the shop</span></Action>
                         <Action onClick={() => duplicateProduct(p)}>Copy</Action>
-                        <Action tone="danger" onClick={() => confirm(`Delete ${p.name}? This cannot be undone.`) && deleteProduct(p.id)}>Delete</Action>
+                        <Action tone="danger" onClick={() => askConfirm({ title: `Delete ${p.name}?`, body: 'This cannot be undone.' }).then((ok) => ok && deleteProduct(p.id))}>Delete</Action>
                       </div>
                     </td>
                   </tr>

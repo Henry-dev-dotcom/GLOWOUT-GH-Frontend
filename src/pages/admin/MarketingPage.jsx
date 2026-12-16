@@ -3,6 +3,7 @@ import { Badge, Button, Card, Field, SelectField, StatCard } from '../../compone
 import { useStore } from '../../context/StoreContext';
 import { downloadFile, safeNumber, todayISO, uid } from '../../utils/helpers';
 import { Action, AdminShell, ConfirmButton, SectionTitle, Toolbar } from './_AdminShared.jsx';
+import { tell } from '../../components/ConfirmSheet';
 
 function campaignStatus(campaign) {
   const today = todayISO();
@@ -26,7 +27,7 @@ export function MarketingPage({ view, navigate }) {
 
   function saveCampaign(e) {
     e.preventDefault();
-    if (!draft.title) return alert('Campaign title is required.');
+    if (!draft.title) return tell({ title: 'Add a campaign title', body: 'The title is what you see in this list.' });
     const campaign = { ...draft, id: draft.id || uid('camp'), createdAt: draft.createdAt || new Date().toISOString() };
     upsertCampaign(campaign);
     setDraft(blank);
@@ -42,7 +43,7 @@ export function MarketingPage({ view, navigate }) {
 
   function saveAnnouncement() {
     setSettings({ ...settings, announcement: announcement, announcementText: announcement, announcementActive });
-    alert('Announcement settings saved.');
+    tell({ title: 'Announcement saved', body: announcementActive ? 'It shows on the shop now.' : 'It is saved, but switched off.' });
   }
 
   return (
