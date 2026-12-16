@@ -188,14 +188,36 @@ a, button, [role="button"], label, summary { touch-action: manipulation; -webkit
 .quick-layer.is-shown .quick-card { opacity: 1; transform: none; }
 .quick-layer:not(.is-shown) .quick-card { transition-duration: .24s, .2s; }
 
+/* 4b. product page: swipeable photos, buttons that give under the finger, a heart that pops, a bag count that bumps */
+.gallery { position: relative; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 20px; background: var(--surface-2, #F3ECE0); outline: none; }
+.gallery.is-swipeable { touch-action: pan-y; cursor: grab; user-select: none; }
+.gallery.is-swipeable:active { cursor: grabbing; }
+.gallery:focus-visible { box-shadow: 0 0 0 3px var(--ink, #1C1917); }
+.gallery__track { display: flex; height: 100%; will-change: transform; }
+.gallery__slide { flex: 0 0 100%; height: 100%; }
+.gallery__slide img { pointer-events: none; -webkit-user-drag: none; }
+.gallery__counter { position: absolute; right: 12px; bottom: 12px; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-variant-numeric: tabular-nums;
+  color: #fff; background: rgba(28, 25, 23, 0.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.gallery__thumb { transition: transform .16s ease-out, border-color .2s ease; }
+.press { transition: transform .16s ease-out; }
+.press:active:not(:disabled), .gallery__thumb:active { transform: scale(.92); }
+.heart-toggle.is-on svg { color: #B4314F; animation: heart-pop .42s cubic-bezier(.2, .9, .25, 1.4); }
+@keyframes heart-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: none; } }
+.nav__count.bump { animation: count-bump .38s cubic-bezier(.2, .9, .25, 1.5); }
+@keyframes count-bump { 0% { transform: scale(.5); } 60% { transform: scale(1.2); } 100% { transform: none; } }
+@media (min-width: 640px) { .sheet { left: 50%; right: auto; width: min(480px, 100%); margin-left: max(-240px, -50%); } }
+
 /* 5. settings: gentler motion, solid surfaces, stronger edges */
 @media (prefers-reduced-motion: reduce) {
   .quick-card { transform: none !important; transition: opacity .2s ease; }
   .product-tile__link:active .product-tile__media { transform: none; }
+  .press:active:not(:disabled), .gallery__thumb:active { transform: none; }
+  .heart-toggle.is-on svg, .nav__count.bump { animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .nav:not(.is-open), nav.quickbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .quick-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 25, 23, 0.7); }
+  .gallery__counter { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 25, 23, 0.8); }
 }
 @media (prefers-contrast: more) {
   .nav:not(.is-open), nav.quickbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }

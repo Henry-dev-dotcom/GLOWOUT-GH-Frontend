@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Heart, Minus, Plus } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { Button, EmptyState, Link, ProductCard, imgSrc } from '../../components/Common';
+import { PhotoGallery } from '../../components/PhotoGallery';
+import { Sheet } from '../../components/Sheet';
 import { WhatsAppOrderButton } from '../../components/WhatsAppButton';
 import { feeRangeText, freeDeliveryEverywhere } from '../../utils/delivery';
 import { money, safeNumber } from '../../utils/helpers';
@@ -18,10 +20,9 @@ export function ProductDetailPage({ navigate, params }) {
   const { products, categories, addToCart, toggleWishlist, wishlist, settings } = useStore();
   const product = products.find((p) => p.slug === params.product || p.id === params.product);
   const images = product?.images?.length ? product.images : (product?.image ? [product.image] : []);
-  const [image, setImage] = useState(images[0]);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
-  useEffect(() => { setImage(images[0]); setQty(1); setAdded(false); }, [product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setQty(1); setAdded(false); }, [product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const related = useMemo(() => products
     .filter((p) => p.id !== product?.id && p.available && p.category === product?.category)
@@ -39,8 +40,9 @@ export function ProductDetailPage({ navigate, params }) {
   const liked = wishlist.includes(product.id);
   const free = safeNumber(settings.freeDeliveryThreshold);
 
-  function add() { addToCart(product.id, qty); setAdded(true); }
-  function buyNow() { addToCart(product.id, qty); navigate('checkout'); }
+  // the bag already holds it once Add is pressed, so the sheet's buttons only move on
+  function add() { if (addToCart(product.id, qty)) setAdded(qty); }
+  function goTo(view) { setAdded(false); navigate(view); }
 
   const specs = [
     ['Brand', product.brand],
@@ -61,20 +63,7 @@ export function ProductDetailPage({ navigate, params }) {
       <section className="pb-16 pt-4">
         <div className="container-lux tw-grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-16">
           <div className="lg:sticky lg:top-24 lg:self-start">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-surface-2">
-              {image && <img src={imgSrc(image, 1200)} alt={product.name} className="img-cover" fetchPriority="high" />}
-              {product.badge && <span className="absolute left-4 top-4 rounded-full bg-surface-1 px-3 py-1 text-[13px] font-medium">{product.badge}</span>}
-            </div>
-            {images.length > 1 && (
-              <div className="mt-3 flex gap-3">
-                {images.map((img, i) => (
-                  <button key={img} type="button" onClick={() => setImage(img)} aria-pressed={image === img} aria-label={`Photo ${i + 1} of ${images.length}`}
-                    className={`h-24 w-20 shrink-0 overflow-hidden rounded-xl border-2 ${image === img ? 'border-fg' : 'border-transparent'}`}>
-                    <img src={imgSrc(img, 200)} alt="" className="img-cover" loading="lazy" />
-                  </button>
-                ))}
-              </div>
-            )}
+            <PhotoGallery images={images} alt={product.name} badge={product.badge} />
           </div>
 
           <div>
@@ -91,21 +80,17 @@ export function ProductDetailPage({ navigate, params }) {
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <div className="inline-flex h-12 items-center rounded-full border border-line/20" role="group" aria-label="Quantity">
-                <button type="button" className="tw-grid h-12 w-12 place-items-center disabled:opacity-40" disabled={qty <= 1} onClick={() => setQty((v) => Math.max(1, v - 1))} aria-label="One fewer"><Minus size={16} /></button>
+                <button type="button" className="press tw-grid h-12 w-12 place-items-center disabled:opacity-40" disabled={qty <= 1} onClick={() => setQty((v) => Math.max(1, v - 1))} aria-label="One fewer"><Minus size={16} /></button>
                 <span className="min-w-8 text-center" aria-live="polite">{qty}</span>
-                <button type="button" className="tw-grid h-12 w-12 place-items-center disabled:opacity-40" disabled={qty >= stock} onClick={() => setQty((v) => Math.min(stock, v + 1))} aria-label="One more"><Plus size={16} /></button>
+                <button type="button" className="press tw-grid h-12 w-12 place-items-center disabled:opacity-40" disabled={qty >= stock} onClick={() => setQty((v) => Math.min(stock, v + 1))} aria-label="One more"><Plus size={16} /></button>
               </div>
               <Button disabled={!inStock} onClick={add} className="flex-1 justify-center sm:flex-none">Add to cart</Button>
               <button type="button" onClick={() => toggleWishlist(product.id)} aria-pressed={liked} aria-label={liked ? 'Remove from saved' : 'Save for later'}
-                className="tw-grid h-12 w-12 place-items-center rounded-full border border-line/20 hover:border-fg">
+                className={`press heart-toggle tw-grid h-12 w-12 place-items-center rounded-full border border-line/20 hover:border-fg ${liked ? 'is-on' : ''}`}>
                 <Heart size={18} fill={liked ? 'currentColor' : 'none'} />
               </button>
             </div>
-            {added && (
-              <p className="mt-3 text-sm" role="status">
-                Added to your cart. <Link to="cart" navigate={navigate} className="underline underline-offset-4">View cart</Link> or <button type="button" className="underline underline-offset-4" onClick={buyNow}>check out now</button>.
-              </p>
-            )}
+            <p className="sr-only" role="status">{added ? `Added ${added} to your bag` : ''}</p>
             <div className="mt-4"><WhatsAppOrderButton product={product} /></div>
 
             <dl className="mt-10 border-t border-line/15">
@@ -126,6 +111,24 @@ export function ProductDetailPage({ navigate, params }) {
           </div>
         </div>
       </section>
+
+      <Sheet open={!!added} onClose={() => setAdded(false)} title="Added to your bag" labelledBy="added-title"
+        action={<button type="button" className="press min-h-[44px] px-2 text-sm underline underline-offset-4" onClick={() => setAdded(false)}>Keep shopping</button>}
+        footer={(
+          <div className="flex gap-3">
+            <Button variant="ghost" className="flex-1 justify-center" onClick={() => goTo('cart')}>View bag</Button>
+            <Button className="flex-1 justify-center" onClick={() => goTo('checkout')}>Check out</Button>
+          </div>
+        )}>
+        <div className="flex items-center gap-4">
+          {images[0] && <img src={imgSrc(images[0], 200)} alt="" className="h-20 w-16 shrink-0 rounded-xl object-cover" />}
+          <div className="min-w-0">
+            <p className="truncate font-medium">{product.name}</p>
+            <p className="mt-1 text-sm text-muted">{added || qty} × {money(product.price, settings.currency)}</p>
+          </div>
+          <p className="ml-auto shrink-0">{money(product.price * (added || qty), settings.currency)}</p>
+        </div>
+      </Sheet>
 
       {!!related.length && (
         <section className="pb-20">

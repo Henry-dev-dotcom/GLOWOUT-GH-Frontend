@@ -91,12 +91,12 @@ export function Header({ view, navigate }) {
         </nav>
         <div className="nav__actions">
           <Link to="wishlist" navigate={navigate} className="nav__link" aria-label={`Saved items: ${wishlist.length}`}>Saved {wishlist.length > 0 && <span className="nav__count">{wishlist.length}</span>}</Link>
-          <Link to="cart" navigate={navigate} className="nav__link" aria-label={`Cart: ${cartCount} items`}>Cart {cartCount > 0 && <span className="nav__count">{cartCount}</span>}</Link>
+          <Link to="cart" navigate={navigate} className="nav__link" aria-label={`Cart: ${cartCount} items`}>Cart {cartCount > 0 && <span key={cartCount} className="nav__count bump">{cartCount}</span>}</Link>
           <Link to={currentUser ? 'account' : 'login'} navigate={navigate} className="nav__link">{currentUser ? 'Account' : 'Sign in'}</Link>
           {currentUser?.type === 'admin' && <Link to="admin.dashboard" navigate={navigate} className="nav__link">Admin</Link>}
           <Link to="shop" navigate={navigate} className="btn btn--primary">{MAIN_ACTION}</Link>
         </div>
-        <Link to="cart" navigate={navigate} className="nav__bag" aria-label={`Cart: ${cartCount} items`}><ShoppingBag size={18} aria-hidden="true" />{cartCount > 0 ? <span className="nav__count">{cartCount}</span> : 'Cart'}</Link>
+        <Link to="cart" navigate={navigate} className="nav__bag" aria-label={`Cart: ${cartCount} items`}><ShoppingBag size={18} aria-hidden="true" />{cartCount > 0 ? <span key={cartCount} className="nav__count bump">{cartCount}</span> : 'Cart'}</Link>
         <button className="nav__toggle" type="button" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">{open ? <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /> : <path d="M2 5h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />}</svg>
         </button>

@@ -82,8 +82,10 @@ export function Sheet({ open, onClose, title, action = null, footer = null, chil
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
-    const a = d.samples[0]; const b = d.samples[d.samples.length - 1];
-    const dt = (b.t - a.t) / 1000;
+    // only the last 100 ms count: a finger that stopped before lifting carries no speed
+    const recent = d.samples.filter((s) => e.timeStamp - s.t < 100);
+    const a = recent[0]; const b = recent[recent.length - 1];
+    const dt = a && b ? (b.t - a.t) / 1000 : 0;
     const velocity = dt > 0 ? (b.y - a.y) / dt : 0;
     const landing = spring.current.value + project(velocity);
     // the shop already asked it to close (e.g. Show products), or the flick heads past halfway: go down
