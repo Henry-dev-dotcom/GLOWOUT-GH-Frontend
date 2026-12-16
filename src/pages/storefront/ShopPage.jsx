@@ -2,6 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { Badge, Button, Card, EmptyState, Field, PageHero, ProductCard, ProductImage, Reveal, SelectField } from '../../components/Common';
 import { money, safeNumber } from '../../utils/helpers';
+import { Sheet } from '../../components/Sheet';
+
+const useWide = () => {
+  const q = '(min-width: 1024px)';
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+  useEffect(() => { const m = window.matchMedia(q); const on = () => setWide(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
+  return wide;
+};
 
 const PAGE_SIZE = 6;
 
@@ -16,8 +24,10 @@ export function ShopPage({ navigate, params }) {
   const [sort, setSort] = useState('featured');
   const [page, setPage] = useState(1);
   const [quickView, setQuickView] = useState(null);
+  const quickFrom = useRef(null); // the button that opened it: the window grows from there and returns there
   const [filtersOpen, setFiltersOpen] = useState(false);
   const searchRef = useRef(null);
+  const wide = useWide();
   // a search started from the menu while already on this page
   useEffect(() => { if (params.q !== undefined) { setQuery(params.q || ''); setPage(1); } }, [params.q]);
 
@@ -58,7 +68,6 @@ export function ShopPage({ navigate, params }) {
     setCategory('all');
     setBrand('all');
     setStock('available');
-    setRating('all');
     setPriceMin('');
     setPriceMax('');
     setSort('featured');
@@ -68,6 +77,36 @@ export function ShopPage({ navigate, params }) {
   function applyAndReset(setter) {
     return (event) => { setter(event.target.value); setPage(1); };
   }
+
+  const fields = (
+    <div className="space-y-4">
+      <SelectField label="Category" value={category} onChange={applyAndReset(setCategory)}>
+        <option value="all">All Categories</option>
+        {categories.filter((c) => c.visible).map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+      </SelectField>
+      <SelectField label="Brand" value={brand} onChange={applyAndReset(setBrand)}>
+        <option value="all">All Brands</option>
+        {brands.map((name) => <option key={name} value={name}>{name}</option>)}
+      </SelectField>
+      <div className="tw-grid grid-cols-2 gap-3">
+        <Field label="Min Price" type="number" value={priceMin} onChange={applyAndReset(setPriceMin)} placeholder="0" />
+        <Field label="Max Price" type="number" value={priceMax} onChange={applyAndReset(setPriceMax)} placeholder="1000" />
+      </div>
+      <SelectField label="Stock" value={stock} onChange={applyAndReset(setStock)}>
+        <option value="available">Available</option>
+        <option value="low">Low stock</option>
+        <option value="out">Out of stock</option>
+        <option value="all">All stock states</option>
+      </SelectField>
+      <SelectField label="Sort" value={sort} onChange={applyAndReset(setSort)}>
+        <option value="featured">Featured</option>
+        <option value="newest">Newest</option>
+        <option value="price-low">Price: Low to High</option>
+        <option value="price-high">Price: High to Low</option>
+        <option value="stock">Stock</option>
+      </SelectField>
+    </div>
+  );
 
   return (
     <>
@@ -84,44 +123,18 @@ export function ShopPage({ navigate, params }) {
             {query && <button type="button" onClick={() => { setQuery(''); setPage(1); searchRef.current?.focus(); }} aria-label="Clear the search" className="absolute right-1.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-xl text-muted hover:text-fg">×</button>}
           </form>
           <div className="mt-3 flex items-center gap-3 lg:hidden">
-            <button type="button" onClick={() => setFiltersOpen((o) => !o)} aria-expanded={filtersOpen} aria-controls="shop-filters" className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line/20 px-4 text-sm font-bold">
-              {filtersOpen ? 'Hide filters' : 'Filters and sort'}{activeFilters ? <span className="rounded-full bg-accent px-2 text-xs text-ink">{activeFilters}</span> : null}
+            <button type="button" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog" aria-expanded={filtersOpen && !wide} className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-line/20 px-4 text-sm font-bold">
+              Filters and sort{activeFilters ? <span className="rounded-full bg-accent px-2 text-xs text-ink">{activeFilters}</span> : null}
             </button>
           </div>
         </div>
         <div className="container-lux tw-grid gap-8 lg:grid-cols-[300px_1fr]">
-          <Card id="shop-filters" className={`h-fit p-5 lg:sticky lg:top-24 lg:block ${filtersOpen ? 'block' : 'hidden'}`}>
+          <Card id="shop-filters" className="hidden h-fit p-5 lg:sticky lg:top-24 lg:block">
             <div className="mb-5 flex items-center justify-between gap-3">
               <h2 className="font-display text-2xl font-normal">Filters</h2>
               <button onClick={clearFilters} className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-gold">Reset</button>
             </div>
-            <div className="space-y-4">
-              <SelectField label="Category" value={category} onChange={applyAndReset(setCategory)}>
-                <option value="all">All Categories</option>
-                {categories.filter((c) => c.visible).map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
-              </SelectField>
-              <SelectField label="Brand" value={brand} onChange={applyAndReset(setBrand)}>
-                <option value="all">All Brands</option>
-                {brands.map((name) => <option key={name} value={name}>{name}</option>)}
-              </SelectField>
-              <div className="tw-grid grid-cols-2 gap-3">
-                <Field label="Min Price" type="number" value={priceMin} onChange={applyAndReset(setPriceMin)} placeholder="0" />
-                <Field label="Max Price" type="number" value={priceMax} onChange={applyAndReset(setPriceMax)} placeholder="1000" />
-              </div>
-              <SelectField label="Stock" value={stock} onChange={applyAndReset(setStock)}>
-                <option value="available">Available</option>
-                <option value="low">Low stock</option>
-                <option value="out">Out of stock</option>
-                <option value="all">All stock states</option>
-              </SelectField>
-              <SelectField label="Sort" value={sort} onChange={applyAndReset(setSort)}>
-                <option value="featured">Featured</option>
-                <option value="newest">Newest</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="stock">Stock</option>
-              </SelectField>
-            </div>
+            {wide ? fields : null}
           </Card>
 
           <div>
@@ -142,7 +155,7 @@ export function ShopPage({ navigate, params }) {
                   {visibleProducts.map((product, i) => (
                     <Reveal key={product.id} delay={Math.min(i, 5) * 50} className="relative">
                       <ProductCard product={product} navigate={navigate} />
-                      <button onClick={() => setQuickView(product)} className="absolute right-4 top-4 hidden min-h-[44px] items-center rounded-full border border-line/20 bg-surface-0 px-4 text-sm font-bold text-gold sm:inline-flex backdrop-blur hover:bg-accent hover:text-ink">
+                      <button onClick={(e) => { quickFrom.current = e.currentTarget; setQuickView(product); }} className="absolute right-4 top-4 hidden min-h-[44px] items-center rounded-full border border-line/20 bg-surface-0 px-4 text-sm font-bold text-gold sm:inline-flex backdrop-blur hover:bg-accent hover:text-ink">
                         Quick View
                       </button>
                     </Reveal>
@@ -163,9 +176,16 @@ export function ShopPage({ navigate, params }) {
         </div>
       </section>
 
+      <Sheet open={filtersOpen && !wide} onClose={() => setFiltersOpen(false)} title="Filters" labelledBy="filters-sheet-title"
+        action={<button type="button" onClick={clearFilters} className="inline-flex min-h-[44px] items-center px-2 text-sm font-semibold text-gold">Reset</button>}
+        footer={<button type="button" className="btn btn--primary w-full" onClick={() => setFiltersOpen(false)}>Show {filtered.length} {filtered.length === 1 ? 'product' : 'products'}</button>}>
+        {fields}
+      </Sheet>
+
       {quickView && (
         <QuickViewModal
           product={quickView}
+          from={quickFrom}
           settings={settings}
           liked={wishlist.includes(quickView.id)}
           onClose={() => setQuickView(null)}
@@ -178,10 +198,30 @@ export function ShopPage({ navigate, params }) {
   );
 }
 
-function QuickViewModal({ product, settings, liked, onClose, onAdd, onWishlist, onDetails }) {
+function QuickViewModal({ product, settings, liked, from, onClose: done, onAdd, onWishlist, onDetails }) {
+  const card = useRef(null);
+  const [shown, setShown] = useState(false);
+  // grow out of the Quick View button, and go back into it on close (same path in and out)
+  useEffect(() => {
+    const btn = from?.current?.getBoundingClientRect(); const box = card.current?.getBoundingClientRect();
+    if (btn && box) card.current.style.transformOrigin = `${btn.left + btn.width / 2 - box.left}px ${btn.top + btn.height / 2 - box.top}px`;
+    const raf = requestAnimationFrame(() => setShown(true));
+    card.current?.focus({ preventScroll: true });
+    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { cancelAnimationFrame(raf); document.body.style.overflow = prev; };
+  }, []);
+  const closing = useRef(false);
+  const onClose = () => {
+    if (closing.current) return; closing.current = true;
+    setShown(false);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => { done(); from?.current?.focus?.(); }, still ? 0 : 260);
+  };
+  useEffect(() => { const k = (e) => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, []);
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <Card className="max-h-[90vh] w-full max-w-4xl overflow-y-auto p-4 md:p-6">
+    <div className={`quick-layer${shown ? ' is-shown' : ''}`} role="dialog" aria-modal="true" aria-label={product.name}>
+      <div className="quick-scrim" onClick={onClose} aria-hidden="true" />
+      <Card ref={card} tabIndex={-1} className="quick-card max-h-[90vh] w-full max-w-4xl overflow-y-auto p-4 md:p-6">
         <div className="mb-4 flex items-center justify-between gap-4">
           <Badge>{product.brand}</Badge>
           <button onClick={onClose} className="rounded-full border border-line/15 px-3 py-1 text-sm text-fg/80 hover:text-fg">Close</button>

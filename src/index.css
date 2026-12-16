@@ -148,3 +148,58 @@ nav.quickbar .nav__count { position: absolute; top: 0; left: auto; right: 8px; m
   box-shadow: 0 0 0 2px var(--bg); }
 @media (max-width: 1023px) { :root main > .page { padding-bottom: calc(var(--s-9) + 69px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .quickbar__icon, .nav__bag { transition: none; } .quickbar a:active .quickbar__icon, .nav__bag:active { transform: none; } }
+
+/* ---------------------------------------------------------------- fluid, physical UI (apple-style-ui skill)
+   1. touch answers on press, with no tap delay or grey flash */
+a, button, [role="button"], label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.product-tile__media { transition: transform .16s ease-out; }
+.product-tile__link:active .product-tile__media { transform: scale(.985); }
+:is(.lux-card, .acct-card) button:not(.btn):active:not(:disabled) { opacity: .7; }
+
+/* 2. glass bars: the page scrolls on under the top and bottom bars, blurred, instead of under opaque strips */
+.nav:not(.is-open), nav.quickbar {
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+}
+.nav:not(.is-open) { border-bottom-color: rgba(180, 155, 115, 0.2); }
+
+/* 3. the phone bottom sheet (components/Sheet.jsx): its position is driven by a spring in script */
+.sheet-layer { position: fixed; inset: 0; z-index: 60; }
+.sheet-scrim { position: absolute; inset: 0; background: rgba(28, 25, 23, 0.38); opacity: 0; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-height: min(86svh, 720px);
+  background: #FFFDF9; border-radius: 24px 24px 0 0; box-shadow: 0 -12px 40px rgba(35, 25, 15, 0.14);
+  transform: translate3d(0, 100%, 0); will-change: transform; outline: none; }
+.sheet__grip { flex: none; padding: 8px 20px 4px; cursor: grab; touch-action: none; user-select: none; }
+.sheet__grip:active { cursor: grabbing; }
+.sheet__handle { display: block; width: 40px; height: 5px; margin: 0 auto 8px; border-radius: 999px; background: rgba(120, 100, 75, 0.3); }
+.sheet__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.sheet__title { font: var(--display-weight) 24px/1.15 var(--font-display); letter-spacing: -0.015em; }
+.sheet__body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 8px 20px 20px; }
+.sheet__foot { flex: none; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(180, 155, 115, 0.2); background: #FFFDF9; }
+.sheet__foot .btn { height: 48px; }
+
+/* 4. Quick View grows out of its button and goes back into it; the backdrop dims to focus */
+.quick-layer { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.quick-scrim { position: absolute; inset: 0; background: rgba(28, 25, 23, 0.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  opacity: 0; transition: opacity .24s ease; }
+.quick-card { position: relative; opacity: 0; transform: scale(.92); outline: none;
+  transition: transform .42s cubic-bezier(.2, .9, .25, 1), opacity .2s ease; }
+.quick-layer.is-shown .quick-scrim { opacity: 1; }
+.quick-layer.is-shown .quick-card { opacity: 1; transform: none; }
+.quick-layer:not(.is-shown) .quick-card { transition-duration: .24s, .2s; }
+
+/* 5. settings: gentler motion, solid surfaces, stronger edges */
+@media (prefers-reduced-motion: reduce) {
+  .quick-card { transform: none !important; transition: opacity .2s ease; }
+  .product-tile__link:active .product-tile__media { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nav:not(.is-open), nav.quickbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .quick-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 25, 23, 0.7); }
+}
+@media (prefers-contrast: more) {
+  .nav:not(.is-open), nav.quickbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nav:not(.is-open) { border-bottom-color: var(--ink); }
+  nav.quickbar { border-top-color: var(--ink); }
+  .sheet { border-top: 1px solid var(--ink); }
+}
