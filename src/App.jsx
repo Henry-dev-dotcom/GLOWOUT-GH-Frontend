@@ -1,12 +1,30 @@
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Seo } from './components/Seo';
 import { StoreLayout } from './components/Layout';
 import { useRouter } from './hooks/useRouter';
 import { AccountPage, AboutPage, BlogPage, CartPage, CategoriesPage, CheckoutPage, ContactPage, FAQPage, HomeClosing, HomePage, LegalPage, LoginPage, OrderConfirmationPage, PaymentStatusPage, ProductDetailPage, ResetPasswordPage, ReturnsPolicyPage, ReviewsPage, ShopPage, TrackingPage, WishlistPage } from './pages/storefront';
-import { AdminDashboard, AnalyticsPage, CategoryManager, CustomersManager, FinancePage, MarketingPage, MessagesPage, OrdersManager, ProductManager, ReturnsManager, SettingsPage, TeamPage } from './pages/admin';
-import { AdminLayout } from './components/AdminLayout';
+// The admin is loaded only when someone opens it, so shoppers never download it.
+const loadAdmin = () => import('./pages/admin');
+const adminPage = (name) => lazy(() => loadAdmin().then((m) => ({ default: m[name] })));
+const AdminDashboard = adminPage('AdminDashboard');
+const ProductManager = adminPage('ProductManager');
+const CategoryManager = adminPage('CategoryManager');
+const OrdersManager = adminPage('OrdersManager');
+const ReturnsManager = adminPage('ReturnsManager');
+const CustomersManager = adminPage('CustomersManager');
+const MessagesPage = adminPage('MessagesPage');
+const AnalyticsPage = adminPage('AnalyticsPage');
+const MarketingPage = adminPage('MarketingPage');
+const FinancePage = adminPage('FinancePage');
+const SettingsPage = adminPage('SettingsPage');
+const TeamPage = adminPage('TeamPage');
+const AdminLayout = lazy(() => import('./components/AdminLayout').then((m) => ({ default: m.AdminLayout })));
+
+function AdminLoading() {
+  return <div className="admin-loading" role="status" aria-live="polite"><span className="admin-loading__dot" aria-hidden="true" />Opening the admin…</div>;
+}
 import { can, PAGE_PERMISSION } from './utils/access';
 import { Button } from './components/Common';
 
@@ -45,7 +63,7 @@ function AppRouter() {
     'admin.team': <TeamPage view={view} navigate={navigate} params={params} />
   }), [view, navigate, params]);
 
-  if (adminPages[view]) return <><Seo view={view} params={params} /><RequireAdmin view={view} navigate={navigate}>{adminPages[view]}</RequireAdmin></>;
+  if (adminPages[view]) return <><Seo view={view} params={params} /><ErrorBoundary key={view}><Suspense fallback={<AdminLoading />}><RequireAdmin view={view} navigate={navigate}>{adminPages[view]}</RequireAdmin></Suspense></ErrorBoundary></>;
 
   let page;
   switch (view) {

@@ -280,3 +280,9 @@ a[aria-label="Chat with us on WhatsApp"] { transition: transform .42s cubic-bezi
   nav.quickbar { border-top-color: var(--ink); }
   .sheet { border-top: 1px solid var(--ink); }
 }
+
+/* Shown for a moment while the admin's code downloads */
+.admin-loading { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--muted); font-size: 15px; }
+.admin-loading__dot { width: 10px; height: 10px; border-radius: 999px; background: currentColor; animation: admin-loading-pulse 1s ease-in-out infinite alternate; }
+@keyframes admin-loading-pulse { from { opacity: .25; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .admin-loading__dot { animation: none; } }
