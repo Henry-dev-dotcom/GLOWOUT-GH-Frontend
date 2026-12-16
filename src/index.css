@@ -207,17 +207,70 @@ a, button, [role="button"], label, summary { touch-action: manipulation; -webkit
 @keyframes count-bump { 0% { transform: scale(.5); } 60% { transform: scale(1.2); } 100% { transform: none; } }
 @media (min-width: 640px) { .sheet { left: 50%; right: auto; width: min(480px, 100%); margin-left: max(-240px, -50%); } }
 
+/* 4c. cart, checkout, FAQ and admin pop-ups */
+.swipe-row { position: relative; border-radius: 20px; overflow: hidden; --reveal: 0; }
+.swipe-row__action { position: absolute; inset: 0 0 0 auto; width: 100%; display: flex; align-items: center; justify-content: flex-end; padding-right: 22px;
+  background: #B4314F; color: #fff; font-weight: 600; font-size: 15px; opacity: min(1, calc(var(--reveal) * 1.6)); }
+.swipe-row__front { position: relative; touch-action: pan-y; will-change: transform; }
+.swipe-row__front > .lux-card { background: var(--surface-1, #FFFDF9); }
+@media (pointer: fine) { .swipe-row__action { display: none; } }
+.collapse-box { overflow: hidden; }
+.collapse-box.is-collapsing { transition: height .28s cubic-bezier(.2, .9, .25, 1), opacity .2s ease; opacity: 0; }
+
+.cart-bar { position: fixed; left: 12px; right: 12px; z-index: 30; bottom: calc(68px + 10px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 20px;
+  border: 1px solid rgba(180, 155, 115, 0.22); box-shadow: 0 10px 30px rgba(35, 25, 15, 0.14);
+  background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
+  transform: translate3d(0, calc(100% + 100px), 0); transition: transform .42s cubic-bezier(.2, .9, .25, 1); }
+.cart-bar.is-shown { transform: none; }
+.cart-bar .btn { height: 48px; }
+:root:has(.cart-bar.is-shown) a[aria-label="Chat with us on WhatsApp"] { transform: translateY(-74px); }
+a[aria-label="Chat with us on WhatsApp"] { transition: transform .42s cubic-bezier(.2, .9, .25, 1), background-color .2s; }
+
+.undo-toast { position: fixed; left: 50%; z-index: 31; bottom: calc(68px + 10px + env(safe-area-inset-bottom)); width: min(420px, calc(100% - 24px));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 18px; border-radius: 16px;
+  color: #FFFDF9; background: rgba(28, 25, 23, 0.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(35, 25, 15, 0.2); animation: toast-in .42s cubic-bezier(.2, .9, .25, 1) both; transform: translateX(-50%); }
+:root:has(.cart-bar.is-shown) .undo-toast { bottom: calc(68px + 84px + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .undo-toast { bottom: 24px; } }
+.undo-toast__btn { min-height: 40px; padding: 0 14px; border-radius: 12px; font-weight: 600; color: #F2D9A0; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 16px) scale(.96); } }
+.progress-fill { transition: width .6s cubic-bezier(.2, .9, .25, 1); }
+
+.step-card { animation: step-forward .38s cubic-bezier(.2, .9, .25, 1) both; }
+.step-card[data-dir="back"] { animation-name: step-back; }
+@keyframes step-forward { from { opacity: 0; transform: translateX(28px); } }
+@keyframes step-back { from { opacity: 0; transform: translateX(-28px); } }
+
+.fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .34s cubic-bezier(.2, .9, .25, 1); }
+.fold.is-open { grid-template-rows: 1fr; }
+.fold__inner { min-height: 0; overflow: hidden; }
+.fold__inner > * { opacity: 0; transition: opacity .2s ease; }
+.fold.is-open .fold__inner > * { opacity: 1; transition-delay: .06s; }
+.faq-plus { display: inline-block; transition: transform .34s cubic-bezier(.2, .9, .25, 1.3); }
+.faq-plus.is-open { transform: rotate(45deg); }
+
+.modal-in { animation: fade-in .22s ease both; }
+.modal-in__card { animation: grow-in .36s cubic-bezier(.2, .9, .25, 1) both; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes grow-in { from { opacity: 0; transform: scale(.95) translateY(8px); } }
+
 /* 5. settings: gentler motion, solid surfaces, stronger edges */
 @media (prefers-reduced-motion: reduce) {
   .quick-card { transform: none !important; transition: opacity .2s ease; }
   .product-tile__link:active .product-tile__media { transform: none; }
   .press:active:not(:disabled), .gallery__thumb:active { transform: none; }
   .heart-toggle.is-on svg, .nav__count.bump { animation: none; }
+  .step-card, .modal-in, .modal-in__card, .undo-toast { animation: none; }
+  .undo-toast { transform: translateX(-50%); }
+  .cart-bar, .fold, .fold__inner > *, .faq-plus, .progress-fill, .collapse-box.is-collapsing, a[aria-label="Chat with us on WhatsApp"] { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .nav:not(.is-open), nav.quickbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .quick-scrim { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 25, 23, 0.7); }
   .gallery__counter { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 25, 23, 0.8); }
+  .cart-bar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .undo-toast { background: #1C1917; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
   .nav:not(.is-open), nav.quickbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }

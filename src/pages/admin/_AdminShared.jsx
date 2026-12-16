@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { AdminIcon } from '../../components/AdminIcon';
 import { useStore } from '../../context/StoreContext';
 import { Button, Card } from '../../components/Common';
+import { Sheet } from '../../components/Sheet';
 import { money, safeNumber } from '../../utils/helpers';
 
 export function AdminShell({ view, navigate, title, lead, actions, children }) {
@@ -44,11 +46,32 @@ export function Action({ children, tone, ...props }) {
   return <button className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line/20 bg-surface-1 px-3 text-sm font-medium transition-colors max-sm:min-h-[44px] disabled:opacity-40 ${look}`} {...props}>{children}</button>;
 }
 
+function usePhone() {
+  const query = '(max-width: 639px)';
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setPhone(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return phone;
+}
+
 export function Modal({ title, children, onClose, footer, wide = false }) {
+  const phone = usePhone();
   if (!title && !children) return null;
+  if (phone) {
+    return (
+      <Sheet open onClose={onClose} title={title} labelledBy="admin-sheet-title" footer={footer}
+        action={<button type="button" onClick={onClose} className="press flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm text-fg/80"><AdminIcon name="x" size={18} />Close</button>}>
+        {children}
+      </Sheet>
+    );
+  }
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/40 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title} onKeyDown={(e) => e.key === 'Escape' && onClose?.()}>
-      <div className={`flex max-h-[94vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface-1 shadow-2xl sm:max-h-[90vh] sm:rounded-2xl ${wide ? 'sm:max-w-5xl' : 'sm:max-w-2xl'}`}>
+    <div className="modal-in fixed inset-0 z-[100] flex items-end justify-center bg-ink/40 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title} onKeyDown={(e) => e.key === 'Escape' && onClose?.()}>
+      <div className={`modal-in__card flex max-h-[94vh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface-1 shadow-2xl sm:max-h-[90vh] sm:rounded-2xl ${wide ? 'sm:max-w-5xl' : 'sm:max-w-2xl'}`}>
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line/15 px-5 py-3">
           <h2 className="min-w-0 truncate text-xl tracking-tight text-fg">{title}</h2>
           <button onClick={onClose} autoFocus className="flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-sm text-fg/80 hover:bg-surface-2 hover:text-fg"><AdminIcon name="x" size={18} />Close</button>

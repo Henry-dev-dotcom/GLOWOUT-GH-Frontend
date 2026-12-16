@@ -38,11 +38,13 @@ const faqGroups = [
 function FAQItem({ question, answer, open, onClick }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-line/15 bg-surface-1">
-      <button onClick={onClick} className="flex w-full items-center justify-between gap-4 p-5 text-left font-bold text-fg hover:bg-surface-2">
+      <button onClick={onClick} aria-expanded={open} className="flex w-full items-center justify-between gap-4 p-5 text-left font-bold text-fg hover:bg-surface-2">
         <span>{question}</span>
-        <span className="text-xl text-gold">{open ? '−' : '+'}</span>
+        <span className={`faq-plus text-xl text-gold ${open ? 'is-open' : ''}`} aria-hidden="true">+</span>
       </button>
-      {open && <div className="border-t border-line/15 p-5 leading-8 text-muted">{answer}</div>}
+      <div className={`fold ${open ? 'is-open' : ''}`} inert={!open}>
+        <div className="fold__inner"><div className="border-t border-line/15 p-5 leading-8 text-muted">{answer}</div></div>
+      </div>
     </div>
   );
 }

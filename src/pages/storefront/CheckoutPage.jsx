@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { Badge, Button, Card, EmptyState, Field, PageHero, ProductImage, SelectField } from '../../components/Common';
 import { isValidEmail, isValidGhanaPhone, money } from '../../utils/helpers';
@@ -80,6 +80,9 @@ function PaymentFields({ method, form, update }) {
 export function CheckoutPage({ navigate }) {
   const { cartItems, cartTotals, placeOrder, startPaystackPayment, settings, currentUser, savedAddresses } = useStore();
   const [step, setStep] = useState(1);
+  const lastStep = useRef(1);
+  const stepDir = step >= lastStep.current ? 'forward' : 'back';
+  useEffect(() => { lastStep.current = step; }, [step]);
   const [message, setMessage] = useState({ type: '', text: '' });
   const [form, setForm] = useState({
     name: '', email: '', phone: '', city: '', region: '', address: '', deliveryMethod: 'standard', paymentMethod: 'Mobile Money', momoNetwork: 'MTN Mobile Money', momo: '', cardName: '', billingEmail: '', bankReference: '', notes: '', terms: false
@@ -180,7 +183,7 @@ export function CheckoutPage({ navigate }) {
               <StepPill number="3" label="Review" active={step === 3} complete={false} />
             </div>
 
-            {step === 1 && <Card className="p-6">
+            {step === 1 && <Card key="step-1" className="step-card p-6" data-dir={stepDir}>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div><h3 className="font-display text-2xl font-normal">Customer & Delivery</h3><p className="mt-2 text-sm text-muted">Where should we send your GLOWOUT GH order?</p></div>
                 {selectedAddress && <Button type="button" variant="outline" onClick={() => applyAddress(selectedAddress)}>Use Saved Address</Button>}
@@ -199,7 +202,7 @@ export function CheckoutPage({ navigate }) {
               <h4 className="mt-8 font-display text-xl font-normal">Delivery Method</h4>
               {!form.region && <p className="mt-2 text-sm text-muted">Choose your region above to see the delivery fee for where you are.</p>}
               <div className="mt-4 tw-grid gap-3 md:grid-cols-3">
-                {DELIVERY_METHODS.map((method) => ({ method, off: deliveryPricing[method.id] === null })).map(({ method, off }) => <button type="button" key={method.id} disabled={off} aria-disabled={off} onClick={() => update('deliveryMethod', method.id)} className={`rounded-2xl border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${form.deliveryMethod === method.id ? 'border-fg bg-accent/15' : 'border-line/15 bg-surface-2 hover:border-line/20'}`}>
+                {DELIVERY_METHODS.map((method) => ({ method, off: deliveryPricing[method.id] === null })).map(({ method, off }) => <button type="button" key={method.id} disabled={off} aria-disabled={off} onClick={() => update('deliveryMethod', method.id)} className={`press rounded-2xl border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${form.deliveryMethod === method.id ? 'border-fg bg-accent/15' : 'border-line/15 bg-surface-2 hover:border-line/20'}`}>
                   <div className="flex items-center justify-between gap-3"><span className="font-bold text-fg">{method.name}</span><span className="font-bold text-gold">{off ? 'Not in your region' : deliveryPricing[method.id] === 0 ? 'Free' : !form.region && method.id !== 'pickup' ? 'By region' : money(deliveryPricing[method.id], settings.currency)}</span></div>
                   <p className="mt-2 text-sm text-fg/80">{method.window}</p><p className="mt-2 text-xs leading-5 text-muted">{method.note}</p>
                 </button>)}
@@ -207,11 +210,11 @@ export function CheckoutPage({ navigate }) {
               <div className="mt-6 flex justify-end"><Button type="button" onClick={nextStep}>Continue to Payment</Button></div>
             </Card>}
 
-            {step === 2 && <Card className="p-6">
+            {step === 2 && <Card key="step-2" className="step-card p-6" data-dir={stepDir}>
               <h3 className="font-display text-2xl font-normal">Payment Method</h3>
               <p className="mt-2 text-sm text-muted">Choose how you would like to pay for your order.</p>
               <div className="mt-5 tw-grid gap-3 sm:grid-cols-2">
-                {PAYMENT_METHODS.map((method) => <button type="button" key={method.id} onClick={() => update('paymentMethod', method.name)} className={`rounded-2xl border p-4 text-left transition ${form.paymentMethod === method.name ? 'border-fg bg-accent/15' : 'border-line/15 bg-surface-2 hover:border-line/20'}`}>
+                {PAYMENT_METHODS.map((method) => <button type="button" key={method.id} onClick={() => update('paymentMethod', method.name)} className={`press rounded-2xl border p-4 text-left transition ${form.paymentMethod === method.name ? 'border-fg bg-accent/15' : 'border-line/15 bg-surface-2 hover:border-line/20'}`}>
                   <div className="flex items-start justify-between gap-3"><span className="font-display text-lg font-normal text-fg">{method.name}</span><Badge>{method.badge}</Badge></div>
                   <p className="mt-3 text-sm leading-6 text-muted">{method.description}</p>
                 </button>)}
@@ -220,7 +223,7 @@ export function CheckoutPage({ navigate }) {
               <div className="mt-6 flex flex-wrap justify-between gap-3"><Button type="button" variant="ghost" onClick={() => setStep(1)}>Back</Button><Button type="button" onClick={nextStep}>Review Order</Button></div>
             </Card>}
 
-            {step === 3 && <Card className="p-6">
+            {step === 3 && <Card key="step-3" className="step-card p-6" data-dir={stepDir}>
               <h3 className="font-display text-2xl font-normal">Review Order</h3>
               <div className="mt-5 tw-grid gap-4 md:grid-cols-2">
                 <div className="rounded-2xl border border-line/15 bg-surface-2 p-4"><p className="label">Delivery To</p><p className="font-bold text-fg">{form.name}</p><p className="mt-2 text-sm leading-6 text-fg/80">{form.address}<br />{form.city}, {form.region} Region<br />{form.phone}</p></div>
