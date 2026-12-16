@@ -24,7 +24,8 @@ const groups = [
   ]],
   ['Setup', [
     ['admin.settings', 'Settings', 'settings'],
-    ['admin.team', 'Team and access', 'shield-check']
+    ['admin.team', 'Team and access', 'shield-check'],
+    ['admin.activity', 'Activity log', 'search']
   ]]
 ];
 

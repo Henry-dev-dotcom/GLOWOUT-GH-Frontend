@@ -35,5 +35,6 @@ export const adminRoutes = {
   'admin.marketing': 'Marketing Manager',
   'admin.finance': 'Finance Reports',
   'admin.settings': 'Store Settings',
-  'admin.team': 'Team & Access'
+  'admin.team': 'Team & Access',
+  'admin.activity': 'Activity Log'
 };
