@@ -141,7 +141,7 @@ nav.quickbar a { display: flex; flex-direction: column; align-items: center; jus
 .quickbar__icon { position: relative; display: grid; place-items: center; width: 56px; height: 32px; border-radius: 999px;
   transition: background-color .18s ease, transform .18s ease; }
 .quickbar a:hover .quickbar__icon { background: rgba(239, 230, 213, 0.55); }
-.quickbar a:active .quickbar__icon { transform: scale(.94); }
+.quickbar a:active .quickbar__icon { transform: scale(.96); }
 .quickbar a[aria-current="page"] { color: var(--ink); font-weight: 600; }
 .quickbar a[aria-current="page"] .quickbar__icon { background: #EFE6D5; }
 nav.quickbar .nav__count { position: absolute; top: 0; left: auto; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px;
@@ -202,7 +202,7 @@ html[data-buttons] .sheet-layer--top .sheet__foot .btn::after { content: none; d
   color: #fff; background: rgba(28, 25, 23, 0.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .gallery__thumb { transition: transform .16s ease-out, border-color .2s ease; }
 .press { transition: transform .16s ease-out; }
-.press:active:not(:disabled), .gallery__thumb:active { transform: scale(.92); }
+.press:active:not(:disabled), .gallery__thumb:active { transform: scale(.96); }
 .heart-toggle.is-on svg { color: #B4314F; animation: heart-pop .42s cubic-bezier(.2, .9, .25, 1.4); }
 @keyframes heart-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.18); } 100% { transform: none; } }
 .nav__count.bump { animation: count-bump .38s cubic-bezier(.2, .9, .25, 1.5); }
