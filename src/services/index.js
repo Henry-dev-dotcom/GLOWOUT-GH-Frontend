@@ -6,6 +6,7 @@ export * from './categoryApi';
 export * from './orderApi';
 export * from './paymentApi';
 export * from './returnApi';
+export * from './auditApi';
 export * from './customerApi';
 export * from './contactApi';
 export * from './settingsApi';

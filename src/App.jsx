@@ -20,6 +20,7 @@ const MarketingPage = adminPage('MarketingPage');
 const FinancePage = adminPage('FinancePage');
 const SettingsPage = adminPage('SettingsPage');
 const TeamPage = adminPage('TeamPage');
+const ActivityLogPage = adminPage('ActivityLogPage');
 const AdminLayout = lazy(() => import('./components/AdminLayout').then((m) => ({ default: m.AdminLayout })));
 
 function AdminLoading() {
@@ -60,7 +61,8 @@ function AppRouter() {
     'admin.marketing': <MarketingPage view={view} navigate={navigate} params={params} />,
     'admin.finance': <FinancePage view={view} navigate={navigate} params={params} />,
     'admin.settings': <SettingsPage view={view} navigate={navigate} params={params} />,
-    'admin.team': <TeamPage view={view} navigate={navigate} params={params} />
+    'admin.team': <TeamPage view={view} navigate={navigate} params={params} />,
+    'admin.activity': <ActivityLogPage view={view} navigate={navigate} params={params} />
   }), [view, navigate, params]);
 
   if (adminPages[view]) return <><Seo view={view} params={params} /><ErrorBoundary key={view}><Suspense fallback={<AdminLoading />}><RequireAdmin view={view} navigate={navigate}>{adminPages[view]}</RequireAdmin></Suspense></ErrorBoundary></>;
