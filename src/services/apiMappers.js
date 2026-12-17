@@ -124,6 +124,7 @@ export function localTeamUserToBackend(user) {
 export function backendCustomerToLocal(customer) {
   return {
     id: customer.id,
+    userId: customer.userId || null,
     name: customer.name,
     email: customer.email,
     phone: customer.phone || '',

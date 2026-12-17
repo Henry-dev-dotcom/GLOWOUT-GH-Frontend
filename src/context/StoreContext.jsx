@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { defaultCategories, defaultProducts, defaultReturns, defaultSettings, defaultTeam, demoCustomers } from '../data/defaultData';
-import { normalizeProduct, safeNumber, slugify, todayISO, uid } from '../utils/helpers';
+import { downloadFile, normalizeProduct, safeNumber, slugify, todayISO, uid } from '../utils/helpers';
 import {
   BACKEND_ENABLED,
   clearAuthToken,
@@ -562,6 +562,50 @@ export function StoreProvider({ children }) {
     }
   }
 
+  // the signed-in person's data, as a file they keep (Ghana's Data Protection Act: the right of access)
+  async function downloadMyData() {
+    if (!BACKEND_ENABLED || !currentUser) return { ok: false, message: 'Sign in first.' };
+    try {
+      const data = await authApi.myData();
+      downloadFile(`glowout-my-data-${todayISO()}.json`, JSON.stringify(data, null, 2));
+      return { ok: true, message: 'Your data is downloaded: a JSON file you can open in any text editor.' };
+    } catch (error) {
+      return { ok: false, message: error?.message || 'The download did not start. Try again.' };
+    }
+  }
+
+  async function deleteMyAccount(currentPassword, confirm) {
+    if (!BACKEND_ENABLED || !currentUser) return { ok: false, message: 'Sign in first.' };
+    try {
+      await authApi.deleteAccount({ currentPassword, confirm });
+      logout();
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, message: error?.message || 'Your account was not deleted. Try again.' };
+    }
+  }
+
+  // staff: a customer's data request (export or erase)
+  async function exportCustomerData(customer) {
+    try {
+      const data = await customerApi.exportData(customer.id);
+      downloadFile(`customer-data-${customer.email}-${todayISO()}.json`, JSON.stringify(data, null, 2));
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, message: error?.message || 'The export did not download. Try again.' };
+    }
+  }
+  async function eraseCustomer(customer) {
+    try {
+      const result = await customerApi.erase(customer.id);
+      setCustomersManual((list) => list.filter((c) => c.id !== customer.id));
+      await syncForUser(currentUser);
+      return { ok: true, message: `${customer.name}'s personal data is erased. ${result?.orders || 0} past order(s) are kept for the accounts without their details.` };
+    } catch (error) {
+      return { ok: false, message: error?.message || 'Nothing was erased. Try again.' };
+    }
+  }
+
   async function requestPasswordReset(email) {
     const normalEmail = String(email || '').trim().toLowerCase();
     if (!normalEmail) return { ok: false, message: 'Enter your email address.' };
@@ -662,7 +706,7 @@ export function StoreProvider({ children }) {
     upsertOrder, deleteOrder,
     upsertReturn, deleteReturn, requestReturn,
     upsertCustomer, deleteCustomer,
-    upsertTeamUser, deleteTeamUser, login, loginWithGoogle, registerCustomer, updateCurrentUserProfile, changePassword, requestPasswordReset, resetPassword, refreshAccount, verifyEmail, resendVerification, changeEmail, upsertAddress, deleteAddress, logout,
+    upsertTeamUser, deleteTeamUser, login, loginWithGoogle, registerCustomer, updateCurrentUserProfile, changePassword, requestPasswordReset, resetPassword, refreshAccount, verifyEmail, resendVerification, changeEmail, downloadMyData, deleteMyAccount, exportCustomerData, eraseCustomer, upsertAddress, deleteAddress, logout,
     upsertCampaign, deleteCampaign,
     analytics
   };

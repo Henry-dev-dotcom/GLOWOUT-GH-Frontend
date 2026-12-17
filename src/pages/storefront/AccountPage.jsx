@@ -32,7 +32,7 @@ function Row({ icon: Icon, children, onClick }) {
 export function AccountPage({ navigate, params = {} }) {
   const {
     currentUser, logout, orders, wishlist, products, settings, customers, returns,
-    savedAddresses, updateCurrentUserProfile, changePassword, changeEmail, resendVerification, upsertAddress, deleteAddress,
+    savedAddresses, updateCurrentUserProfile, changePassword, changeEmail, resendVerification, downloadMyData, deleteMyAccount, upsertAddress, deleteAddress,
     requestReturn, toggleWishlist, addToCart
   } = useStore();
   const activeTab = SECTIONS[params.tab] ? params.tab : 'overview';
@@ -67,6 +67,9 @@ export function AccountPage({ navigate, params = {} }) {
   const [emailForm, setEmailForm] = useState({ newEmail: '', currentPassword: '' });
   const [emailMessage, setEmailMessage] = useState('');
   const [verifyMessage, setVerifyMessage] = useState('');
+  const [dataMessage, setDataMessage] = useState('');
+  const [deleteForm, setDeleteForm] = useState({ currentPassword: '', confirm: '' });
+  const [deleteMessage, setDeleteMessage] = useState('');
   const latestOrder = customerOrders[0];
   const activeOrders = customerOrders.filter((order) => !DONE.includes(String(order.status).toLowerCase())).length;
   const count = (n, one, many, none) => (n ? `${n} ${n === 1 ? one : many}` : none);
@@ -115,6 +118,20 @@ export function AccountPage({ navigate, params = {} }) {
   async function sendVerification() {
     setVerifyMessage('Sending…');
     setVerifyMessage((await resendVerification()).message);
+  }
+
+  async function getMyData() {
+    setDataMessage('Preparing your file…');
+    setDataMessage((await downloadMyData()).message);
+  }
+
+  async function submitDelete(e) {
+    e.preventDefault();
+    if (deleteForm.confirm.trim().toUpperCase() !== 'DELETE') return setDeleteMessage('Type DELETE to confirm.');
+    setDeleteMessage('Deleting…');
+    const result = await deleteMyAccount(deleteForm.currentPassword, deleteForm.confirm.trim());
+    if (!result.ok) return setDeleteMessage(result.message);
+    navigate('home');
   }
 
   async function submitEmailChange(e) {
@@ -239,6 +256,24 @@ export function AccountPage({ navigate, params = {} }) {
 
             {activeTab === 'profile' && (
               <Card className="acct-card p-5 sm:p-6"><h3 className="font-display text-xl font-normal">Security</h3><p className="mt-2 text-sm leading-6 text-muted">Change your account password. Use at least 8 characters with a mix of letters and numbers.</p><form onSubmit={updatePassword} className="mt-6 tw-grid gap-4"><Field label="Current Password" type="password" value={securityForm.currentPassword} onChange={(e) => setSecurityForm({ ...securityForm, currentPassword: e.target.value })} /><div className="tw-grid gap-4 md:grid-cols-2"><Field label="New Password" type="password" value={securityForm.nextPassword} onChange={(e) => setSecurityForm({ ...securityForm, nextPassword: e.target.value })} /><Field label="Confirm New Password" type="password" value={securityForm.confirmPassword} onChange={(e) => setSecurityForm({ ...securityForm, confirmPassword: e.target.value })} /></div>{securityMessage && <p className="rounded-xl border border-line/20 bg-accent/15 p-3 text-sm text-gold">{securityMessage}</p>}<Button className="w-fit" type="submit">Update Password</Button></form><h3 className="mt-8 font-display text-xl font-normal">Change email</h3><p className="mt-2 text-sm leading-6 text-muted">We send a link to the new email and tell your current one. The change happens when you open the link.</p><form onSubmit={submitEmailChange} className="mt-6 tw-grid gap-4"><div className="tw-grid gap-4 md:grid-cols-2"><Field label="New email" type="email" autoComplete="email" required value={emailForm.newEmail} onChange={(e) => setEmailForm({ ...emailForm, newEmail: e.target.value })} /><Field label="Current password" type="password" autoComplete="current-password" value={emailForm.currentPassword} onChange={(e) => setEmailForm({ ...emailForm, currentPassword: e.target.value })} /></div>{emailMessage && <p role="status" className="rounded-xl border border-line/20 bg-accent/15 p-3 text-sm text-gold">{emailMessage}</p>}<Button className="w-fit" type="submit">Send confirmation link</Button></form></Card>
+            )}
+            {activeTab === 'profile' && (
+              <Card className="acct-card mt-4 p-5 sm:p-6">
+                <h3 className="font-display text-xl font-normal">Your data</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">Download a copy of everything we hold about you: your account, saved details, orders and messages. Read how we use it in our <button type="button" className="text-gold underline" onClick={() => navigate('privacy')}>privacy policy</button>.</p>
+                <Button className="mt-4 w-fit" variant="outline" type="button" onClick={getMyData}>Download my data</Button>
+                {dataMessage && <p role="status" className="mt-3 text-sm text-muted">{dataMessage}</p>}
+                <h3 className="mt-8 font-display text-xl font-normal">Delete my account</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">Your account, saved details and messages are deleted for good. Past orders stay in our accounts for 6 years, as the tax rules require, but without your name, phone, email or address. Orders still on their way must arrive first.</p>
+                <form onSubmit={submitDelete} className="mt-4 tw-grid gap-4">
+                  <div className="tw-grid gap-4 md:grid-cols-2">
+                    <Field label="Current password" type="password" autoComplete="current-password" value={deleteForm.currentPassword} onChange={(e) => setDeleteForm({ ...deleteForm, currentPassword: e.target.value })} />
+                    <Field label="Type DELETE to confirm" autoComplete="off" value={deleteForm.confirm} onChange={(e) => setDeleteForm({ ...deleteForm, confirm: e.target.value })} />
+                  </div>
+                  {deleteMessage && <p role="alert" className="rounded-xl border border-rose/20 bg-rose/10 p-3 text-sm">{deleteMessage}</p>}
+                  <Button className="w-fit" variant="outline" type="submit">Delete my account</Button>
+                </form>
+              </Card>
             )}
           </div>
         </div>
