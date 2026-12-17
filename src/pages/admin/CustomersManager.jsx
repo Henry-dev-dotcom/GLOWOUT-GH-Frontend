@@ -2,13 +2,15 @@ import { useMemo, useState } from 'react';
 import { Badge, Button, Card, Field, SelectField, StatCard } from '../../components/Common';
 import { useStore } from '../../context/StoreContext';
 import { BACKEND_ENABLED } from '../../services';
+import { can } from '../../utils/access';
 import { downloadFile, money, safeNumber, toCSV, todayISO, uid } from '../../utils/helpers';
 import { Action, AdminShell, ConfirmButton, DetailGrid, Modal, SectionTitle, Toolbar } from './_AdminShared.jsx';
 
 const segmentOptions = ['all', 'vip', 'blocked', 'high-spend', 'repeat', 'new'];
 
 export function CustomersManager({ view, navigate }) {
-  const { customers, orders, returns, upsertCustomer, deleteCustomer, settings } = useStore();
+  const { customers, orders, returns, upsertCustomer, deleteCustomer, settings, currentUser, exportCustomerData, eraseCustomer } = useStore();
+  const [privacyMessage, setPrivacyMessage] = useState('');
   const [query, setQuery] = useState('');
   const [segment, setSegment] = useState('all');
   const [activeId, setActiveId] = useState(null);
@@ -98,10 +100,21 @@ export function CustomersManager({ view, navigate }) {
           </div>
           <div className="space-y-6">
             <Card className="p-5"><SectionTitle title="Customer Summary" /><div className="space-y-3 text-sm"><div className="flex justify-between"><span>Orders</span><b>{safeNumber(activeCustomer.orders)}</b></div><div className="flex justify-between"><span>Total spend</span><b>{money(activeCustomer.spend, settings.currency)}</b></div><div className="flex justify-between"><span>Average order</span><b>{money(safeNumber(activeCustomer.orders) ? safeNumber(activeCustomer.spend) / safeNumber(activeCustomer.orders) : 0, settings.currency)}</b></div><div className="flex justify-between"><span>Joined</span><b>{activeCustomer.joinedAt || todayISO()}</b></div></div></Card>
+            {BACKEND_ENABLED && <Card className="p-5">
+              <SectionTitle title="Data request" />
+              <p className="text-sm leading-6 text-muted">When this person asks for their data or to be forgotten (Ghana's Data Protection Act), answer promptly. Export sends you a file to share with them. Erase deletes their record{activeCustomer.userId ? ' and account' : ''} and clears their details from past orders, which stay for the accounts.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Action onClick={async () => { const r = await exportCustomerData(activeCustomer); setPrivacyMessage(r.ok ? 'The file is downloaded.' : r.message); }}>Export data</Action>
+                {(!activeCustomer.userId || can(currentUser, 'team.manage')) && <ConfirmButton message={`Erase ${activeCustomer.name}'s personal data? This cannot be undone.`} onConfirm={async () => { const r = await eraseCustomer(activeCustomer); setPrivacyMessage(r.message); if (r.ok) setActiveId(null); }}>Erase personal data</ConfirmButton>}
+              </div>
+              {activeCustomer.userId && !can(currentUser, 'team.manage') && <p className="mt-2 text-xs text-muted">This customer has an account: only the store owner can erase it.</p>}
+              {privacyMessage && <p role="status" className="mt-3 text-sm text-muted">{privacyMessage}</p>}
+            </Card>}
             <Card className="p-5"><SectionTitle title="Admin Notes" /><textarea className="field" rows="3" value={draftNote} onChange={(e) => setDraftNote(e.target.value)} placeholder="Add customer service note" /><Button className="mt-3" onClick={() => saveNote(activeCustomer, draftNote)}>Save Note</Button><div className="mt-4 space-y-2">{(activeCustomer.notes || []).map((note) => <div key={note.id} className="rounded-xl bg-surface-2 p-3"><p className="text-sm text-fg">{note.text}</p><p className="text-xs text-muted">{new Date(note.createdAt).toLocaleString()}</p></div>)}</div></Card>
           </div>
         </div>
       </Modal>}
+      {privacyMessage && !activeCustomer && <p role="status" className="mt-6 rounded-2xl border border-line/20 bg-accent/15 p-4 text-sm">{privacyMessage}</p>}
     </AdminShell>
   );
 }

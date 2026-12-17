@@ -8,15 +8,17 @@ function sections(type, store) {
     return {
       eyebrow: 'Legal',
       title: 'Privacy Policy',
-      intro: `This policy explains what information ${name} collects, how we use it, and the choices you have. By using our website you agree to the practices described here.`,
+      intro: `This policy explains what personal data ${name} collects, why, who it is shared with, how long it is kept and the rights you have under Ghana's Data Protection Act, 2012 (Act 843). ${name} is the data controller.`,
       blocks: [
-        ['Information we collect', `We collect the details you provide when you create an account, place an order or contact us — such as your name, email, phone number and delivery address. We also collect basic technical data (like device and browsing information) to keep the store secure and working well.`],
-        ['How we use your information', `We use your information to process and deliver your orders, confirm payments, respond to enquiries, prevent fraud, and — where you have agreed — send you offers and updates. We do not sell your personal information.`],
-        ['Payments', `Card and Mobile Money payments are processed by our payment provider (Paystack). We do not store your full card details on our servers; they are handled securely by the payment provider.`],
-        ['Sharing', `We share information only with the partners needed to run the store — for example delivery couriers and our payment provider — and where required by law. These partners are expected to protect your information.`],
-        ['Data retention & security', `We keep your information for as long as needed to provide our services and meet legal obligations, then delete or anonymise it. We use reasonable technical and organisational measures to protect your data.`],
-        ['Your rights', `You may request access to, correction of, or deletion of your personal information, and you can opt out of marketing messages at any time. Contact us to make a request.`],
-        ['Contact', `Questions about this policy? Email us at ${email}.`]
+        ['What we collect', `When you order, create an account or contact us: your name, email, phone number and delivery address, what you ordered and how you paid, and what you write to us. To keep accounts safe we also record the network address (IP) and device type when someone signs in, and failed sign-in attempts. We do not see or keep your card or Mobile Money PIN: Paystack handles payments.`],
+        ['Why we use it', `To take, deliver and support your orders and returns (needed to fulfil our contract with you); to keep the shop and your account secure and prevent fraud (our legitimate interest); to keep accounting and tax records (a legal obligation); and, only if you agree, to send you offers. We do not sell your data.`],
+        ['Who we share it with', `Only the services that run the shop: Paystack (payments), delivery couriers (name, phone and address for your delivery), Cloudflare (database and photo storage), Render and Vercel (hosting), Resend (sending our emails) and Google, if you choose Google sign-in. Some of these store data outside Ghana, for example in the European Union and the United States; we use providers that protect it with security measures and contracts. We also share data where the law requires it.`],
+        ['Cookies and storage', `We use two cookies that the shop needs to work: one keeps you signed in and one protects your forms against forgery. Your cart and saved items are kept in your own browser. We use no advertising or tracking cookies.`],
+        ['How long we keep it', `Orders and payment records: 6 years, for accounting and tax. If you delete your account earlier, those orders stay but your name, phone, email and address are removed from them. Your account and saved details: until you delete them. Sign-ups never confirmed by email, with no orders: 30 days. Messages to us: 12 months. Security records (sign-ins, staff changes): 12 months. Password and email links: 7 days after they expire.`],
+        ['Your rights', `You may see the data we hold about you, have it corrected, have it deleted, and object to marketing at any time. With an account, do it yourself in My account, Profile: Download my data, edit your details, or Delete my account. Without an account, email us from the address you ordered with and we will answer promptly. If you are not satisfied, you can complain to Ghana's Data Protection Commission (dataprotection.org.gh).`],
+        ['Security', `Passwords are stored only as secure hashes, connections are encrypted, staff see only what their role needs, every staff change is logged, and accounts are locked after repeated wrong passwords. If a breach puts your data at risk, we will tell you and the Data Protection Commission.`],
+        ['Changes', `We will post any change to this policy here, with its date.`],
+        ['Contact', `For questions or data requests, email ${email}.`]
       ]
     };
   }

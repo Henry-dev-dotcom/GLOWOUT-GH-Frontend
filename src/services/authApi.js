@@ -12,5 +12,7 @@ export const authApi = {
   verifyEmail: (token) => apiRequest('/auth/verify-email', { method: 'POST', body: JSON.stringify({ token }) }),
   resendVerification: () => apiRequest('/auth/resend-verification', { method: 'POST' }),
   changeEmail: (payload) => apiRequest('/auth/change-email', { method: 'POST', body: JSON.stringify(payload) }),
+  myData: () => apiRequest('/auth/my-data'),
+  deleteAccount: (payload) => apiRequest('/auth/delete-account', { method: 'POST', body: JSON.stringify(payload) }),
   confirmEmailChange: (token) => apiRequest('/auth/confirm-email-change', { method: 'POST', body: JSON.stringify({ token }) })
 };
