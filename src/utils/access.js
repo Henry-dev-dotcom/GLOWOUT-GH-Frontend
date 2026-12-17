@@ -56,5 +56,6 @@ export const PAGE_PERMISSION = {
   'admin.marketing': 'marketing.manage',
   'admin.finance': 'finance.view',
   'admin.settings': 'settings.manage',
-  'admin.team': 'team.manage'
+  'admin.team': 'team.manage',
+  'admin.activity': 'team.manage'
 };
