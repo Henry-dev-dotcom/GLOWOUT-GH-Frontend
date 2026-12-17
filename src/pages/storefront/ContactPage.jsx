@@ -12,7 +12,7 @@ export function ContactPage() {
   async function submit(e) {
     e.preventDefault();
     if (form.phone && !isValidGhanaPhone(form.phone)) return setStatus({ state: 'error', text: 'Please enter a valid Ghana phone number, e.g. 024 000 0000.' });
-    setStatus({ state: 'sending', text: 'Sending your message...' });
+    setStatus({ state: 'sending', text: 'Sending your message…' });
     try {
       await contactApi.submit(form);
       setStatus({ state: 'sent', text: `Message received. For an urgent response, reach us on WhatsApp at ${settings.whatsapp}.` });
@@ -41,7 +41,7 @@ export function ContactPage() {
                 <Field label="Subject" required value={form.subject} onChange={(e) => update('subject', e.target.value)} />
                 <Field label="Message" as="textarea" required rows="6" value={form.message} onChange={(e) => update('message', e.target.value)} />
                 {status.state !== 'idle' && <p className={`rounded-xl p-3 text-sm ${status.state === 'error' ? 'bg-rose/10 text-rose-light' : status.state === 'sent' ? 'bg-emerald-400/10 text-emerald-800' : 'bg-surface-2 text-fg/80'}`}>{status.text}</p>}
-                <Button type="submit" className="w-full" disabled={status.state === 'sending'}>{status.state === 'sending' ? 'Sending...' : 'Send Message'}</Button>
+                <Button type="submit" className="w-full" disabled={status.state === 'sending'}>{status.state === 'sending' ? 'Sending…' : 'Send Message'}</Button>
               </form>
             </Card>
           </Reveal>

@@ -25,7 +25,7 @@ export function ReviewsPage({ navigate }) {
     if (!form.text.trim()) next.text = 'Write a line or two about the product.';
     setErrors(next);
     if (Object.keys(next).length) return;
-    setStatus({ state: 'sending', text: 'Sending your review...' });
+    setStatus({ state: 'sending', text: 'Sending your review…' });
     try {
       await contactApi.submit({
         name: form.name, email: form.email, phone: '', type: 'Product enquiry',
@@ -69,7 +69,7 @@ export function ReviewsPage({ navigate }) {
               <Field label="Headline (optional)" value={form.title} onChange={(e) => update('title', e.target.value)} />
               <Field label="Your review" as="textarea" rows="5" value={form.text} onChange={(e) => update('text', e.target.value)} error={errors.text} />
               {status.state !== 'idle' && <p role="status" className={`rounded-xl p-3 text-sm ${status.state === 'error' ? 'status-stop' : status.state === 'sent' ? 'status-ok' : 'status-info'}`}>{status.text}</p>}
-              <Button type="submit" className="w-full sm:w-auto" disabled={status.state === 'sending'}>{status.state === 'sending' ? 'Sending...' : 'Send review'}</Button>
+              <Button type="submit" className="w-full sm:w-auto" disabled={status.state === 'sending'}>{status.state === 'sending' ? 'Sending…' : 'Send review'}</Button>
             </form>
           </Card>
         </div>

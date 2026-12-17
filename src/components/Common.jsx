@@ -48,20 +48,26 @@ export function Card({ children, className = '', ...props }) {
 function phoneHints(label = '', as) {
   const l = String(label).toLowerCase();
   if (/phone|momo number|whatsapp/.test(l)) return { type: 'tel', inputMode: 'tel', autoComplete: /momo/.test(l) ? 'off' : 'tel' };
-  if (/^email/.test(l)) return { autoComplete: 'email', inputMode: 'email' };
-  if (/full name|^name$|^your name/.test(l)) return { autoComplete: 'name' };
-  if (/^city$/.test(l)) return { autoComplete: 'address-level2' };
+  if (/email/.test(l)) return { autoComplete: 'email', inputMode: 'email', spellCheck: false, autoCapitalize: 'none' };
+  if (/new password|confirm/.test(l) && /password/.test(l)) return { autoComplete: 'new-password' };
+  if (/password/.test(l)) return { autoComplete: 'current-password' };
+  if (/cardholder/.test(l)) return { autoComplete: 'cc-name' };
+  if (/full name|^name$|^your name|receiver name|^name used/.test(l)) return { autoComplete: 'name' };
+  if (/^city/.test(l)) return { autoComplete: 'address-level2' };
   if (/delivery address|^address$/.test(l)) return { autoComplete: 'street-address' };
   if (/order number/.test(l)) return { autoCapitalize: 'characters', autoCorrect: 'off', spellCheck: false };
   return as === 'input' && /price|amount|fee|stock|threshold|rate/.test(l) ? { inputMode: 'decimal' } : {};
 }
+
+// A form name from the label ("Delivery address" -> "delivery-address"), so browsers can remember and fill it.
+const fieldName = (label = '') => String(label).toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export function Field({ label, as = 'input', className = '', id, error, ...props }) {
   const Component = as;
   return (
     <label className="block" htmlFor={id}>
       <span className="label">{label}</span>
-      <Component id={id} className={`field ${className}`} aria-invalid={error ? true : undefined} {...(as === 'input' || as === 'textarea' ? phoneHints(label, as) : {})} {...props} />
+      <Component id={id} className={`field ${className}`} name={fieldName(label) || undefined} aria-invalid={error ? true : undefined} {...(as === 'input' || as === 'textarea' ? phoneHints(label, as) : {})} {...props} />
       {error && <span className="mt-1.5 block text-sm text-rose-deep" role="alert">{error}</span>}
     </label>
   );
@@ -158,7 +164,7 @@ export function Notice({ title, children, tone = 'gold' }) {
   return <div className={`status-panel ${tones[tone] || tones.gold}`} role="status"><p className="font-medium">{title}</p>{children && <div className="mt-1 text-sm">{children}</div>}</div>;
 }
 
-export function LoadingBlock({ label = 'Loading...' }) {
+export function LoadingBlock({ label = 'Loading…' }) {
   return (
     <div className="lux-card animate-pulse p-6" role="status" aria-live="polite">
       <div className="mb-4 h-4 w-32 rounded bg-surface-3" />

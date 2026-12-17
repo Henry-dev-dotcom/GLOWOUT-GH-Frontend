@@ -50,7 +50,7 @@ function PaymentFields({ method, form, update }) {
         <p className="text-sm leading-7 text-fg/80">Card payments are processed securely. Your order is confirmed as soon as the payment is verified.</p>
         <div className="mt-4 tw-grid gap-4 sm:grid-cols-2">
           <Field label="Cardholder Name" value={form.cardName} onChange={(e) => update('cardName', e.target.value)} placeholder="Name on card" />
-          <Field label="Billing Email" type="email" value={form.billingEmail} onChange={(e) => update('billingEmail', e.target.value)} placeholder="payment email" />
+          <Field label="Billing Email" type="email" value={form.billingEmail} onChange={(e) => update('billingEmail', e.target.value)} placeholder="you@example.com" />
         </div>
       </div>
     );
@@ -65,7 +65,7 @@ function PaymentFields({ method, form, update }) {
           <p><span className="block text-xs uppercase tracking-[.14em] text-muted">Status</span> Order remains pending until confirmed</p>
         </div>
         <div className="mt-4">
-          <Field label="Transfer Reference / Note" value={form.bankReference} onChange={(e) => update('bankReference', e.target.value)} placeholder="Enter transfer reference if already paid" />
+          <Field label="Transfer Reference / Note" value={form.bankReference} onChange={(e) => update('bankReference', e.target.value)} placeholder="Transfer reference, if you have already paid…" />
         </div>
       </div>
     );
@@ -140,7 +140,7 @@ export function CheckoutPage({ navigate }) {
     if (err) return setMessage({ type: 'error', text: err });
     const isOnlinePayment = form.paymentMethod === 'Card' || form.paymentMethod === 'Mobile Money';
     const paymentStatus = isOnlinePayment ? 'pending' : 'unpaid';
-    setMessage({ type: '', text: 'Creating your order...' });
+    setMessage({ type: '', text: 'Creating your order…' });
     const result = await placeOrder(
       { name: form.name, email: form.email, phone: form.phone, city: form.city, region: form.region, address: form.address },
       form.paymentMethod,
@@ -157,7 +157,7 @@ export function CheckoutPage({ navigate }) {
     if (!result.ok) return setMessage({ type: 'error', text: result.message || 'Unable to place order. Please try again.' });
     const order = result.order;
     if (isOnlinePayment) {
-      setMessage({ type: '', text: 'Starting secure payment...' });
+      setMessage({ type: '', text: 'Starting secure payment…' });
       const payment = await startPaystackPayment(order);
       if (payment.ok) {
         // Hand over to Paystack's hosted page; the customer returns to the

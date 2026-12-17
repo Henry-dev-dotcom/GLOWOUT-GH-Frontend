@@ -145,7 +145,7 @@ export function AccountPage({ navigate, params = {} }) {
   async function updatePassword(e) {
     e.preventDefault();
     if (securityForm.nextPassword !== securityForm.confirmPassword) return setSecurityMessage('New passwords do not match.');
-    setSecurityMessage('Updating password...');
+    setSecurityMessage('Updating password…');
     const result = await changePassword(securityForm.currentPassword, securityForm.nextPassword);
     setSecurityMessage(result.message);
     if (result.ok) setSecurityForm({ currentPassword: '', nextPassword: '', confirmPassword: '' });

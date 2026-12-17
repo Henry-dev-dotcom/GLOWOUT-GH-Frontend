@@ -286,3 +286,9 @@ a[aria-label="Chat with us on WhatsApp"] { transition: transform .42s cubic-bezi
 .admin-loading__dot { width: 10px; height: 10px; border-radius: 999px; background: currentColor; animation: admin-loading-pulse 1s ease-in-out infinite alternate; }
 @keyframes admin-loading-pulse { from { opacity: .25; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .admin-loading__dot { animation: none; } }
+
+/* The header (72px) and the phone quickbar are fixed: keep a focused field or anchor clear of them */
+html:root { scroll-padding-top: 88px; }
+@media (max-width: 1023px) { html:root { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); } }
+/* Prices and counts line up */
+.cart-bar, .nav__count, .money { font-variant-numeric: tabular-nums; }

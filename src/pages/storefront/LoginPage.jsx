@@ -16,18 +16,18 @@ export function LoginPage({ navigate, mode = 'login' }) {
 
   async function submitLogin(e) {
     e.preventDefault();
-    setMessage({ type: '', text: 'Checking account...' });
+    setMessage({ type: '', text: 'Checking account…' });
     const result = await login(loginForm.email, loginForm.password);
     if (!result.ok) return setMessage({ type: 'error', text: result.message });
-    setMessage({ type: 'success', text: 'Login successful. Redirecting...' });
+    setMessage({ type: 'success', text: 'Login successful. Redirecting…' });
     navigate(result.user.type === 'admin' ? 'admin.dashboard' : 'shop');
   }
 
   async function handleGoogleCredential(credential) {
-    setMessage({ type: '', text: 'Verifying Google sign-in...' });
+    setMessage({ type: '', text: 'Verifying Google sign-in…' });
     const result = await loginWithGoogle(credential);
     if (!result.ok) return setMessage({ type: 'error', text: result.message });
-    setMessage({ type: 'success', text: 'Login successful. Redirecting...' });
+    setMessage({ type: 'success', text: 'Login successful. Redirecting…' });
     navigate(result.user.type === 'admin' ? 'admin.dashboard' : 'shop');
   }
 
@@ -37,10 +37,10 @@ export function LoginPage({ navigate, mode = 'login' }) {
     if (registerForm.phone && !isValidGhanaPhone(registerForm.phone)) return setMessage({ type: 'error', text: 'Please enter a valid Ghana phone number, e.g. 024 000 0000.' });
     if (registerForm.password.length < 8) return setMessage({ type: 'error', text: 'Password must be at least 8 characters.' });
     if (registerForm.password !== registerForm.confirmPassword) return setMessage({ type: 'error', text: 'Passwords do not match.' });
-    setMessage({ type: '', text: 'Creating account...' });
+    setMessage({ type: '', text: 'Creating account…' });
     const result = await registerCustomer(registerForm);
     if (!result.ok) return setMessage({ type: 'error', text: result.message });
-    setMessage({ type: 'success', text: 'Account created. Taking you to the shop...' });
+    setMessage({ type: 'success', text: 'Account created. Taking you to the shop…' });
     navigate('shop');
   }
 
@@ -116,8 +116,8 @@ export function LoginPage({ navigate, mode = 'login' }) {
                         <Field label="City" value={registerForm.city} onChange={(e) => setRegisterForm({ ...registerForm, city: e.target.value })} />
                       </div>
                       <div className="tw-grid gap-4 sm:grid-cols-2">
-                        <Field label="Password" type="password" value={registerForm.password} onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })} required />
-                        <Field label="Confirm Password" type="password" value={registerForm.confirmPassword} onChange={(e) => setRegisterForm({ ...registerForm, confirmPassword: e.target.value })} required />
+                        <Field label="Password" type="password" autoComplete="new-password" value={registerForm.password} onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })} required />
+                        <Field label="Confirm Password" type="password" autoComplete="new-password" value={registerForm.confirmPassword} onChange={(e) => setRegisterForm({ ...registerForm, confirmPassword: e.target.value })} required />
                       </div>
                     </div>
                     {message.text && <p className={`mt-4 rounded-xl border p-3 text-sm ${noticeClass}`}>{message.text}</p>}

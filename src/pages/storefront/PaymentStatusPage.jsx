@@ -49,7 +49,7 @@ export function PaymentStatusPage({ navigate, params = {} }) {
     : order.paymentStatus === 'paid' ? 'paid'
     : order.paymentStatus === 'failed' ? 'failed'
     : 'pending';
-  const title = current === 'verifying' ? 'Confirming your payment...' : current === 'paid' ? 'Payment successful' : current === 'failed' ? 'Payment failed' : 'Payment pending';
+  const title = current === 'verifying' ? 'Confirming your payment…' : current === 'paid' ? 'Payment successful' : current === 'failed' ? 'Payment failed' : 'Payment pending';
   const referenceLabel = reference || verifyResult?.payment?.reference || order.paymentReference || 'Pending';
 
   return (

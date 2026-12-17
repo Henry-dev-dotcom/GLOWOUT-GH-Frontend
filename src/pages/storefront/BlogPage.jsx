@@ -83,7 +83,7 @@ export function BlogPage({ navigate, params = {} }) {
       <section className="pb-16">
         <div className="container-lux">
           <Card className="mb-8 tw-grid gap-4 p-5 md:grid-cols-[1fr_auto] md:items-end">
-            <Field label="Search journal" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search perfume, skincare, wig care..." />
+            <Field label="Search journal" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search perfume, skincare, wig care…" />
             <div>
               <span className="label">Category</span>
               <div className="flex flex-wrap gap-2">

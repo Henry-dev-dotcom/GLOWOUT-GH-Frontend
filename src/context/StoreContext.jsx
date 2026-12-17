@@ -99,7 +99,7 @@ export function StoreProvider({ children }) {
 
   async function syncPublicData() {
     if (!BACKEND_ENABLED) return { ok: false, message: 'Backend disabled.' };
-    setApiStatus((s) => ({ ...s, loading: true, message: 'Syncing public storefront data...', lastError: '' }));
+    setApiStatus((s) => ({ ...s, loading: true, message: 'Syncing public storefront data…', lastError: '' }));
     try {
       await healthApi();
       const [apiProducts, apiCategories, apiSettings, apiCampaigns] = await Promise.all([

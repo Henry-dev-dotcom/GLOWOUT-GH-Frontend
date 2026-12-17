@@ -66,7 +66,7 @@ export function Header({ view, navigate }) {
         <Logo navigate={navigate} storeName={settings.storeName} />
         <nav className="nav__links" aria-label="Main">
           <div className="nav__sheet-search">
-            <form onSubmit={submitSearch} role="search"><label className="label" htmlFor="sheet-search">Search products</label><input id="sheet-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search wigs, perfume, serums" /></form>
+            <form onSubmit={submitSearch} role="search"><label className="label" htmlFor="sheet-search">Search products</label><input id="sheet-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search wigs, perfume, serums…" /></form>
           </div>
           <div className={`nav__item${menuShut ? ' is-shut' : ''}`} onMouseLeave={() => setMenuShut(false)} onClickCapture={shutMenu}>
             <Link to="shop" navigate={navigate} className="nav__link" aria-current={current('shop')}>Shop <svg className="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></Link>

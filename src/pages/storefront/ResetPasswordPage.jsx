@@ -14,7 +14,7 @@ export function ResetPasswordPage({ navigate, params = {} }) {
     if (form.newPassword !== form.confirmPassword) {
       return setMessage({ type: 'error', text: 'Passwords do not match.' });
     }
-    setMessage({ type: '', text: 'Updating password...' });
+    setMessage({ type: '', text: 'Updating password…' });
     const result = await resetPassword(token, form.newPassword);
     if (!result.ok) return setMessage({ type: 'error', text: result.message });
     setDone(true);
