@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { Badge, Button, Card, EmptyState, Field, PageHero, ProductImage, SelectField } from '../../components/Common';
 import { isValidEmail, isValidGhanaPhone, money } from '../../utils/helpers';
+import { setLeaveGuard } from '../../hooks/useRouter';
+import { askConfirm, ConfirmHost } from '../../components/ConfirmSheet';
 import { GHANA_REGIONS, deliveryPrices } from '../../utils/delivery';
 
 const DELIVERY_METHODS = [
@@ -84,6 +86,23 @@ export function CheckoutPage({ navigate }) {
   const stepDir = step >= lastStep.current ? 'forward' : 'back';
   useEffect(() => { lastStep.current = step; }, [step]);
   const [message, setMessage] = useState({ type: '', text: '' });
+  // Ask before leaving once the customer has typed or chosen something (details filled in from
+  // their account do not count), and never after the order is placed.
+  const dirty = useRef(false);
+  const done = useRef(false);
+  useEffect(() => { if (step > 1) dirty.current = true; }, [step]);
+  useEffect(() => {
+    const unsaved = () => dirty.current && !done.current;
+    const onUnload = (e) => { if (unsaved()) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', onUnload);
+    const removeGuard = setLeaveGuard(() => !unsaved() || askConfirm({
+      title: 'Leave checkout?',
+      body: 'The details you entered will be cleared. Your bag stays as it is.',
+      confirmLabel: 'Leave',
+      cancelLabel: 'Stay'
+    }));
+    return () => { window.removeEventListener('beforeunload', onUnload); removeGuard(); };
+  }, []);
   const [form, setForm] = useState({
     name: '', email: '', phone: '', city: '', region: '', address: '', deliveryMethod: 'standard', paymentMethod: 'Mobile Money', momoNetwork: 'MTN Mobile Money', momo: '', cardName: '', billingEmail: '', bankReference: '', notes: '', terms: false
   });
@@ -113,9 +132,10 @@ export function CheckoutPage({ navigate }) {
     return <><PageHero eyebrow="Checkout" title="Your cart is empty" /><section className="pb-16"><div className="container-lux"><EmptyState title="Your checkout is empty" action={<Button onClick={() => navigate('shop')}>Shop Now</Button>}>Add products to your cart first.</EmptyState></div></section></>;
   }
 
-  function update(key, value) { setForm((x) => ({ ...x, [key]: value })); setMessage({ type: '', text: '' }); }
+  function update(key, value) { dirty.current = true; setForm((x) => ({ ...x, [key]: value })); setMessage({ type: '', text: '' }); }
   function applyAddress(address) {
     if (!address) return;
+    dirty.current = true;
     setForm((x) => ({ ...x, name: x.name || address.name || '', phone: x.phone || address.phone || '', city: address.city || x.city, region: address.region || x.region, address: address.address || x.address }));
   }
   function validateStep(targetStep = step) {
@@ -156,6 +176,7 @@ export function CheckoutPage({ navigate }) {
     );
     if (!result.ok) return setMessage({ type: 'error', text: result.message || 'Unable to place order. Please try again.' });
     const order = result.order;
+    done.current = true; // the order exists now: leaving is expected
     if (isOnlinePayment) {
       setMessage({ type: '', text: 'Starting secure payment…' });
       const payment = await startPaystackPayment(order);
@@ -173,6 +194,7 @@ export function CheckoutPage({ navigate }) {
 
   return (
     <>
+      <ConfirmHost />
       <PageHero eyebrow="Checkout" title="Checkout">Choose delivery and payment, then place your order.</PageHero>
       <section className="pb-16">
         <form onSubmit={submit} className="container-lux tw-grid gap-8 lg:grid-cols-[1fr_400px]">

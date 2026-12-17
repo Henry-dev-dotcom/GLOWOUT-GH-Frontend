@@ -33,16 +33,39 @@ export function routeToPath(view, params = {}) {
   return `${withBase}${query ? `?${query}` : ''}`;
 }
 
+// A page with unsaved work (checkout) can ask before anyone leaves it. The guard resolves true to
+// let the move happen. Returns a function that removes the guard.
+let leaveGuard = null;
+let guardedUrl = '';
+export function setLeaveGuard(fn) {
+  leaveGuard = fn;
+  guardedUrl = window.location.href;
+  return () => { if (leaveGuard === fn) leaveGuard = null; };
+}
+
 export function useRouter() {
   const [route, setRoute] = useState(parseLocation);
 
   useEffect(() => {
-    const onPop = () => setRoute(parseLocation());
+    const onPop = async () => {
+      if (leaveGuard) {
+        // Back or Forward was pressed: put the page back first, then ask
+        const guard = leaveGuard;
+        window.history.pushState({}, '', guardedUrl);
+        if (!(await guard())) return;
+        leaveGuard = null;
+        window.history.back();
+        return;
+      }
+      setRoute(parseLocation());
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const navigate = useCallback((view, params = {}) => {
+  const navigate = useCallback(async (view, params = {}) => {
+    if (leaveGuard && !(await leaveGuard())) return;
+    leaveGuard = null;
     const url = routeToPath(view, params);
     window.history.pushState({}, '', url);
     setRoute(parseLocation());
