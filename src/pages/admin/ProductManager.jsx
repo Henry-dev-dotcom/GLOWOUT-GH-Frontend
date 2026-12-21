@@ -88,7 +88,7 @@ function ImagesField({ images, onChange }) {
 }
 
 export function ProductManager({ view, navigate, params = {} }) {
-  const { products, categories, upsertProduct, deleteProduct, duplicateProduct, setProducts, settings } = useStore();
+  const { products, categories, upsertProduct, setAvailability, deleteProduct, duplicateProduct, settings } = useStore();
   const empty = { name: '', brand: '', category: categories[0]?.slug || 'perfumes', price: 0, wasPrice: 0, stock: 1, available: true, featured: false, badge: '', sku: '', description: '', images: [] };
   const [draft, setDraft] = useState(empty);
   const [editing, setEditing] = useState(false);
@@ -147,8 +147,7 @@ export function ProductManager({ view, navigate, params = {} }) {
         .then((ok) => { if (ok) { ids.forEach(deleteProduct); setSelected([]); } });
       return;
     }
-    if (action === 'in') setProducts((list) => list.map((p) => selected.includes(p.id) ? { ...p, available: true } : p));
-    if (action === 'out') setProducts((list) => list.map((p) => selected.includes(p.id) ? { ...p, available: false } : p));
+    setAvailability(selected, action === 'in');
     setSelected([]);
   }
 
@@ -158,9 +157,10 @@ export function ProductManager({ view, navigate, params = {} }) {
     file.text().then((text) => {
       try {
         const data = JSON.parse(text);
-        if (!Array.isArray(data)) throw new Error();
-        askConfirm({ title: `Replace the catalogue with the ${data.length} products in ${file.name}?`, body: 'The products in the shop now are swapped for the ones in this file.', confirmLabel: 'Replace' }).then((ok) => ok && setProducts(data));
-      } catch { tell({ title: 'That file is not a product export', body: 'Choose a .json file made with Export: a list of products.' }); }
+        if (!Array.isArray(data) || !data.length || !data.every((p) => typeof p?.name === 'string' && p.name.trim() && safeNumber(p.price) > 0)) throw new Error();
+        askConfirm({ title: `Restore the ${data.length} products in ${file.name}?`, body: 'Their prices, stock, text and photos go back to what the file says, and missing ones are added. Other products stay as they are.', confirmLabel: 'Restore' })
+          .then((ok) => ok && data.forEach((p) => upsertProduct({ ...p, id: products.some((x) => x.id === p.id) ? p.id : '' })));
+      } catch { tell({ title: 'That file is not a product backup', body: 'Choose a .json file made with Download a backup.' }); }
     });
     e.target.value = '';
   }

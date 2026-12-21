@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Badge, Button, Card, StatCard } from '../../components/Common';
 import { useStore } from '../../context/StoreContext';
 import { BACKEND_ENABLED, contactApi } from '../../services';
+import { mailLink } from '../../utils/helpers';
 import { Action, AdminShell, ConfirmButton, Toolbar } from './_AdminShared.jsx';
 
 const FILTERS = [['open', 'To answer'], ['reviews', 'Reviews'], ['all', 'All'], ['archived', 'Archived']];
@@ -45,7 +46,7 @@ export function MessagesPage({ view, navigate }) {
     return true;
   }), [messages, filter]);
 
-  const replyLink = (m) => `mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject}`)}&body=${encodeURIComponent(`Hi ${m.name},\n\n\n\n${settings.storeName}`)}`;
+  const replyLink = (m) => mailLink(m.email, `Re: ${m.subject}`, `Hi ${m.name},\n\n\n\n${settings.storeName}`);
   const whatsappLink = (m) => `https://wa.me/${String(m.phone).replace(/\D/g, '').replace(/^0/, '233')}`;
 
   return (

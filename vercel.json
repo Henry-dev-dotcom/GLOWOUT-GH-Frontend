@@ -8,8 +8,8 @@
       "destination": "https://glowout-gh-backend.onrender.com/api/:path*"
     },
     {
-      "source": "/photos/:path*",
-      "destination": "https://pub-945768cfc49f4c0a994c7ab89e172088.r2.dev/:path*"
+      "source": "/photos/products/:file([\\w-]+\\.(?:jpg|png|webp|gif|avif))",
+      "destination": "https://pub-945768cfc49f4c0a994c7ab89e172088.r2.dev/products/:file"
     },
     {
       "source": "/((?!assets/).*)",

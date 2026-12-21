@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useStore } from '../context/StoreContext';
+import { routeToPath } from '../hooks/useRouter';
 
 // Imperatively upsert a <meta> tag by name or property, creating it if missing.
 function setMeta(key, value, attr = 'name') {
@@ -120,7 +121,9 @@ export function Seo({ view, params = {} }) {
 
   useEffect(() => {
     const seo = resolveSeo(view, params, store);
-    const url = window.location.href;
+    // only what names the page: never a code or an order number that happens to be in the address
+    const { product, category, post } = params;
+    const url = window.location.origin + (seo.noindex ? window.location.pathname : routeToPath(view, { product, category, post }));
     // previews need the whole address of a photo, not just its path on this site
     const whole = (src) => new URL(src, window.location.origin).href;
 

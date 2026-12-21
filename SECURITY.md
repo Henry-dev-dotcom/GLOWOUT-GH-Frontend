@@ -13,5 +13,6 @@ What this repository is responsible for:
 - Never render user text as HTML (`dangerouslySetInnerHTML`), and never keep secrets in `VITE_*`
   variables: everything in them is public.
 - The session is an httpOnly cookie: the shop never reads or stores a token.
+- `npm test` replays the holes found so far (`test/security.test.js`). CI runs it on every push.
 
 To report a security problem, email the store owner rather than opening a public issue.

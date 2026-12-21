@@ -65,7 +65,8 @@ function AppRouter() {
     'admin.activity': <ActivityLogPage view={view} navigate={navigate} params={params} />
   }), [view, navigate, params]);
 
-  if (adminPages[view]) return <><Seo view={view} params={params} /><ErrorBoundary key={view}><Suspense fallback={<AdminLoading />}><RequireAdmin view={view} navigate={navigate}>{adminPages[view]}</RequireAdmin></Suspense></ErrorBoundary></>;
+  // hasOwn: an address like /constructor is not a page
+  if (Object.hasOwn(adminPages, view)) return <><Seo view={view} params={params} /><ErrorBoundary key={view}><Suspense fallback={<AdminLoading />}><RequireAdmin view={view} navigate={navigate}>{adminPages[view]}</RequireAdmin></Suspense></ErrorBoundary></>;
 
   let page;
   switch (view) {

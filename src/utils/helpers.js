@@ -25,6 +25,25 @@ export function whatsappLink(number, message = '') {
   const intl = toIntlDigits(number);
   return `https://wa.me/${intl}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
 }
+// An email link for an address someone else typed. The address is encoded, so "a@b.co?bcc=x@y.z" cannot add
+// hidden recipients to the reply.
+export const mailLink = (email, subject = '', body = '') =>
+  `mailto:${encodeURIComponent(String(email)).replace('%40', '@')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+// Buyers are only ever sent to Paystack's own payment page.
+export function isPaystackUrl(url) {
+  try {
+    const { protocol, hostname } = new URL(url);
+    return protocol === 'https:' && /(^|\.)paystack\.(com|co)$/.test(hostname);
+  } catch { return false; }
+}
+
+// What this browser saved may be damaged or edited. A list must be a list and settings must be settings,
+// or the default is used: one bad entry must not stop the shop opening on that device.
+export function soundOr(saved, initial) {
+  if (Array.isArray(initial)) return Array.isArray(saved) ? saved.filter((x) => x !== null && x !== undefined) : initial;
+  return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : initial;
+}
 export const statusClass = (status = '') => {
   const key = status.toLowerCase();
   if (['delivered', 'approved', 'active', 'paid', 'completed', 'resolved'].includes(key)) return 'status-ok';

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { defaultCategories, defaultProducts, defaultReturns, defaultSettings, defaultTeam, demoCustomers } from '../data/defaultData';
-import { downloadFile, normalizeProduct, safeNumber, slugify, todayISO, uid } from '../utils/helpers';
+import { downloadFile, isPaystackUrl, normalizeProduct, safeNumber, slugify, soundOr, todayISO, uid } from '../utils/helpers';
 import {
   BACKEND_ENABLED,
   clearAuthToken,
@@ -41,7 +41,7 @@ function useLocalState(key, initialValue) {
   const [value, setValue] = useState(() => {
     try {
       const raw = localStorage.getItem(LS_PREFIX + key);
-      return raw ? JSON.parse(raw) : initialValue;
+      return raw ? soundOr(JSON.parse(raw), initialValue) : initialValue;
     } catch {
       return initialValue;
     }
@@ -55,7 +55,7 @@ function useLocalState(key, initialValue) {
 // Staff see every customer's name, phone and address. Those lists stay in this browser tab (a reload is
 // still instant) and go when it closes, instead of being written to the disk of a phone or shared computer.
 function useStaffState(key, initialValue) {
-  const read = () => { try { const raw = sessionStorage.getItem(LS_PREFIX + key); return raw ? JSON.parse(raw) : initialValue; } catch { return initialValue; } };
+  const read = () => { try { const raw = sessionStorage.getItem(LS_PREFIX + key); return raw ? soundOr(JSON.parse(raw), initialValue) : initialValue; } catch { return initialValue; } };
   const [value, setValue] = useState(read);
   useEffect(() => {
     try {
@@ -70,7 +70,7 @@ const usePrivateState = BACKEND_ENABLED ? useStaffState : useLocalState; // with
 // Orders: a shopper's own stay on their device so they can come back to them; staff's list does not.
 function useOrders() {
   const isStaff = () => { try { return JSON.parse(localStorage.getItem(LS_PREFIX + 'current_user'))?.type === 'admin'; } catch { return false; } };
-  const [value, setValue] = useState(() => { try { return JSON.parse(sessionStorage.getItem(LS_PREFIX + 'orders') || localStorage.getItem(LS_PREFIX + 'orders')) || []; } catch { return []; } });
+  const [value, setValue] = useState(() => { try { return soundOr(JSON.parse(sessionStorage.getItem(LS_PREFIX + 'orders') || localStorage.getItem(LS_PREFIX + 'orders')), []); } catch { return []; } });
   useEffect(() => {
     try {
       const [here, gone] = BACKEND_ENABLED && isStaff() ? [sessionStorage, localStorage] : [localStorage, sessionStorage];
@@ -215,12 +215,19 @@ export function StoreProvider({ children }) {
     setProducts((list) => list.some((p) => p.id === product.id) ? list.map((p) => p.id === product.id ? product : p) : [product, ...list]);
     apiTask('Saving product to backend', async () => {
       const payload = localProductToBackend(product);
+      // stock that was not edited is left alone: sales since this list was loaded must still count
+      if (raw.id && products.some((p) => p.id === raw.id && safeNumber(p.stock) === product.stock)) delete payload.stock;
       const saved = raw.id ? await productApi.update(raw.id, payload) : await productApi.create(payload);
       const mapped = backendProductToLocal(saved);
       setProducts((list) => list.map((p) => p.id === product.id ? mapped : p));
       return mapped;
     }, { silent: true, resync: true });
     return product;
+  }
+  // shows or hides products in the shop, and nothing else about them
+  function setAvailability(ids, available) {
+    setProducts((list) => list.map((p) => (ids.includes(p.id) ? { ...p, available } : p)));
+    ids.forEach((id) => apiTask(available ? 'Showing the product' : 'Hiding the product', () => productApi.updateAvailability(id, available ? 'ACTIVE' : 'HIDDEN'), { silent: true, resync: true }));
   }
   function deleteProduct(id) {
     setProducts((list) => list.filter((p) => p.id !== id));
@@ -361,7 +368,7 @@ export function StoreProvider({ children }) {
     }
     try {
       const data = await paymentApi.initialize(order.backendId);
-      if (data?.authorization_url) return { ok: true, url: data.authorization_url, reference: data.reference || '' };
+      if (isPaystackUrl(data?.authorization_url)) return { ok: true, url: data.authorization_url, reference: data.reference || '' };
       return { ok: false, message: 'Could not start the payment. Please try again.' };
     } catch (error) {
       return { ok: false, message: error?.message || 'Could not start the payment. Please try again.' };
@@ -691,6 +698,11 @@ export function StoreProvider({ children }) {
     setCustomersManual([]);
     setTeam([]);
     setSavedAddresses([]);
+    if (!BACKEND_ENABLED) return;
+    // staff also see hidden products and unpublished campaigns: those do not stay on this device
+    setProducts((list) => list.filter((p) => p.available));
+    setCategories((list) => list.filter((c) => c.visible));
+    setCampaignsLocal((list) => list.filter((c) => c.active));
   }
 
   function setSettings(nextSettings) {
@@ -735,7 +747,7 @@ export function StoreProvider({ children }) {
   const value = {
     settings, setSettings, products, setProducts, categories, setCategories, visibleCategories, cart, cartItems, wishlist, orders, setOrders, returns, setReturns, team, customers, campaigns, setCampaigns, currentUser, savedAddresses, apiStatus,
     syncWithBackend, syncPublicData, syncAdminData, syncCustomerData,
-    upsertProduct, deleteProduct, duplicateProduct,
+    upsertProduct, setAvailability, deleteProduct, duplicateProduct,
     upsertCategory, deleteCategory, toggleCategory, resetCategories,
     addToCart, updateCartQty, removeFromCart, clearCart, toggleWishlist, saveForLater, cartTotals, placeOrder, startPaystackPayment, verifyPayment,
     upsertOrder, deleteOrder,

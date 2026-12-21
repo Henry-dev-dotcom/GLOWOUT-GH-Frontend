@@ -46,8 +46,18 @@ export function setLeaveGuard(fn) {
   return () => { if (leaveGuard === fn) leaveGuard = null; };
 }
 
+// The one-time code in a password or email link is read once, then taken out of the address bar, so it is not
+// left there for the next person or copied along with the address.
+function hideCode() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has('token')) return;
+  url.searchParams.delete('token');
+  window.history.replaceState(window.history.state, '', url);
+}
+
 export function useRouter() {
   const [route, setRoute] = useState(parseLocation);
+  useEffect(hideCode, [route]);
 
   useEffect(() => {
     const onPop = async () => {
