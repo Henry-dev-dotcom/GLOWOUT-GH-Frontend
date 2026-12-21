@@ -80,7 +80,8 @@ function PaymentFields({ method, form, update }) {
 }
 
 export function CheckoutPage({ navigate }) {
-  const { cartItems, cartTotals, placeOrder, startPaystackPayment, settings, currentUser, savedAddresses } = useStore();
+  const { cartItems, cartTotals, placeOrder, startPaystackPayment, settings, currentUser, savedAddresses, syncPublicData } = useStore();
+  useEffect(() => { syncPublicData({ fresh: true }); }, []); // today's prices and stock, not the copy the shop opened with
   const [step, setStep] = useState(1);
   const lastStep = useRef(1);
   const stepDir = step >= lastStep.current ? 'forward' : 'back';

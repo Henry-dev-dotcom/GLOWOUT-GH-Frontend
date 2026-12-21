@@ -6,7 +6,8 @@ import { feeRangeText, freeDeliveryEverywhere } from '../../utils/delivery';
 import { money, safeNumber } from '../../utils/helpers';
 
 export function CartPage({ navigate }) {
-  const { cartItems, wishlist, products, addToCart, updateCartQty, removeFromCart, saveForLater, cartTotals, settings } = useStore();
+  const { cartItems, wishlist, products, addToCart, updateCartQty, removeFromCart, saveForLater, cartTotals, settings, syncPublicData } = useStore();
+  useEffect(() => { syncPublicData({ fresh: true }); }, []); // today's prices and stock, not the copy the shop opened with
   const [leaving, setLeaving] = useState({}); // id -> 'remove' | 'save', while its row folds away
   const [undo, setUndo] = useState(null);
   const [barShown, setBarShown] = useState(false);

@@ -173,7 +173,7 @@ export function ProductManager({ view, navigate, params = {} }) {
   const stockNote = (p) => p.stock <= 0 ? <span className="text-[13px] text-rose-light">Sold out</span> : p.stock <= low ? <span className="text-[13px] text-gold">Running low</span> : null;
 
   return (
-    <AdminShell view={view} navigate={navigate} title="Products" lead="Add what you sell, change prices and keep stock right. Changes show in the shop at once."
+    <AdminShell view={view} navigate={navigate} title="Products" lead="Add what you sell, change prices and keep stock right. Changes show in the shop within a minute."
       actions={<Button onClick={openNew}><AdminIcon name="plus" size={18} />Add a product</Button>}>
       {notice && <div className="status-ok mb-5 flex items-center gap-3 rounded-xl border p-4 text-[15px]" role="status"><AdminIcon name="circle-check" size={20} /><p className="flex-1">{notice}</p><button onClick={() => setNotice('')} className="min-h-[44px] px-2 underline underline-offset-4">Dismiss</button></div>}
 

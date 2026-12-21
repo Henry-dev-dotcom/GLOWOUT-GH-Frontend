@@ -4,7 +4,7 @@ import { downloadFile, normalizeProduct, safeNumber, slugify, todayISO, uid } fr
 import {
   BACKEND_ENABLED,
   clearAuthToken,
-  healthApi,
+  readStorefront,
   authApi,
   productApi,
   categoryApi,
@@ -126,17 +126,25 @@ export function StoreProvider({ children }) {
       });
   }
 
-  async function syncPublicData() {
+  // What the shop shows. Shoppers get it in one request that Vercel answers from its copy; staff ask the API
+  // itself, because they also see hidden products and must see their own changes at once.
+  // `fresh`: today's prices and stock (cart and checkout). `again`: how often an old copy was asked for again.
+  const publicTurn = useRef({ asked: 0, shown: 0 });
+  async function readPublic(fresh, staff) {
+    if (!staff) return readStorefront({ fresh });
+    const [apiProducts, apiCategories, apiSettings, apiCampaigns] = await Promise.all([productApi.list(), categoryApi.list(), settingsApi.read(), marketingApi.list()].map((p, i) => (i ? p.catch(() => null) : p)));
+    return { products: apiProducts, categories: apiCategories, settings: apiSettings, campaigns: apiCampaigns };
+  }
+  async function syncPublicData({ fresh = false, again = 0, staff = currentUserRef.current?.type === 'admin' } = {}) {
     if (!BACKEND_ENABLED) return { ok: false, message: 'Backend disabled.' };
+    const turn = ++publicTurn.current.asked;
     setApiStatus((s) => ({ ...s, loading: true, message: 'Syncing public storefront data…', lastError: '' }));
     try {
-      await healthApi();
-      const [apiProducts, apiCategories, apiSettings, apiCampaigns] = await Promise.all([
-        productApi.list().catch(() => null),
-        categoryApi.list().catch(() => null),
-        settingsApi.read().catch(() => null),
-        marketingApi.list().catch(() => null)
-      ]);
+      const { products: apiProducts, categories: apiCategories, settings: apiSettings, campaigns: apiCampaigns, old } = await readPublic(fresh, staff);
+      // Vercel's copy was past its time, and a new one is on its way: ask again soon (the API may need a minute to wake)
+      if (old && again < 3) setTimeout(() => syncPublicData({ again: again + 1 }), [3000, 15000, 60000][again]);
+      if (turn < publicTurn.current.shown) return { ok: true }; // a later question was answered first
+      publicTurn.current.shown = turn;
       if (Array.isArray(apiProducts)) setProducts(apiProducts.map(backendProductToLocal));
       if (Array.isArray(apiCategories)) setCategories(apiCategories.map(backendCategoryToLocal));
       if (apiSettings && typeof apiSettings === 'object' && !Array.isArray(apiSettings)) setSettingsLocal((old) => ({ ...old, ...backendSettingsToLocal(apiSettings) }));
@@ -177,6 +185,8 @@ export function StoreProvider({ children }) {
       if (Array.isArray(apiReturns)) setReturns(apiReturns.map(backendReturnToLocal));
     }, { silent: true });
   }
+  // someone has just signed in: staff also get the hidden products a shopper's copy leaves out
+  const syncSignedIn = (user) => Promise.all([syncForUser(user), user?.type === 'admin' && syncPublicData({ staff: true })]);
   const syncForUser = (user) => (user?.type === 'admin' ? syncAdminData(user) : syncCustomerData());
 
   async function syncWithBackend() {
@@ -319,10 +329,7 @@ export function StoreProvider({ children }) {
       setOrders((list) => [finalOrder, ...list]);
       // Refresh stock from the server's authoritative product list so the
       // storefront reflects the decrement the backend already performed.
-      apiTask('Refreshing products', async () => {
-        const apiProducts = await productApi.list();
-        if (Array.isArray(apiProducts)) setProducts(apiProducts.map(backendProductToLocal));
-      }, { silent: true });
+      syncPublicData({ fresh: true });
       clearCart();
       return { ok: true, order: finalOrder };
     }
@@ -483,7 +490,7 @@ export function StoreProvider({ children }) {
     if (backendResult?.user) {
       const user = backendUserToLocal(backendResult.user);
       setCurrentUser(user);
-      await syncForUser(user);
+      await syncSignedIn(user);
       return { ok: true, user, source: 'backend' };
     }
     return { ok: false, message: errorMessage || 'Login failed. Check your email and password, then try again.' };
@@ -496,7 +503,7 @@ export function StoreProvider({ children }) {
     if (backendResult?.user) {
       const user = backendUserToLocal(backendResult.user);
       setCurrentUser(user);
-      await syncForUser(user);
+      await syncSignedIn(user);
       return { ok: true, user, source: 'backend' };
     }
     return { ok: false, message: 'Google sign-in failed. Make sure you already have an account with this email.' };
@@ -550,7 +557,7 @@ export function StoreProvider({ children }) {
       const data = await authApi.profile();
       const user = { ...currentUser, ...backendUserToLocal(data?.user || data) };
       setCurrentUser(user);
-      await syncForUser(user);
+      await syncSignedIn(user);
       return user;
     } catch { return null; }
   }

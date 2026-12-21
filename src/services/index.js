@@ -2,6 +2,7 @@ export * from './apiClient';
 export * from './apiMappers';
 export * from './authApi';
 export * from './productApi';
+export * from './storefrontApi';
 export * from './categoryApi';
 export * from './orderApi';
 export * from './paymentApi';

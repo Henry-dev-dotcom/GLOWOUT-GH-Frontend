@@ -121,6 +121,8 @@ export function Seo({ view, params = {} }) {
   useEffect(() => {
     const seo = resolveSeo(view, params, store);
     const url = window.location.href;
+    // previews need the whole address of a photo, not just its path on this site
+    const whole = (src) => new URL(src, window.location.origin).href;
 
     document.title = seo.title;
     setMeta('description', seo.description);
@@ -132,14 +134,14 @@ export function Seo({ view, params = {} }) {
     setMeta('og:description', seo.description, 'property');
     setMeta('og:type', seo.type, 'property');
     setMeta('og:url', url, 'property');
-    setMeta('og:image', seo.image, 'property');
+    setMeta('og:image', whole(seo.image), 'property');
 
     setMeta('twitter:card', 'summary_large_image');
     setMeta('twitter:title', seo.title);
     setMeta('twitter:description', seo.description);
-    setMeta('twitter:image', seo.image);
+    setMeta('twitter:image', whole(seo.image));
 
-    setJsonLd(seo.jsonLd);
+    setJsonLd(seo.jsonLd && { ...seo.jsonLd, image: seo.jsonLd.image.map(whole) });
     // Re-run whenever the route changes or product data loads in.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, params.product, params.category, params.post, store.products, store.settings.storeName]);

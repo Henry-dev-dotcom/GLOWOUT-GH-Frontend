@@ -57,7 +57,3 @@ export function withQuery(path, params = {}) {
   const qs = query.toString();
   return qs ? `${path}?${qs}` : path;
 }
-
-export async function healthApi() {
-  return apiRequest('/health');
-}
