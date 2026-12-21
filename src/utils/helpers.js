@@ -47,7 +47,10 @@ export function downloadFile(filename, content, type = 'application/json') {
 export function toCSV(rows = []) {
   if (!rows.length) return '';
   const headers = Object.keys(rows[0]);
-  const escape = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+  // Excel and Sheets run a cell that starts with = + - or @ as a formula, and buyers choose their own names
+  // and notes. A leading ' makes it plain text. Numbers and phone numbers are left as they are.
+  const plain = (text) => (/^[=+\-@\t\r]/.test(text) && !/^[+-]?[\d\s().,-]+$/.test(text) ? `'${text}` : text);
+  const escape = (value) => `"${plain(String(value ?? '')).replaceAll('"', '""')}"`;
   return [headers.join(','), ...rows.map((row) => headers.map((header) => escape(row[header])).join(','))].join('\n');
 }
 export function normalizeProduct(product = {}) {

@@ -34,7 +34,7 @@ function firstImage(product) {
 
 function replaceMetaContent(html, attr, key, value) {
   const re = new RegExp(`(<meta ${attr}="${key}" content=")[^"]*(")`);
-  return re.test(html) ? html.replace(re, `$1${escAttr(value)}$2`) : html;
+  return re.test(html) ? html.replace(re, (_, before, after) => before + escAttr(value) + after) : html;
 }
 
 function buildProductHtml(template, product) {
@@ -44,7 +44,7 @@ function buildProductHtml(template, product) {
   const url = SITE ? `${SITE}/product/${product.id}` : '';
 
   let html = template;
-  html = html.replace(/<title>[^<]*<\/title>/, `<title>${escAttr(title)}</title>`);
+  html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${escAttr(title)}</title>`);
   html = replaceMetaContent(html, 'name', 'description', description);
   html = replaceMetaContent(html, 'property', 'og:title', title);
   html = replaceMetaContent(html, 'property', 'og:description', description);
@@ -72,10 +72,11 @@ function buildProductHtml(template, product) {
   const head = [
     url ? `<link rel="canonical" href="${escAttr(url)}" />` : '',
     url ? `<meta property="og:url" content="${escAttr(url)}" />` : '',
-    `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`
+    // product text must not be able to close this tag and start its own
+    `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`
   ].filter(Boolean).join('\n    ');
 
-  return html.replace('</head>', `    ${head}\n  </head>`);
+  return html.replace('</head>', () => `    ${head}\n  </head>`);
 }
 
 async function main() {
@@ -103,7 +104,7 @@ async function main() {
 
   let count = 0;
   for (const product of products) {
-    if (!product?.id) continue;
+    if (!/^[\w-]+$/.test(product?.id || '')) continue; // it becomes a folder name
     try {
       const dir = resolve(DIST, 'product', String(product.id));
       await mkdir(dir, { recursive: true });

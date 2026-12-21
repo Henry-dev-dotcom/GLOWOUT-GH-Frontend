@@ -52,6 +52,35 @@ function useLocalState(key, initialValue) {
   return [value, setValue];
 }
 
+// Staff see every customer's name, phone and address. Those lists stay in this browser tab (a reload is
+// still instant) and go when it closes, instead of being written to the disk of a phone or shared computer.
+function useStaffState(key, initialValue) {
+  const read = () => { try { const raw = sessionStorage.getItem(LS_PREFIX + key); return raw ? JSON.parse(raw) : initialValue; } catch { return initialValue; } };
+  const [value, setValue] = useState(read);
+  useEffect(() => {
+    try {
+      localStorage.removeItem(LS_PREFIX + key); // left by earlier versions of the shop
+      sessionStorage.setItem(LS_PREFIX + key, JSON.stringify(value));
+    } catch {}
+  }, [key, value]);
+  return [value, setValue];
+}
+const usePrivateState = BACKEND_ENABLED ? useStaffState : useLocalState; // without a server this browser is the only copy
+
+// Orders: a shopper's own stay on their device so they can come back to them; staff's list does not.
+function useOrders() {
+  const isStaff = () => { try { return JSON.parse(localStorage.getItem(LS_PREFIX + 'current_user'))?.type === 'admin'; } catch { return false; } };
+  const [value, setValue] = useState(() => { try { return JSON.parse(sessionStorage.getItem(LS_PREFIX + 'orders') || localStorage.getItem(LS_PREFIX + 'orders')) || []; } catch { return []; } });
+  useEffect(() => {
+    try {
+      const [here, gone] = BACKEND_ENABLED && isStaff() ? [sessionStorage, localStorage] : [localStorage, sessionStorage];
+      gone.removeItem(LS_PREFIX + 'orders');
+      here.setItem(LS_PREFIX + 'orders', JSON.stringify(value));
+    } catch {}
+  }, [value]);
+  return [value, setValue];
+}
+
 const toApiOrderStatus = (status) => String(status || 'PROCESSING').toUpperCase().replaceAll(' ', '_');
 const toApiPaymentStatus = (status) => String(status || 'UNPAID').toUpperCase().replaceAll(' ', '_');
 
@@ -61,10 +90,10 @@ export function StoreProvider({ children }) {
   const [categories, setCategories] = useLocalState('categories_v2', defaultCategories);
   const [cart, setCart] = useLocalState('cart', []);
   const [wishlist, setWishlist] = useLocalState('wishlist', []);
-  const [orders, setOrders] = useLocalState('orders', []);
-  const [returns, setReturns] = useLocalState('returns_v2', defaultReturns);
-  const [team, setTeam] = useLocalState('team_v2', defaultTeam);
-  const [customersManual, setCustomersManual] = useLocalState('customers_v2', demoCustomers);
+  const [orders, setOrders] = useOrders();
+  const [returns, setReturns] = usePrivateState('returns_v2', defaultReturns);
+  const [team, setTeam] = usePrivateState('team_v2', defaultTeam);
+  const [customersManual, setCustomersManual] = usePrivateState('customers_v2', demoCustomers);
   const [campaigns, setCampaignsLocal] = useLocalState('campaigns', [
     { id: 'camp_1', title: 'Weekend Glow Drop', description: 'Feature perfumes and skincare bundles for the weekend.', active: true },
     { id: 'camp_2', title: 'Wig Care Week', description: 'Promote wig units with care instructions and bundle offer.', active: false }
@@ -535,7 +564,7 @@ export function StoreProvider({ children }) {
       await refreshAccount();
       return { ok: true };
     } catch (error) {
-      return { ok: false, message: error?.message || 'This link is invalid or has expired.' };
+      return { ok: false, code: error?.payload?.code, message: error?.message || 'This link is invalid or has expired.' };
     }
   }
 
@@ -641,13 +670,12 @@ export function StoreProvider({ children }) {
   function deleteAddress(id) { setSavedAddresses((list) => list.filter((address) => address.id !== id)); }
 
   function logout() {
-    if (BACKEND_ENABLED) {
-      // Clears the httpOnly auth cookie server-side. Fire-and-forget; we clear
-      // local state regardless of the network result.
-      apiTask('Signing out', () => authApi.logout(), { silent: true, resync: true }).catch(() => {});
-    }
+    // Clears the httpOnly auth cookie server-side. Local state is cleared at once, whatever the network
+    // does; the promise lets a caller who signs in again right after wait for the old session to end.
+    const done = BACKEND_ENABLED ? apiTask('Signing out', () => authApi.logout(), { silent: true, resync: true }).catch(() => {}) : Promise.resolve();
     clearAuthToken();
     clearPrivateData();
+    return done;
   }
   function clearPrivateData() {
     setCurrentUser(null);

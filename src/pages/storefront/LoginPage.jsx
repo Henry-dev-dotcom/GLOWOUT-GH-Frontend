@@ -4,7 +4,7 @@ import { Badge, Button, Card, Field, PageHero } from '../../components/Common';
 import { GoogleSignInButton } from '../../components/GoogleSignInButton';
 import { isValidEmail, isValidGhanaPhone } from '../../utils/helpers';
 
-export function LoginPage({ navigate, mode = 'login' }) {
+export function LoginPage({ navigate, mode = 'login', params = {} }) {
   const { currentUser, login, loginWithGoogle, logout, registerCustomer, requestPasswordReset } = useStore();
   const [activeMode, setActiveMode] = useState(mode);
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
@@ -14,13 +14,20 @@ export function LoginPage({ navigate, mode = 'login' }) {
 
   const pageTitle = useMemo(() => activeMode === 'register' ? 'Create an account' : activeMode === 'forgot' ? 'Reset your password' : 'Sign in', [activeMode]);
 
+  // An email link that needed a sign-in first is finished right after it. Only that page can be asked
+  // for, so an address someone else wrote cannot send a buyer anywhere.
+  function afterSignIn(user) {
+    if (params.next === 'verify-email' && params.token) return navigate('verify-email', { token: params.token, change: params.change });
+    navigate(user.type === 'admin' ? 'admin.dashboard' : 'shop');
+  }
+
   async function submitLogin(e) {
     e.preventDefault();
     setMessage({ type: '', text: 'Checking account…' });
     const result = await login(loginForm.email, loginForm.password);
     if (!result.ok) return setMessage({ type: 'error', text: result.message });
     setMessage({ type: 'success', text: 'Login successful. Redirecting…' });
-    navigate(result.user.type === 'admin' ? 'admin.dashboard' : 'shop');
+    afterSignIn(result.user);
   }
 
   async function handleGoogleCredential(credential) {
@@ -28,7 +35,7 @@ export function LoginPage({ navigate, mode = 'login' }) {
     const result = await loginWithGoogle(credential);
     if (!result.ok) return setMessage({ type: 'error', text: result.message });
     setMessage({ type: 'success', text: 'Login successful. Redirecting…' });
-    navigate(result.user.type === 'admin' ? 'admin.dashboard' : 'shop');
+    afterSignIn(result.user);
   }
 
   async function submitRegister(e) {

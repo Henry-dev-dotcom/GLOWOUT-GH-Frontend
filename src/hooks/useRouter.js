@@ -10,12 +10,15 @@ function stripBase(pathname) {
   return pathname;
 }
 
+// a mistyped or cut-off address (/product/%) must not crash the page
+const decode = (part) => { try { return decodeURIComponent(part); } catch { return part; } };
+
 export function parseLocation() {
   const params = Object.fromEntries(new URLSearchParams(window.location.search));
   const segments = stripBase(window.location.pathname).split('/').filter(Boolean);
   if (segments.length === 0) return { view: 'home', params };
   if (segments[0] === 'admin') return { view: `admin.${segments[1] || 'dashboard'}`, params };
-  if (segments[0] === 'product' && segments[1]) return { view: 'product', params: { ...params, product: decodeURIComponent(segments[1]) } };
+  if (segments[0] === 'product' && segments[1]) return { view: 'product', params: { ...params, product: decode(segments[1]) } };
   return { view: segments[0], params };
 }
 

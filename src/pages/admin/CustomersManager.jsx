@@ -100,7 +100,7 @@ export function CustomersManager({ view, navigate }) {
           </div>
           <div className="space-y-6">
             <Card className="p-5"><SectionTitle title="Customer Summary" /><div className="space-y-3 text-sm"><div className="flex justify-between"><span>Orders</span><b>{safeNumber(activeCustomer.orders)}</b></div><div className="flex justify-between"><span>Total spend</span><b>{money(activeCustomer.spend, settings.currency)}</b></div><div className="flex justify-between"><span>Average order</span><b>{money(safeNumber(activeCustomer.orders) ? safeNumber(activeCustomer.spend) / safeNumber(activeCustomer.orders) : 0, settings.currency)}</b></div><div className="flex justify-between"><span>Joined</span><b>{activeCustomer.joinedAt || todayISO()}</b></div></div></Card>
-            {BACKEND_ENABLED && <Card className="p-5">
+            {BACKEND_ENABLED && can(currentUser, 'orders.manage') && <Card className="p-5">
               <SectionTitle title="Data request" />
               <p className="text-sm leading-6 text-muted">When this person asks for their data or to be forgotten (Ghana's Data Protection Act), answer promptly. Export sends you a file to share with them. Erase deletes their record{activeCustomer.userId ? ' and account' : ''} and clears their details from past orders, which stay for the accounts.</p>
               <div className="mt-3 flex flex-wrap gap-2">

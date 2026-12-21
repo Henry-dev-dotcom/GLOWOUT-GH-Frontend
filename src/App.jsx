@@ -78,7 +78,7 @@ function AppRouter() {
     case 'payment-status': page = <PaymentStatusPage navigate={navigate} params={params} />; break;
     case 'wishlist': page = <WishlistPage navigate={navigate} />; break;
     case 'tracking': page = <TrackingPage params={params} />; break;
-    case 'login': page = <LoginPage navigate={navigate} mode="login" />; break;
+    case 'login': page = <LoginPage navigate={navigate} mode="login" params={params} />; break;
     case 'register': page = <LoginPage navigate={navigate} mode="register" />; break;
     case 'forgot-password': page = <LoginPage navigate={navigate} mode="forgot" />; break;
     case 'reset-password': page = <ResetPasswordPage navigate={navigate} params={params} />; break;
