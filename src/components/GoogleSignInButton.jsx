@@ -36,10 +36,13 @@ function loadGoogleScript() {
 export function GoogleSignInButton({ onCredential, onError }) {
   const containerRef = useRef(null);
   const [failed, setFailed] = useState(false);
+  const handlers = useRef({});
+  useEffect(() => { handlers.current = { onCredential, onError }; });
 
   useEffect(() => {
     if (!CLIENT_ID) return;
     let cancelled = false;
+    let watcher;
 
     loadGoogleScript()
       .then(() => {
@@ -47,27 +50,35 @@ export function GoogleSignInButton({ onCredential, onError }) {
         window.google.accounts.id.initialize({
           client_id: CLIENT_ID,
           callback: (response) => {
-            if (response?.credential) onCredential?.(response.credential);
-            else onError?.('Google sign-in did not return a credential.');
+            if (response?.credential) handlers.current.onCredential?.(response.credential);
+            else handlers.current.onError?.('Google sign-in did not return a credential.');
           }
         });
-        window.google.accounts.id.renderButton(containerRef.current, {
-          theme: 'outline',
-          size: 'large',
-          width: 320,
-          text: 'continue_with',
-          shape: 'pill'
-        });
+        // Google draws it at a fixed width (200 to 400): fit it to the card, and draw it again when that changes
+        let drawn = 0;
+        const draw = () => {
+          const box = containerRef.current;
+          if (!box?.clientWidth) return;
+          const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+          const width = Math.round(Math.max(200, Math.min(400, 20 * rem, box.clientWidth)));
+          if (width === drawn) return;
+          drawn = width;
+          box.replaceChildren();
+          window.google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', width, text: 'continue_with', shape: 'pill' });
+        };
+        draw();
+        watcher = new ResizeObserver(draw);
+        watcher.observe(containerRef.current);
       })
       .catch(() => {
         if (!cancelled) {
           setFailed(true);
-          onError?.('Could not load Google sign-in. Check your connection and try again.');
+          handlers.current.onError?.('Could not load Google sign-in. Check your connection and try again.');
         }
       });
 
-    return () => { cancelled = true; };
-  }, [onCredential, onError]);
+    return () => { cancelled = true; watcher?.disconnect(); };
+  }, []);
 
   if (!CLIENT_ID) return null;
 
