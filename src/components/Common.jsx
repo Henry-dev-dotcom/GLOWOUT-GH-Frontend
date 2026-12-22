@@ -1,5 +1,5 @@
 import { Heart } from 'lucide-react';
-import { money, statusClass } from '../utils/helpers';
+import { isSoldOut, money, statusClass } from '../utils/helpers';
 import { useStore } from '../context/StoreContext';
 import { routeToPath } from '../hooks/useRouter';
 
@@ -116,19 +116,20 @@ export function ProductImage({ product, className = 'aspect-[4/5]', rounded = tr
 }
 
 // The sold item: an open tile, the photograph on top, its name, price and the two actions under it.
-export function ProductCard({ product, navigate, compact = false }) {
+// `whenSoldOut`: what stands in place of "Add to cart" on a sold-out product
+export function ProductCard({ product, navigate, compact = false, whenSoldOut = null }) {
   const { addToCart, toggleWishlist, wishlist, settings } = useStore();
   const liked = wishlist.includes(product.id);
-  const soldOut = !product.available || product.stock <= 0;
+  const soldOut = isSoldOut(product);
   const params = { product: product.slug || product.id };
   return (
-    <article className="product-tile">
+    <article className={`product-tile${soldOut ? ' is-sold-out' : ''}`}>
       <Link to="product" params={params} navigate={navigate} className="product-tile__link" aria-label={product.name}>
         <div className="tile__media product-tile__media">
           {product.images?.[0]
             ? <img src={imgSrc(product.images[0], compact ? 520 : 700)} alt={product.name} loading="lazy" />
             : <span className="flex h-full items-center justify-center text-sm text-muted">{product.name}</span>}
-          {product.badge && <span className="product-tile__badge">{product.badge}</span>}
+          {(soldOut || product.badge) && <span className="product-tile__badge">{soldOut ? 'Sold out' : product.badge}</span>}
         </div>
       </Link>
       <div className="product-tile__body">
@@ -140,7 +141,7 @@ export function ProductCard({ product, navigate, compact = false }) {
           <span className="ml-auto text-[13px] font-normal text-muted">{soldOut ? 'Sold out' : product.stock <= Number(settings.lowStockThreshold || 5) ? `${product.stock} left` : 'In stock'}</span>
         </p>
         <div className="product-tile__actions">
-          <button type="button" className="btn btn--secondary" disabled={soldOut} onClick={() => addToCart(product.id)}>{soldOut ? 'Sold out' : 'Add to cart'}</button>
+          {(soldOut && whenSoldOut) || <button type="button" className="btn btn--secondary" disabled={soldOut} onClick={() => addToCart(product.id)}>{soldOut ? 'Sold out' : 'Add to cart'}</button>}
           <button type="button" className={`btn btn--secondary product-tile__save ${liked ? 'is-saved' : ''}`} onClick={() => toggleWishlist(product.id)} aria-label={liked ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`} aria-pressed={liked}><Heart size={18} fill={liked ? 'currentColor' : 'none'} /></button>
         </div>
       </div>

@@ -89,9 +89,10 @@ export function useWaiting() {
   useEffect(() => { if (readPush().stock.length) keepOn(currentUser, true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-// "Tell me when it is back", for a sold-out product: one notification, once. `compact` is only the button, for lists;
-// `children` is what stands there when this device cannot get notifications.
-export function StockAlert({ product, compact = false, className = '', children = null }) {
+// "Tell me when it is back", for a sold-out product: one notification, once. `compact` is only the button, for lists,
+// where `onExplain` opens the product's page: an iPhone is told there how to get it. `children` is what stands there
+// when this device cannot get notifications.
+export function StockAlert({ product, compact = false, onExplain, className = '', children = null }) {
   const { currentUser, syncPublicData } = useStore();
   const push = usePush();
   const on = push.stock.includes(product.id);
@@ -114,8 +115,8 @@ export function StockAlert({ product, compact = false, className = '', children 
   if (compact) {
     return (
       <div className={`flex max-w-[320px] flex-col gap-2 max-md:max-w-none ${className}`}>
+        {button || (push.support === 'needs-app' && onExplain ? <Button variant="outline" onClick={onExplain}>Tell me when it is back</Button> : children)}
         {on && <p className="text-center text-sm leading-6 text-muted">We will tell you when it is back.</p>}
-        {button || children}
         {push.support === 'blocked' && tried && <p role="alert" className="text-left text-sm leading-6 text-muted">{blockedText()}</p>}
         <Answer slow={slow} message={message} />
       </div>

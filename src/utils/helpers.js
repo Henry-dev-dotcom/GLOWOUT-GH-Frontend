@@ -84,3 +84,7 @@ export function normalizeProduct(product = {}) {
     available: Boolean(product.available)
   };
 }
+
+// what a shopper may see but not buy now; in a list these come after everything they can buy, in the same order
+export const isSoldOut = (product) => !product.available || safeNumber(product.stock) <= 0;
+export const soldOutLast = (list) => [...list.filter((p) => !isSoldOut(p)), ...list.filter(isSoldOut)];

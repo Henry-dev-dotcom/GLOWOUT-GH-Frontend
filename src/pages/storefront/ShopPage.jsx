@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
-import { StockAlert } from '../../components/Alerts';
+import { StockAlert, useWaiting } from '../../components/Alerts';
 import { Badge, Button, Card, EmptyState, Field, PageHero, ProductCard, ProductImage, Reveal, SelectField } from '../../components/Common';
-import { money, safeNumber } from '../../utils/helpers';
+import { isSoldOut, money, safeNumber, soldOutLast } from '../../utils/helpers';
 import { Sheet } from '../../components/Sheet';
 
 const useWide = () => {
@@ -19,7 +19,7 @@ export function ShopPage({ navigate, params }) {
   const [query, setQuery] = useState(params.q || '');
   const [category, setCategory] = useState(params.category || 'all');
   const [brand, setBrand] = useState('all');
-  const [stock, setStock] = useState('available');
+  const [stock, setStock] = useState('all');
   const [priceMin, setPriceMin] = useState('');
   const [priceMax, setPriceMax] = useState('');
   const [sort, setSort] = useState('featured');
@@ -29,6 +29,7 @@ export function ShopPage({ navigate, params }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const searchRef = useRef(null);
   const wide = useWide();
+  useWaiting();
   // a search started from the menu while already on this page
   useEffect(() => { if (params.q !== undefined) { setQuery(params.q || ''); setPage(1); } }, [params.q]);
 
@@ -36,10 +37,10 @@ export function ShopPage({ navigate, params }) {
   const categoryMap = useMemo(() => Object.fromEntries(categories.map((c) => [c.slug, c])), [categories]);
 
   const filtered = useMemo(() => {
-    let list = [...products];
-    if (stock === 'available') list = list.filter((p) => p.available && safeNumber(p.stock) > 0);
-    if (stock === 'low') list = list.filter((p) => p.available && safeNumber(p.stock) > 0 && safeNumber(p.stock) <= safeNumber(settings.lowStockThreshold, 5));
-    if (stock === 'out') list = list.filter((p) => !p.available || safeNumber(p.stock) <= 0);
+    let list = products.filter((p) => p.available); // staff also receive hidden products: not part of the shop
+    if (stock === 'available') list = list.filter((p) => !isSoldOut(p));
+    if (stock === 'low') list = list.filter((p) => !isSoldOut(p) && safeNumber(p.stock) <= safeNumber(settings.lowStockThreshold, 5));
+    if (stock === 'out') list = list.filter(isSoldOut);
     if (category !== 'all') list = list.filter((p) => p.category === category);
     if (brand !== 'all') list = list.filter((p) => p.brand === brand);
     if (priceMin !== '') list = list.filter((p) => safeNumber(p.price) >= safeNumber(priceMin));
@@ -57,9 +58,9 @@ export function ShopPage({ navigate, params }) {
     if (sort === 'stock') list.sort((a, b) => safeNumber(b.stock) - safeNumber(a.stock));
     if (sort === 'newest') list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     if (sort === 'featured') list.sort((a, b) => Number(b.featured) - Number(a.featured));
-    return list;
+    return soldOutLast(list);
   }, [products, query, category, brand, stock, priceMin, priceMax, sort, settings.lowStockThreshold, categoryMap]);
-  const activeFilters = [category !== 'all', brand !== 'all', stock !== 'available', priceMin !== '', priceMax !== ''].filter(Boolean).length;
+  const activeFilters = [category !== 'all', brand !== 'all', stock !== 'all', priceMin !== '', priceMax !== ''].filter(Boolean).length;
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const visibleProducts = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -68,7 +69,7 @@ export function ShopPage({ navigate, params }) {
     setQuery('');
     setCategory('all');
     setBrand('all');
-    setStock('available');
+    setStock('all');
     setPriceMin('');
     setPriceMax('');
     setSort('featured');
@@ -94,10 +95,10 @@ export function ShopPage({ navigate, params }) {
         <Field label="Max Price" type="number" value={priceMax} onChange={applyAndReset(setPriceMax)} placeholder="1000" />
       </div>
       <SelectField label="Stock" value={stock} onChange={applyAndReset(setStock)}>
-        <option value="available">Available</option>
+        <option value="all">All products</option>
+        <option value="available">In stock</option>
         <option value="low">Low stock</option>
-        <option value="out">Out of stock</option>
-        <option value="all">All stock states</option>
+        <option value="out">Sold out</option>
       </SelectField>
       <SelectField label="Sort" value={sort} onChange={applyAndReset(setSort)}>
         <option value="featured">Featured</option>
@@ -155,7 +156,10 @@ export function ShopPage({ navigate, params }) {
                 <div className="tw-grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                   {visibleProducts.map((product, i) => (
                     <Reveal key={product.id} delay={Math.min(i, 5) * 50} className="relative">
-                      <ProductCard product={product} navigate={navigate} />
+                      <ProductCard product={product} navigate={navigate} whenSoldOut={
+                        <StockAlert compact product={product} onExplain={() => navigate('product', { product: product.slug || product.id })}>
+                          <Button variant="outline" disabled>Sold out</Button>
+                        </StockAlert>} />
                       <button onClick={(e) => { quickFrom.current = e.currentTarget; setQuickView(product); }} className="absolute right-4 top-4 hidden min-h-[44px] items-center rounded-full border border-line/20 bg-surface-0 px-4 text-sm font-bold text-gold sm:inline-flex backdrop-blur hover:bg-accent hover:text-ink">
                         Quick View
                       </button>
@@ -237,13 +241,13 @@ function QuickViewModal({ product, settings, liked, from, onClose: done, onAdd, 
               {product.wasPrice > 0 && <span className="text-muted line-through">{money(product.wasPrice, settings.currency)}</span>}
             </div>
             <div className="mt-5 tw-grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">Stock</p><p className="font-bold">{product.stock} left</p></div>
+              <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">Stock</p><p className="font-bold">{isSoldOut(product) ? 'Sold out' : `${product.stock} left`}</p></div>
               <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">SKU</p><p className="font-bold">{product.sku}</p></div>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
               {product.available && product.stock > 0
                 ? <Button onClick={onAdd}>Add to Cart</Button>
-                : <StockAlert compact product={product}><Button disabled>Sold out</Button></StockAlert>}
+                : <StockAlert compact product={product} onExplain={onDetails}><Button disabled>Sold out</Button></StockAlert>}
               <Button variant="outline" onClick={onDetails}>View Details</Button>
               <Button variant="ghost" onClick={onWishlist}>{liked ? 'Saved ♥' : 'Save ♡'}</Button>
             </div>

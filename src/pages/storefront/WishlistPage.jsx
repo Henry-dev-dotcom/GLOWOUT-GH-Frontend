@@ -31,7 +31,7 @@ export function WishlistPage({ navigate }) {
                       <p className="text-xl font-bold text-gold">{money(product.price, settings.currency)}</p>
                       {product.available && product.stock > 0
                         ? <Button onClick={() => addToCart(product.id)}>Move to Cart</Button>
-                        : <StockAlert compact product={product}><Button disabled>Sold out</Button></StockAlert>}
+                        : <StockAlert compact product={product} onExplain={() => navigate('product', { product: product.slug || product.id })}><Button disabled>Sold out</Button></StockAlert>}
                       <Button variant="ghost" onClick={() => toggleWishlist(product.id)}>Remove</Button>
                     </div>
                   </Card>

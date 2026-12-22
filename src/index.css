@@ -168,6 +168,7 @@ nav.quickbar .nav__count { position: absolute; top: 0; left: auto; right: 8px; m
    1. touch answers on press, with no tap delay or grey flash */
 a, button, [role="button"], label, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .product-tile__media { transition: transform .16s ease-out; }
+.is-sold-out .product-tile__media img { opacity: .55; }
 .product-tile__link:active .product-tile__media { transform: scale(.985); }
 :is(.lux-card, .acct-card) button:not(.btn):active:not(:disabled) { opacity: .7; }
 
