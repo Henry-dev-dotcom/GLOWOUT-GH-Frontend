@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Heart, Home, ShoppingBag, Sparkles, User } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Arrow, Link, imgSrc } from './Common';
+import { InstallButton, InstallHost } from './InstallApp';
 import { FloatingWhatsApp } from './WhatsAppButton';
 
 // Dealt (sections.md): nav-cards, footer-dark, close-photo, rhythm dark-band, buttons arrow, mark stack.
@@ -88,6 +89,7 @@ export function Header({ view, navigate }) {
             )}
           </div>
           {navWords.map(([id, label]) => <div className="nav__item" key={id}><Link to={id} navigate={navigate} className="nav__link" aria-current={current(id)}>{label}</Link></div>)}
+          <div className="nav__item nav__install"><InstallButton className="nav__link" onClick={() => setOpen(false)} /></div>
         </nav>
         <div className="nav__actions">
           <Link to="wishlist" navigate={navigate} className="nav__link" aria-label={`Saved items: ${wishlist.length}`}>Saved {wishlist.length > 0 && <span className="nav__count">{wishlist.length}</span>}</Link>
@@ -133,7 +135,7 @@ function FooterLinks({ navigate }) {
         <div className="span-2 footer__col"><h3>Shop</h3><ul>{visibleCategories.slice(0, 5).map((c) => <li key={c.id}><Link to="shop" params={{ category: c.slug }} navigate={navigate}>{c.name}</Link></li>)}</ul></div>
         <div className="span-2 footer__col"><h3>Orders</h3><ul><li><Link to="tracking" navigate={navigate}>Track an order</Link></li><li><Link to="returns" navigate={navigate}>Returns</Link></li><li><Link to="faq" navigate={navigate}>Questions</Link></li><li><Link to="account" navigate={navigate}>Your account</Link></li></ul></div>
         <div className="span-2 footer__col"><h3>Company</h3><ul><li><Link to="about" navigate={navigate}>About</Link></li><li><Link to="blog" navigate={navigate}>Journal</Link></li><li><Link to="reviews" navigate={navigate}>Reviews</Link></li></ul></div>
-        <div className="span-2 footer__col"><h3>Contact</h3><ul>{wa && <li><a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}{settings.email && <li><a href={`mailto:${settings.email}`}>Email us</a></li>}<li><Link to="contact" navigate={navigate}>Contact form</Link></li>{[['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['facebook', 'Facebook']].filter(([k]) => /^https?:\/\//.test(settings[k] || '')).map(([k, label]) => <li key={k}><a href={settings[k]} target="_blank" rel="noopener noreferrer">{label}</a></li>)}</ul></div>
+        <div className="span-2 footer__col"><h3>Contact</h3><ul>{wa && <li><a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>}{settings.email && <li><a href={`mailto:${settings.email}`}>Email us</a></li>}<li><Link to="contact" navigate={navigate}>Contact form</Link></li><li><InstallButton className="footer__btn" /></li>{[['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['facebook', 'Facebook']].filter(([k]) => /^https?:\/\//.test(settings[k] || '')).map(([k, label]) => <li key={k}><a href={settings[k]} target="_blank" rel="noopener noreferrer">{label}</a></li>)}</ul></div>
       </div>
       <div className="footer__legal">
         <span><span>&copy; {year} {settings.storeName || 'GlowOut gh'}</span><Link to="privacy" navigate={navigate}>Privacy</Link><Link to="terms" navigate={navigate}>Terms</Link></span>
@@ -184,6 +186,7 @@ export function StoreLayout({ view, navigate, children, closing = null }) {
       <Footer navigate={navigate} closing={isHome ? closing : null} />
       {!isHome && <QuickBar view={view} navigate={navigate} wishlistCount={wishlist.length} cartCount={cartCount} signedIn={!!currentUser} />}
       {!isHome && <FloatingWhatsApp />}
+      <InstallHost view={view} />
     </>
   );
 }

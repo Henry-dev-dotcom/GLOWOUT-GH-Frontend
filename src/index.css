@@ -229,6 +229,34 @@ html[data-buttons] .sheet-layer--top .sheet__foot .btn::after { content: none; d
 :root:has(.cart-bar.is-shown) a[aria-label="Chat with us on WhatsApp"] { transform: translateY(-74px); }
 a[aria-label="Chat with us on WhatsApp"] { transition: transform .42s cubic-bezier(.2, .9, .25, 1), background-color .2s; }
 
+/* the install option: a row in the phone menu, a line in the footer, and a small card above the bottom bar */
+.nav__install:empty, .footer__col li:empty { display: none !important; }
+@media (min-width: 1024px) { .nav .nav__install { display: none; } }
+@media (max-width: 1023px) { .nav.is-open .nav__bag + .nav__toggle { margin-left: auto; } }
+.nav__install button { border: 0; text-align: left; cursor: pointer; color: inherit; font-family: inherit; }
+.footer__btn { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.footer__btn:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 1023px), (pointer: coarse) { .footer__btn { min-height: 44px; } }
+.install-card { position: fixed; left: 12px; right: 12px; z-index: 41; bottom: calc(68px + 10px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 12px; max-width: 480px; margin-inline: auto; padding: 10px 4px 10px 12px; border-radius: 20px;
+  background: #FFFDF9; border: 1px solid rgba(180, 155, 115, 0.3); box-shadow: 0 10px 30px rgba(35, 25, 15, 0.16);
+  animation: install-in .42s cubic-bezier(.2, .9, .25, 1) both; }
+@keyframes install-in { from { opacity: 0; transform: translateY(24px); } }
+.install-card img { flex: none; width: 44px; height: 44px; }
+.install-card__text { flex: 1; min-width: 0; display: grid; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.install-card__text strong { font-size: 15px; font-weight: 600; color: var(--ink); }
+.install-card__go { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--ink); color: #FFFDF9; font-weight: 600; cursor: pointer; }
+.install-card__close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.install-card__text > * { white-space: nowrap; }
+@media (max-width: 374px) { .install-card img { display: none; } }
+:root:has(.install-card) a[aria-label="Chat with us on WhatsApp"] { transform: translateY(-78px); }
+@media (min-width: 1024px) { .install-card { display: none; } }
+@media (prefers-reduced-motion: reduce) { .install-card { animation: none; } }
+.install-steps { counter-reset: step; list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 16px; }
+.install-steps li { counter-increment: step; display: flex; gap: 14px; line-height: 1.7; }
+.install-steps li::before { content: counter(step); flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: #EFE6D5; font-size: 14px; font-weight: 600; }
+.install-key { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 8px; background: #F3ECE0; font-weight: 600; white-space: nowrap; }
+
 .undo-toast { position: fixed; left: 50%; z-index: 31; bottom: calc(68px + 10px + env(safe-area-inset-bottom)); width: min(420px, calc(100% - 24px));
   display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 18px; border-radius: 16px;
   color: #FFFDF9; background: rgba(28, 25, 23, 0.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);

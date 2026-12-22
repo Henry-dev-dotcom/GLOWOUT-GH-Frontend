@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { InstallButton } from '../../components/InstallApp';
 import { Badge, Button, Card, EmptyState, PageHero, ProductImage, Reveal } from '../../components/Common';
 import { money } from '../../utils/helpers';
 
@@ -68,6 +69,7 @@ export function OrderConfirmationPage({ navigate, params = {} }) {
               <Button onClick={() => navigate('tracking', { order: order.id })}>Track Order</Button>
               <Button variant="outline" onClick={() => navigate('account')}>Go to Account</Button>
               <Button variant="ghost" onClick={() => navigate('shop')}>Continue Shopping</Button>
+              <InstallButton className="btn btn--secondary">Get the app to follow this order</InstallButton>
             </div>
           </Card>
           </Reveal>

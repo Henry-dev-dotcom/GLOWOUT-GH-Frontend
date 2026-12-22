@@ -9,6 +9,9 @@ import './kit/layout.css';
 import './kit/tokens.css';
 import './kit/site.css';
 
+// what a phone needs to show a "not online" page (public/sw.js); not while developing, where it would hide changes
+if (import.meta.env.PROD && 'serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <App />
