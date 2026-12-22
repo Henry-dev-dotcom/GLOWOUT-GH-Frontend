@@ -5,7 +5,7 @@ import { pushSupport, readInstall } from './install.js';
 
 const KEY = 'glowoutgh_react_push';
 const DAY = 86400e3;
-const NOTHING = { endpoint: '', key: '', at: 0, user: null, updates: false, alerts: false, orders: [] };
+const NOTHING = { endpoint: '', key: '', at: 0, user: null, updates: false, alerts: false, orders: [], stock: [] };
 const inBrowser = typeof window !== 'undefined';
 
 const hasPush = () => inBrowser && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -16,7 +16,7 @@ function look() {
   const permission = hasPush() ? Notification.permission : 'default';
   const saved = inBrowser ? load() : NOTHING;
   // turned off in the phone's own settings: nothing arrives, whatever was asked for here
-  return { ...(permission === 'granted' ? saved : { ...saved, updates: false, alerts: false, orders: [] }), support: pushSupport({ kind, isApp, hasPush: hasPush(), permission }) };
+  return { ...(permission === 'granted' ? saved : { ...saved, updates: false, alerts: false, orders: [], stock: [] }), support: pushSupport({ kind, isApp, hasPush: hasPush(), permission }) };
 }
 let state = look();
 const listeners = new Set();
@@ -52,7 +52,8 @@ async function findDevice() {
 
 const problem = (error, text) => ({ ok: false, message: error?.status ? error.message : `${text} Check your connection and try again.` });
 
-// `what` is { updates: true } or { alerts: true } for the signed-in account, or { orderNumber, email, token } for one order
+// `what` is { updates: true } or { alerts: true } for the signed-in account, { orderNumber, email, token } for one order,
+// or { productId } for a sold-out product
 export async function turnOn(what, user) {
   try {
     // asked before anything else: an iPhone only listens to a question that comes straight from a tap
@@ -60,11 +61,11 @@ export async function turnOn(what, user) {
     refresh();
     if (answer !== 'granted') return { ok: false, message: answer === 'denied' ? '' : 'Choose "Allow" when your browser asks.' };
     const { key, ...mine } = await device();
-    await pushApi.on({ ...mine, ...what });
+    const { stock = [] } = await pushApi.on({ ...mine, ...what });
     const old = load(); const same = user && old.user === user.id;
     save({
-      endpoint: mine.subscription.endpoint, key, at: Date.now(),
-      ...(what.orderNumber ? { orders: [what.orderNumber, ...old.orders.filter((o) => o !== what.orderNumber)].slice(0, 20) }
+      endpoint: mine.subscription.endpoint, key, at: Date.now(), stock,
+      ...(what.productId ? {} : what.orderNumber ? { orders: [what.orderNumber, ...old.orders.filter((o) => o !== what.orderNumber)].slice(0, 20) }
         : { user: user.id, updates: Boolean(what.updates || (same && old.updates)), alerts: Boolean(what.alerts || (same && old.alerts)) })
     });
     return { ok: true };
@@ -75,15 +76,16 @@ export async function turnOff(what) {
   const old = load();
   try {
     await pushApi.off({ endpoint: old.endpoint, ...what });
-    const next = { ...old, ...(what.updates ? { updates: false } : {}), ...(what.alerts ? { alerts: false } : {}), orders: old.orders.filter((o) => o !== what.orderNumber) };
-    const nothingLeft = !next.updates && !next.alerts && !next.orders.length;
+    const next = { ...old, ...(what.updates ? { updates: false } : {}), ...(what.alerts ? { alerts: false } : {}), orders: old.orders.filter((o) => o !== what.orderNumber), stock: old.stock.filter((p) => p !== what.productId) };
+    const nothingLeft = !next.updates && !next.alerts && !next.orders.length && !next.stock.length;
     if (nothingLeft) navigator.serviceWorker.getRegistration().then((r) => r?.pushManager.getSubscription()).then((s) => s?.unsubscribe()).catch(() => {});
     save(nothingLeft ? NOTHING : next);
     return { ok: true };
   } catch (error) { return problem(error, 'Notifications are still on.'); }
 }
 
-// Once a day, and after each sign-in (`now`): tells the server this device is still there, under its present address.
+// Once a day, and after each sign-in (`now`): tells the server this device is still there, under its present address,
+// and learns which products it still waits for (a wait ends when its message is sent).
 export async function keepOn(user, now = false) {
   const old = load();
   if (!old.endpoint || state.support !== 'yes' || Notification.permission !== 'granted') return;
@@ -93,8 +95,8 @@ export async function keepOn(user, now = false) {
     if (!now && Date.now() - old.at < DAY) return;
     const { updates, alerts, user: owner } = load();
     const { key, ...mine } = await device();
-    const { on } = await pushApi.on({ ...mine, ...(user && owner === user.id ? { updates, alerts } : {}) });
-    save(on ? { endpoint: mine.subscription.endpoint, key, at: Date.now() } : NOTHING);
+    const { on, stock = [] } = await pushApi.on({ ...mine, ...(user && owner === user.id ? { updates, alerts } : {}) });
+    save(on ? { endpoint: mine.subscription.endpoint, key, at: Date.now(), stock } : NOTHING);
   } catch {} // tried again on the next visit
 }
 export const signedOut = () => { if (load().endpoint) save({ user: null, updates: false, alerts: false }); };

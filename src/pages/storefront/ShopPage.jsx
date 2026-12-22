@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { StockAlert } from '../../components/Alerts';
 import { Badge, Button, Card, EmptyState, Field, PageHero, ProductCard, ProductImage, Reveal, SelectField } from '../../components/Common';
 import { money, safeNumber } from '../../utils/helpers';
 import { Sheet } from '../../components/Sheet';
@@ -240,7 +241,9 @@ function QuickViewModal({ product, settings, liked, from, onClose: done, onAdd, 
               <div className="rounded-xl bg-surface-2 p-3"><p className="text-xs text-muted">SKU</p><p className="font-bold">{product.sku}</p></div>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Button disabled={!product.available || product.stock <= 0} onClick={onAdd}>Add to Cart</Button>
+              {product.available && product.stock > 0
+                ? <Button onClick={onAdd}>Add to Cart</Button>
+                : <StockAlert compact product={product}><Button disabled>Sold out</Button></StockAlert>}
               <Button variant="outline" onClick={onDetails}>View Details</Button>
               <Button variant="ghost" onClick={onWishlist}>{liked ? 'Saved ♥' : 'Save ♡'}</Button>
             </div>

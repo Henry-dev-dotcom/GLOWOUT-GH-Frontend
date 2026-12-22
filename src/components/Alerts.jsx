@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Bell, BellRing } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { readInstall } from '../utils/install';
-import { readPush, sendTest, turnOff, turnOn, watchPush } from '../utils/push';
+import { keepOn, readPush, sendTest, turnOff, turnOn, watchPush } from '../utils/push';
 import { Button, Card } from './Common';
 import { InstallButton } from './InstallApp';
 
@@ -78,6 +78,59 @@ export function OrderAlerts({ order, email = '', token = '', className = '' }) {
         {on ? `We will tell you here when ${account ? 'an order of yours' : 'this order'} moves.` : 'A notification when it is packed, on its way and delivered. You still get the emails.'}
       </Head>
       <Button variant={on ? 'outline' : 'gold'} className="mt-4 w-full justify-center" disabled={busy} onClick={flip}>{busy ? 'One moment…' : on ? 'Turn off' : 'Turn on updates'}</Button>
+      <Answer slow={slow} message={message} />
+    </Card>
+  );
+}
+
+// for a page that lists products: asks once what this device still waits for
+export function useWaiting() {
+  const { currentUser } = useStore();
+  useEffect(() => { if (readPush().stock.length) keepOn(currentUser, true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+// "Tell me when it is back", for a sold-out product: one notification, once. `compact` is only the button, for lists;
+// `children` is what stands there when this device cannot get notifications.
+export function StockAlert({ product, compact = false, className = '', children = null }) {
+  const { currentUser, syncPublicData } = useStore();
+  const push = usePush();
+  const on = push.stock.includes(product.id);
+  const { busy, tried, slow, message, flip } = useSwitch(on, { productId: product.id }, currentUser);
+  // the shop may have opened with a copy from before the restock: look at today's stock, also when the message arrives
+  useEffect(() => {
+    if (compact) return undefined; // a page with several of these asks once, with useWaiting
+    syncPublicData({ fresh: true });
+    if (on) keepOn(currentUser, true); // it may have been back, and sold out again, since the last visit
+    const news = (event) => { if (event.data === 'refresh') syncPublicData({ fresh: true }); };
+    navigator.serviceWorker?.addEventListener('message', news);
+    return () => navigator.serviceWorker?.removeEventListener('message', news);
+  }, [product.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function tap() { await flip(); syncPublicData({ fresh: true }); } // it may have come back this very moment
+
+  const button = push.support === 'yes' || (push.support === 'blocked' && !tried)
+    ? <Button variant={on || compact ? 'outline' : 'gold'} className={compact ? '' : 'mt-4 w-full justify-center'} disabled={busy} aria-label={compact ? `${on ? 'Stop waiting for' : 'Tell me when it is back:'} ${product.name}` : undefined} onClick={tap}>
+      {busy ? 'One moment…' : on ? (compact ? 'Stop waiting' : 'Turn off') : 'Tell me when it is back'}
+    </Button> : null;
+  if (compact) {
+    return (
+      <div className={`flex max-w-[320px] flex-col gap-2 max-md:max-w-none ${className}`}>
+        {on && <p className="text-center text-sm leading-6 text-muted">We will tell you when it is back.</p>}
+        {button || children}
+        {push.support === 'blocked' && tried && <p role="alert" className="text-left text-sm leading-6 text-muted">{blockedText()}</p>}
+        <Answer slow={slow} message={message} />
+      </div>
+    );
+  }
+  if (push.support === 'no') return children;
+  return (
+    <Card className={`p-5 ${className}`}>
+      <Head on={on} title={push.support === 'blocked' && tried ? 'Notifications are blocked' : on ? 'We will tell you' : 'Sold out for now'}>
+        {push.support === 'needs-app' ? 'The app on your Home Screen can tell you when this is back. Open the shop there and come to this product.'
+          : push.support === 'blocked' && tried ? blockedText()
+            : on ? `You get one notification on this ${deviceName()} when it is back in stock.` : `Get one notification on this ${deviceName()} when you can order it again.`}
+      </Head>
+      {button}
+      {push.support === 'needs-app' && <InstallButton className="btn btn--secondary mt-4 w-full">Show me how to add it</InstallButton>}
       <Answer slow={slow} message={message} />
     </Card>
   );

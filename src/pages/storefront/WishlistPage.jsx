@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
 import { useStore } from '../../context/StoreContext';
+import { StockAlert, useWaiting } from '../../components/Alerts';
 import { Button, Card, EmptyState, PageHero, ProductCard, ProductImage, Reveal } from '../../components/Common';
 import { money } from '../../utils/helpers';
 
 export function WishlistPage({ navigate }) {
   const { wishlist, products, addToCart, toggleWishlist, settings } = useStore();
+  useWaiting();
   const items = products.filter((p) => wishlist.includes(p.id));
   const recommended = useMemo(() => products.filter((p) => p.available && !wishlist.includes(p.id)).slice(0, 4), [products, wishlist]);
 
@@ -27,7 +29,9 @@ export function WishlistPage({ navigate }) {
                     </div>
                     <div className="flex flex-col gap-3 text-right">
                       <p className="text-xl font-bold text-gold">{money(product.price, settings.currency)}</p>
-                      <Button disabled={!product.available || product.stock <= 0} onClick={() => addToCart(product.id)}>Move to Cart</Button>
+                      {product.available && product.stock > 0
+                        ? <Button onClick={() => addToCart(product.id)}>Move to Cart</Button>
+                        : <StockAlert compact product={product}><Button disabled>Sold out</Button></StockAlert>}
                       <Button variant="ghost" onClick={() => toggleWishlist(product.id)}>Remove</Button>
                     </div>
                   </Card>

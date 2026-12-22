@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Heart, Minus, Plus } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { StockAlert } from '../../components/Alerts';
 import { Button, EmptyState, Link, ProductCard, imgSrc } from '../../components/Common';
 import { PhotoGallery } from '../../components/PhotoGallery';
 import { Sheet } from '../../components/Sheet';
@@ -78,13 +79,14 @@ export function ProductDetailPage({ navigate, params }) {
             </p>
             <p className="mt-6 max-w-[60ch] text-lg leading-8 text-fg/80">{product.description}</p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <div className="inline-flex h-12 items-center rounded-full border border-line/20" role="group" aria-label="Quantity">
+            {product.available && !inStock && <StockAlert product={product} className="mt-8 max-w-[460px]" />}
+            <div className={`${inStock ? 'mt-8' : 'mt-4'} flex flex-wrap items-center gap-3`}>
+              {inStock && <div className="inline-flex h-12 items-center rounded-full border border-line/20" role="group" aria-label="Quantity">
                 <button type="button" className="press tw-grid h-12 w-12 place-items-center disabled:opacity-40" disabled={qty <= 1} onClick={() => setQty((v) => Math.max(1, v - 1))} aria-label="One fewer"><Minus size={16} /></button>
                 <span className="min-w-8 text-center" aria-live="polite">{qty}</span>
                 <button type="button" className="press tw-grid h-12 w-12 place-items-center disabled:opacity-40" disabled={qty >= stock} onClick={() => setQty((v) => Math.min(stock, v + 1))} aria-label="One more"><Plus size={16} /></button>
-              </div>
-              <Button disabled={!inStock} onClick={add} className="flex-1 justify-center sm:flex-none">Add to cart</Button>
+              </div>}
+              {inStock && <Button onClick={add} className="flex-1 justify-center sm:flex-none">Add to cart</Button>}
               <button type="button" onClick={() => toggleWishlist(product.id)} aria-pressed={liked} aria-label={liked ? 'Remove from saved' : 'Save for later'}
                 className={`press heart-toggle tw-grid h-12 w-12 place-items-center rounded-full border border-line/20 hover:border-fg ${liked ? 'is-on' : ''}`}>
                 <Heart size={18} fill={liked ? 'currentColor' : 'none'} />
