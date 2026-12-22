@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Heart, Home, ShoppingBag, Sparkles, User } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { Arrow, Link, imgSrc } from './Common';
+import { useWide } from '../hooks/useWide';
 import { InstallButton, InstallHost } from './InstallApp';
 import { FloatingWhatsApp } from './WhatsAppButton';
 
@@ -38,6 +39,7 @@ export function Header({ view, navigate }) {
   }
   const cartCount = cartItems.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
   useEffect(() => { setOpen(false); }, [view]);
+  useWide(() => setOpen(false));
   useEffect(() => {
     const onKey = (event) => { if (event.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', onKey);

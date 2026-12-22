@@ -224,7 +224,7 @@ export function CheckoutPage({ navigate }) {
               <div className="mt-4"><Field label="Delivery Address" as="textarea" rows="4" value={form.address} onChange={(e) => update('address', e.target.value)} /></div>
               <h4 className="mt-8 font-display text-xl font-normal">Delivery Method</h4>
               {!form.region && <p className="mt-2 text-sm text-muted">Choose your region above to see the delivery fee for where you are.</p>}
-              <div className="mt-4 tw-grid gap-3 md:grid-cols-3">
+              <div className="mt-4 tw-grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
                 {DELIVERY_METHODS.map((method) => ({ method, off: deliveryPricing[method.id] === null })).map(({ method, off }) => <button type="button" key={method.id} disabled={off} aria-disabled={off} onClick={() => update('deliveryMethod', method.id)} className={`press rounded-2xl border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${form.deliveryMethod === method.id ? 'border-fg bg-accent/15' : 'border-line/15 bg-surface-2 hover:border-line/20'}`}>
                   <div className="flex items-center justify-between gap-3"><span className="font-bold text-fg">{method.name}</span><span className="font-bold text-gold">{off ? 'Not in your region' : deliveryPricing[method.id] === 0 ? 'Free' : !form.region && method.id !== 'pickup' ? 'By region' : money(deliveryPricing[method.id], settings.currency)}</span></div>
                   <p className="mt-2 text-sm text-fg/80">{method.window}</p><p className="mt-2 text-xs leading-5 text-muted">{method.note}</p>
@@ -265,7 +265,7 @@ export function CheckoutPage({ navigate }) {
           <Card className="h-fit p-6 lg:sticky lg:top-24">
             <h3 className="font-display text-2xl font-normal">Order Summary</h3>
             <div className="mt-5 space-y-4">
-              {cartItems.map(({ product, qty }) => <div key={product.id} className="tw-grid grid-cols-[64px_1fr_auto] gap-3 rounded-2xl bg-surface-2 p-3 text-sm">
+              {cartItems.map(({ product, qty }) => <div key={product.id} className="line-item tw-grid grid-cols-[64px_minmax(0,1fr)_auto] gap-3 rounded-2xl bg-surface-2 p-3 text-sm">
                 <ProductImage product={product} className="h-16" />
                 <div><p className="font-bold text-fg">{product.name}</p><p className="mt-1 text-muted">Qty {qty} · {money(product.price, settings.currency)}</p></div>
                 <span className="font-bold text-gold">{money(product.price * qty, settings.currency)}</span>

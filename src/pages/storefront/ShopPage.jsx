@@ -5,7 +5,7 @@ import { money, safeNumber } from '../../utils/helpers';
 import { Sheet } from '../../components/Sheet';
 
 const useWide = () => {
-  const q = '(min-width: 1024px)';
+  const q = '(min-width: 64em)';
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
   useEffect(() => { const m = window.matchMedia(q); const on = () => setWide(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
   return wide;

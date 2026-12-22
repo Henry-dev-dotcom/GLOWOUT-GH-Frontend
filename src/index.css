@@ -6,9 +6,24 @@
    this file in main.jsx, so its element rules win over Tailwind's reset while utility classes still win
    over both. Colours: src/kit/tokens.css. This file holds only the app's own small components. */
 
+/* ---------------------------------------------------------------- the page grows with a big window
+   Up to 1600px wide the base size is the browser's own (16px). From there everything grows together (px become
+   rem in postcss-scale.js): 17px on a 1920 screen, 20 on 2560, 30 on 3840, held back when the window is short.
+   PX in capitals is kept as it is. */
+html { font-size: max(100%, min(1.8vh, max(0.78125vw, 9.33PX + 0.4167vw))); }
+html:root { --container: clamp(1280px, 76vw, 1400px); --admin-width: clamp(1240px, 72vw, 1400px); --quickbar: 68px; }
+/* icons carry their size as an attribute; this lets them grow too */
+:where(svg[width="12"]) { width: 12px; height: 12px; } :where(svg[width="14"]) { width: 14px; height: 14px; }
+:where(svg[width="16"]) { width: 16px; height: 16px; } :where(svg[width="17"]) { width: 17px; height: 17px; }
+:where(svg[width="18"]) { width: 18px; height: 18px; } :where(svg[width="19"]) { width: 19px; height: 19px; }
+:where(svg[width="20"]) { width: 20px; height: 20px; } :where(svg[width="22"]) { width: 22px; height: 22px; }
+:where(svg[width="26"]) { width: 26px; height: 26px; }
+
 @layer components {
   /* Tailwind's grid under its own name: the kit owns .grid (12 columns) for the home page */
   .tw-grid { display: grid; }
+  /* a long name or email wraps inside its column instead of pushing the page wider than the screen */
+  .tw-grid:not([class*="auto]"]) > * { min-width: 0; }
   .page-wrap { @apply min-h-screen; }
   /* the kit's .wrap lines: 1280 wide, 80 / 48 / 24 side margins */
   .container-lux { width: min(100% - 2 * var(--gut, 24px), var(--container, 1280px)); margin-inline: auto; }
@@ -138,7 +153,7 @@ nav.quickbar { padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-
   box-shadow: 0 -4px 20px rgba(35, 25, 15, 0.04); }
 nav.quickbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; padding: 0;
   font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .01em; color: var(--muted); -webkit-tap-highlight-color: transparent; }
-.quickbar__icon { position: relative; display: grid; place-items: center; width: 56px; height: 32px; border-radius: 999px;
+.quickbar__icon { position: relative; display: grid; place-items: center; width: min(56px, 100%); height: 32px; border-radius: 999px;
   transition: background-color .18s ease, transform .18s ease; }
 .quickbar a:hover .quickbar__icon { background: rgba(239, 230, 213, 0.55); }
 .quickbar a:active .quickbar__icon { transform: scale(.96); }
@@ -146,7 +161,7 @@ nav.quickbar a { display: flex; flex-direction: column; align-items: center; jus
 .quickbar a[aria-current="page"] .quickbar__icon { background: #EFE6D5; }
 nav.quickbar .nav__count { position: absolute; top: 0; left: auto; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px;
   box-shadow: 0 0 0 2px var(--bg); }
-@media (max-width: 1023px) { :root main > .page { padding-bottom: calc(var(--s-9) + 69px + env(safe-area-inset-bottom)); } }
+@media (max-width: 1023px) { :root:has(.quickbar) .footer { padding-bottom: calc(var(--s-6) + var(--quickbar) + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .quickbar__icon, .nav__bag { transition: none; } .quickbar a:active .quickbar__icon, .nav__bag:active { transform: none; } }
 
 /* ---------------------------------------------------------------- fluid, physical UI (apple-style-ui skill)
@@ -219,7 +234,7 @@ html[data-buttons] .sheet-layer--top .sheet__foot .btn::after { content: none; d
 .collapse-box { overflow: hidden; }
 .collapse-box.is-collapsing { transition: height .28s cubic-bezier(.2, .9, .25, 1), opacity .2s ease; opacity: 0; }
 
-.cart-bar { position: fixed; left: 12px; right: 12px; z-index: 30; bottom: calc(68px + 10px + env(safe-area-inset-bottom));
+.cart-bar { position: fixed; left: 12px; right: 12px; z-index: 30; bottom: calc(var(--quickbar) + 10px + env(safe-area-inset-bottom));
   display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 20px;
   border: 1px solid rgba(180, 155, 115, 0.22); box-shadow: 0 10px 30px rgba(35, 25, 15, 0.14);
   background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%);
@@ -232,12 +247,15 @@ a[aria-label="Chat with us on WhatsApp"] { transition: transform .42s cubic-bezi
 /* the install option: a row in the phone menu, a line in the footer, and a small card above the bottom bar */
 .nav__install:empty, .footer__col li:empty { display: none !important; }
 @media (min-width: 1024px) { .nav .nav__install { display: none; } }
+/* a small laptop, a tablet held sideways, half a big screen: the bar's words need the button's room ("Shop" is the first of them) */
+@media (min-width: 1024px) and (max-width: 1279px) { :root .nav .nav__actions .btn { display: none; } }
+@media (min-width: 1280px) and (max-width: 1365px) { .nav__search { width: 140px; } }
 @media (max-width: 1023px) { .nav.is-open .nav__bag + .nav__toggle { margin-left: auto; } }
 .nav__install button { border: 0; text-align: left; cursor: pointer; color: inherit; font-family: inherit; }
 .footer__btn { min-height: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .footer__btn:hover { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 1023px), (pointer: coarse) { .footer__btn { min-height: 44px; } }
-.install-card { position: fixed; left: 12px; right: 12px; z-index: 41; bottom: calc(68px + 10px + env(safe-area-inset-bottom));
+.install-card { position: fixed; left: 12px; right: 12px; z-index: 41; bottom: calc(var(--quickbar) + 10px + env(safe-area-inset-bottom));
   display: flex; align-items: center; gap: 12px; max-width: 480px; margin-inline: auto; padding: 10px 4px 10px 12px; border-radius: 20px;
   background: #FFFDF9; border: 1px solid rgba(180, 155, 115, 0.3); box-shadow: 0 10px 30px rgba(35, 25, 15, 0.16);
   animation: install-in .42s cubic-bezier(.2, .9, .25, 1) both; }
@@ -257,11 +275,11 @@ a[aria-label="Chat with us on WhatsApp"] { transition: transform .42s cubic-bezi
 .install-steps li::before { content: counter(step); flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: #EFE6D5; font-size: 14px; font-weight: 600; }
 .install-key { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 8px; background: #F3ECE0; font-weight: 600; white-space: nowrap; }
 
-.undo-toast { position: fixed; left: 50%; z-index: 31; bottom: calc(68px + 10px + env(safe-area-inset-bottom)); width: min(420px, calc(100% - 24px));
+.undo-toast { position: fixed; left: 50%; z-index: 31; bottom: calc(var(--quickbar) + 10px + env(safe-area-inset-bottom)); width: min(420px, calc(100% - 24px));
   display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 18px; border-radius: 16px;
   color: #FFFDF9; background: rgba(28, 25, 23, 0.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   box-shadow: 0 10px 30px rgba(35, 25, 15, 0.2); animation: toast-in .42s cubic-bezier(.2, .9, .25, 1) both; transform: translateX(-50%); }
-:root:has(.cart-bar.is-shown) .undo-toast { bottom: calc(68px + 84px + env(safe-area-inset-bottom)); }
+:root:has(.cart-bar.is-shown) .undo-toast { bottom: calc(var(--quickbar) + 84px + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) { .undo-toast { bottom: 24px; } }
 .undo-toast__btn { min-height: 40px; padding: 0 14px; border-radius: 12px; font-weight: 600; color: #F2D9A0; }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 16px) scale(.96); } }
@@ -316,7 +334,75 @@ a[aria-label="Chat with us on WhatsApp"] { transition: transform .42s cubic-bezi
 @media (prefers-reduced-motion: reduce) { .admin-loading__dot { animation: none; } }
 
 /* The header (72px) and the phone quickbar are fixed: keep a focused field or anchor clear of them */
+/* ---------------------------------------------------------------- every window size
+   the product page: the photo beside the words from 640 up, never taller than the window */
+@media (min-width: 640px) {
+  .product-split { --tall: max(260px, 100svh - 240px); grid-template-columns: min(46%, var(--tall) * .8) minmax(0, 1fr); }
+}
+@media (min-width: 640px) and (max-width: 1023px) { .product-split { column-gap: 32px; } }
+@media (min-width: 1024px) { .product-split { grid-template-columns: min(50%, var(--tall) * .8) minmax(0, 1fr); } }
+@media (min-width: 640px) and (max-height: 800px) {
+  .product-split { --tall: max(260px, (100svh - 120px) * 1.25); }
+  .product-split .gallery { aspect-ratio: 1; }
+}
+/* what follows the page down (filters, order summary, the photo) stays inside the window, or stands still when it is short */
+@media (min-width: 1024px) {
+  .product-split__photo { position: sticky; top: 96px; align-self: start; }
+  .lux-card.lg\:sticky { max-height: calc(100svh - 120px); overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (min-width: 1024px) and (max-height: 700px) {
+  .product-split__photo, .lux-card.lg\:sticky { position: static; max-height: none; }
+}
+/* a phone held sideways, or a small and low window: the top bar scrolls away and the bottom bar is one thin row */
+@media (max-width: 1023px) and (max-height: 560px) {
+  html:root { --nav: 56px; --padt: 72px; --quickbar: 48px; }
+  .nav:not(.is-open) { position: absolute; }
+  nav.quickbar { padding-block: 2px calc(2px + env(safe-area-inset-bottom)); }
+  nav.quickbar a { flex-direction: row; gap: 6px; min-height: 44px; }
+  .quickbar__icon { width: 40px; height: 28px; }
+  nav.quickbar .nav__count { right: 0; }
+  .page-hero { padding-block: 32px 24px; }
+  .cart-bar .btn, .sheet__foot .btn { height: 44px; }
+  /* the menu: its buttons share one row, so the links keep the screen */
+  .nav.is-open .nav__links { padding-bottom: 72px; }
+  .nav.is-open .nav__actions { display: flex; align-items: center; justify-content: space-between; padding-block: 8px calc(8px + env(safe-area-inset-bottom)); }
+  .nav.is-open .nav__actions .btn { width: auto; height: 44px; }
+  .nav.is-open .nav__actions .nav__link { height: 44px; }
+}
+/* a phone held sideways: nothing under the camera notch */
+@media (orientation: landscape) and (max-width: 1023px) {
+  html:root { --gut: max(48px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  .theme-admin #admin-main, .theme-admin > header, #admin-menu { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+  .sheet__body, .sheet__head, .sheet__foot { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+}
+/* a small phone: an ordered item's price goes under its name */
+@media (max-width: 379px) {
+  .line-item { grid-template-columns: 56px minmax(0, 1fr); }
+  .line-item > :last-child { grid-column: 2; }
+}
+/* thumb-sized links and tick boxes wherever the phone and tablet layout shows */
+@media (max-width: 1023px) {
+  main a.link, .footer .credits summary { min-height: 44px; align-items: center; }
+  .footer .credits summary { display: flex; }
+  .theme-admin label:has(> input[type="checkbox"]) { min-height: 44px; align-items: center; }
+  .theme-admin input[type="checkbox"] { width: 20px; height: 20px; }
+  :root:has(.cart-bar) .footer { padding-bottom: calc(var(--s-6) + var(--quickbar) + 84px + env(safe-area-inset-bottom)); }
+}
+/* a long label on a small phone takes a second line instead of leaving its button */
+@media (max-width: 479px) {
+  .theme-admin .btn, .lux-card .btn { max-width: 100%; height: auto; min-height: var(--btn-h); padding-block: 8px; line-height: 1.2; white-space: normal; }
+}
+/* the smallest phones, or a small one read with big text */
+@media (max-width: 319px) {
+  main .btn { max-width: 100%; height: auto; min-height: var(--btn-h); padding-block: 8px; line-height: 1.2; white-space: normal; }
+  main .btn:not(.product-tile__save) { min-width: min-content; padding-inline: 12px; flex-shrink: 1; }
+  main .tw-grid > * { min-width: 0; }
+  main :is(h1, h2, h3, p) { overflow-wrap: anywhere; }
+  main div:has(> .gallery__thumb) { flex-wrap: wrap; }
+  main .grid-cols-3 > button { padding-inline: 0; font-size: 12px; }
+}
+
 html:root { scroll-padding-top: 88px; }
-@media (max-width: 1023px) { html:root { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); } }
+@media (max-width: 1023px) { html:root { scroll-padding-bottom: calc(var(--quickbar) + 16px + env(safe-area-inset-bottom)); } }
 /* Prices and counts line up */
 .cart-bar, .nav__count, .money { font-variant-numeric: tabular-nums; }

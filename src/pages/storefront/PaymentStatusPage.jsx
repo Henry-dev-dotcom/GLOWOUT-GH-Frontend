@@ -65,7 +65,7 @@ export function PaymentStatusPage({ navigate, params = {} }) {
                 {current === 'verifying' ? <span className="inline-flex items-center gap-1.5"><Loader2 size={12} className="animate-spin" /> checking</span> : current}
               </Badge>
             </div>
-            <div className="mt-8 tw-grid gap-4 md:grid-cols-3">
+            <div className="mt-8 tw-grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
               <div className="rounded-2xl border border-line/15 bg-surface-2 p-5"><p className="label">Amount</p><p className="font-display text-2xl font-normal text-gold">{money(order.total, settings.currency)}</p></div>
               <div className="rounded-2xl border border-line/15 bg-surface-2 p-5"><p className="label">Method</p><p className="font-bold text-fg">{order.paymentMethod}</p></div>
               <div className="rounded-2xl border border-line/15 bg-surface-2 p-5"><p className="label">Reference</p><p className="break-all font-bold text-fg">{referenceLabel}</p></div>

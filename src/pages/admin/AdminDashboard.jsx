@@ -92,7 +92,7 @@ export function AdminDashboard({ view, navigate }) {
           {recentOrders.length ? <ul className="divide-y divide-line/10">{recentOrders.map((order) => (
             <li key={order.id}>
               <button onClick={() => navigate('admin.orders', { order: order.id })} className="flex min-h-[56px] w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-left">
-                <div className="min-w-0"><p className="truncate text-fg">{order.customer?.name || 'Customer'} <span className="text-muted">· {order.id}</span></p><p className="text-[13px] text-muted">{new Date(order.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })} · {order.paymentMethod}</p></div>
+                <div className="min-w-0"><p className="text-fg">{order.customer?.name || 'Customer'} <span className="whitespace-nowrap text-muted">· {order.id}</span></p><p className="text-[13px] text-muted">{new Date(order.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })} · {order.paymentMethod}</p></div>
                 <div className="flex items-center gap-3"><Badge status={order.status}>{order.status}</Badge><span className="tabular-nums text-fg">{money(order.total, settings.currency)}</span></div>
               </button>
             </li>

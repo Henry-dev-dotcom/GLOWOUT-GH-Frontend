@@ -21,7 +21,7 @@ export function WishlistPage({ navigate }) {
                     <button onClick={() => navigate('product', { product: product.slug || product.id })} className="text-left"><ProductImage product={product} className="h-28" /></button>
                     <div>
                       <p className="text-xs font-bold uppercase tracking-[.16em] text-muted">{product.brand}</p>
-                      <button onClick={() => navigate('product', { product: product.slug || product.id })} className="font-display text-xl font-normal hover:text-gold">{product.name}</button>
+                      <button onClick={() => navigate('product', { product: product.slug || product.id })} className="min-h-[44px] text-left font-display text-xl font-normal hover:text-gold">{product.name}</button>
                       <p className="mt-1 text-sm text-muted">{product.stock > 0 ? `${product.stock} left` : 'Out of stock'}</p>
                       <p className="mt-2 text-sm leading-6 text-fg/80">{product.description}</p>
                     </div>

@@ -61,8 +61,8 @@ export function ProductDetailPage({ navigate, params }) {
       </nav>
 
       <section className="pb-16 pt-4">
-        <div className="container-lux tw-grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-16">
-          <div className="lg:sticky lg:top-24 lg:self-start">
+        <div className="container-lux product-split tw-grid gap-10 lg:gap-16">
+          <div className="product-split__photo">
             <PhotoGallery images={images} alt={product.name} badge={product.badge} />
           </div>
 

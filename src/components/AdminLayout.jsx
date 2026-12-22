@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../context/StoreContext';
 import { can, PAGE_PERMISSION } from '../utils/access';
+import { useWide } from '../hooks/useWide';
 import { AdminIcon } from './AdminIcon';
 import { ConfirmHost } from './ConfirmSheet';
 
@@ -71,6 +72,7 @@ export function AdminLayout({ view, navigate, title, lead, actions, children }) 
     'admin.returns': returns.filter((r) => OPEN_RETURN.includes(r.status)).length
   };
   const signOut = () => { logout(); navigate('login'); };
+  useWide(() => setMenuOpen(false));
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -115,7 +117,7 @@ export function AdminLayout({ view, navigate, title, lead, actions, children }) 
       )}
 
       <div className="lg:pl-64">
-        <main id="admin-main" className="mx-auto max-w-[1240px] px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:pt-10">
+        <main id="admin-main" className="mx-auto max-w-[var(--admin-width)] px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:pt-10">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4 lg:mb-8">
             <div className="min-w-0">
               <h1 className="text-[28px] leading-tight tracking-tight text-fg sm:text-[34px]">{title}</h1>

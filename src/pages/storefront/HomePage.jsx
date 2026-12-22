@@ -77,7 +77,7 @@ export function HomePage({ navigate }) {
             </div>
           </div>
           <div className="hero__stage">
-            <img src={imgSrc(imageBank.hero, 1800)} alt="A glass perfume bottle and two small jars of face cream on a golden surface, lit by the sun" style={{ '--ly-pos': '50% 42%' }} fetchPriority="high" />
+            <img src={imgSrc(imageBank.hero, 1800)} srcSet={[900, 1800, 2600, 3840].map((w) => `${imgSrc(imageBank.hero, w)} ${w}w`).join(', ')} sizes="100vw" alt="A glass perfume bottle and two small jars of face cream on a golden surface, lit by the sun" style={{ '--ly-pos': '50% 42%' }} fetchPriority="high" />
           </div>
         </div></div>
       </section>

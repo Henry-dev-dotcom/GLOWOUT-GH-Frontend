@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { AdminIcon } from '../../components/AdminIcon';
 import { useStore } from '../../context/StoreContext';
@@ -47,20 +47,10 @@ export function Action({ children, tone, ...props }) {
   return <button className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-line/20 bg-surface-1 px-3 text-sm font-medium transition-colors max-sm:min-h-[44px] disabled:opacity-40 ${look}`} {...props}>{children}</button>;
 }
 
-function usePhone() {
-  const query = '(max-width: 639px)';
-  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setPhone(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return phone;
-}
-
 export function Modal({ title, children, onClose, footer, wide = false }) {
-  const phone = usePhone();
+  // decided once, as it opens: swapping one for the other while it is open (a phone turned sideways, a window
+  // resized) would throw away what is typed. Both fit any size.
+  const [phone] = useState(() => window.matchMedia('(max-width: 39.9375em)').matches);
   if (!title && !children) return null;
   if (phone) {
     return (

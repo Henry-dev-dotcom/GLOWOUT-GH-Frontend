@@ -63,7 +63,7 @@ main > .page :is(h1, h2, h3).font-display { font-family: var(--font-display); fo
 @media (min-width: 1024px) { .nav__bag { display: none; } }
 
 /* the app's quick bar on a phone, on inner pages only (the home page keeps the kit's shell) */
-.quickbar { position: fixed; inset: auto 0 0 0; z-index: 9; display: grid; grid-template-columns: repeat(4, 1fr);
+.quickbar { position: fixed; inset: auto 0 0 0; z-index: 9; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
   padding-bottom: env(safe-area-inset-bottom); background: var(--bg); border-top: 1px solid var(--line); }
 .quickbar a { position: relative; display: grid; place-items: center; gap: 2px; min-height: 56px; font-size: 12px; font-weight: 500; color: var(--muted); }
 .quickbar a[aria-current="page"] { color: var(--ink); }
@@ -143,6 +143,7 @@ main > .page :is(h1, h2, h3).font-display { font-family: var(--font-display); fo
 /* a phone: the hero's photograph 4:3, so the first screen holds the words, the buttons and the goods */
 @media (max-width: 639px) {
   .hero--product .hero__stage { aspect-ratio: 4 / 3 !important; flex: none !important; }
+  main > .hero--product { min-height: 0 !important; }   /* a tall phone: the shelf follows the photograph, no blank strip */
   /* the shelf two-up: the add button full width, the price alone */
   .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shelf .product-tile__media { aspect-ratio: 4 / 5; min-height: 0; width: 100%; }

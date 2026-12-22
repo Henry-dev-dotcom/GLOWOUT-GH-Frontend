@@ -27,9 +27,9 @@ export function OrderConfirmationPage({ navigate, params = {} }) {
           <Reveal>
           <Card className="p-6">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line/15 pb-5">
-              <div>
+              <div className="min-w-0">
                 <p className="section-eyebrow">Order Number</p>
-                <h2 className="mt-2 font-display text-3xl font-normal text-fg">{order.id}</h2>
+                <h2 className="mt-2 font-display break-words text-3xl font-normal text-fg">{order.id}</h2>
               </div>
               <Badge status={order.paymentStatus || (order.paid ? 'paid' : 'pending')}>{order.paymentStatus || (order.paid ? 'Paid' : 'Pending')}</Badge>
             </div>
@@ -43,7 +43,7 @@ export function OrderConfirmationPage({ navigate, params = {} }) {
 
             <h3 className="mt-8 font-display text-2xl font-normal">Items Ordered</h3>
             <div className="mt-4 space-y-3">
-              {order.items.map((item) => <div key={`${item.productId}-${item.name}`} className="tw-grid grid-cols-[72px_1fr_auto] gap-4 rounded-2xl border border-line/15 bg-surface-2 p-3">
+              {order.items.map((item) => <div key={`${item.productId}-${item.name}`} className="line-item tw-grid grid-cols-[72px_minmax(0,1fr)_auto] gap-4 rounded-2xl border border-line/15 bg-surface-2 p-3">
                 <ProductImage product={{ images: [item.image] }} className="h-20" />
                 <div><p className="font-bold text-fg">{item.name}</p><p className="mt-1 text-sm text-muted">Qty {item.qty} · {money(item.price, settings.currency)}</p></div>
                 <p className="font-bold text-gold">{money(item.qty * item.price, settings.currency)}</p>
