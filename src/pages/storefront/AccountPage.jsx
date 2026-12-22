@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { ArrowLeft, ChevronRight, Heart, LayoutDashboard, LogOut, MapPin, MessageCircle, Package, Pencil, RotateCcw, ShieldCheck, Truck } from 'lucide-react';
+import { AccountAlerts } from '../../components/Alerts';
 import { Badge, Button, Card, EmptyState, Field, PageHero, ProductCard, SelectField } from '../../components/Common';
 import { money, todayISO } from '../../utils/helpers';
 import { GHANA_REGIONS } from '../../utils/delivery';
@@ -208,6 +209,8 @@ export function AccountPage({ navigate, params = {} }) {
                     <div className="mt-2 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted">Your orders will show here.</p><Button variant="outline" onClick={() => navigate('shop')}>Start shopping</Button></div>
                   )}
                 </div>
+
+                <AccountAlerts />
 
                 <div className="acct-card divide-y divide-[rgba(180,155,115,0.2)] py-1">
                   <Row icon={Truck} onClick={() => navigate('tracking')}>Track an order</Row>

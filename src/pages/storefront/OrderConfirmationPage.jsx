@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import { OrderAlerts } from '../../components/Alerts';
 import { InstallButton } from '../../components/InstallApp';
 import { Badge, Button, Card, EmptyState, PageHero, ProductImage, Reveal } from '../../components/Common';
 import { money } from '../../utils/helpers';
@@ -57,6 +58,7 @@ export function OrderConfirmationPage({ navigate, params = {} }) {
           </Reveal>
 
           <Reveal delay={120}>
+          <OrderAlerts order={order} className="mb-4" />
           <Card className="h-fit p-6">
             <h3 className="font-display text-2xl font-normal">Next Steps</h3>
             <div className="mt-5 space-y-4 text-sm leading-7 text-fg/80">

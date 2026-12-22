@@ -33,6 +33,7 @@ import {
   localSettingsToBackend
 } from '../services';
 import { can } from '../utils/access';
+import { keepOn, readPush, signedOut } from '../utils/push';
 
 const StoreContext = createContext(null);
 const LS_PREFIX = 'glowoutgh_react_';
@@ -186,7 +187,7 @@ export function StoreProvider({ children }) {
     }, { silent: true });
   }
   // someone has just signed in: staff also get the hidden products a shopper's copy leaves out
-  const syncSignedIn = (user) => Promise.all([syncForUser(user), user?.type === 'admin' && syncPublicData({ staff: true })]);
+  const syncSignedIn = (user) => { keepOn(user, true); return Promise.all([syncForUser(user), user?.type === 'admin' && syncPublicData({ staff: true })]); };
   const syncForUser = (user) => (user?.type === 'admin' ? syncAdminData(user) : syncCustomerData());
 
   async function syncWithBackend() {
@@ -197,12 +198,22 @@ export function StoreProvider({ children }) {
 
   useEffect(() => {
     syncPublicData();
+    if (BACKEND_ENABLED && !currentUser) keepOn(null);
     if (!BACKEND_ENABLED || !currentUser) return;
     authApi.profile().then((data) => {
       const user = backendUserToLocal(data?.user || data);
+      keepOn(user);
       setCurrentUser((old) => ({ ...old, ...user }));
       syncForUser(user);
     }).catch((error) => { if (error?.status === 401) clearPrivateData(); });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // a notification arrived while the shop is open: show the order as it is now
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return undefined;
+    const news = (event) => { if (event.data === 'refresh' && currentUserRef.current) syncForUser(currentUserRef.current); };
+    navigator.serviceWorker.addEventListener('message', news);
+    return () => navigator.serviceWorker.removeEventListener('message', news);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function upsertProduct(raw) {
@@ -526,6 +537,7 @@ export function StoreProvider({ children }) {
     if (backendResult?.user) {
       const user = backendUserToLocal(backendResult.user);
       setCurrentUser(user);
+      keepOn(user, true);
       await syncCustomerData();
       return { ok: true, user, source: 'backend' };
     }
@@ -553,7 +565,7 @@ export function StoreProvider({ children }) {
     if (!BACKEND_ENABLED) return { ok: false, message: 'Password changes are temporarily unavailable. Please try again shortly.' };
     let errorMessage = '';
     const result = await apiTask('Updating password', () => authApi.changePassword({ currentPassword, newPassword: nextPassword }).catch((error) => { errorMessage = error?.message || ''; throw error; }), { silent: false });
-    if (result !== null) return { ok: true, message: 'Password updated.' };
+    if (result !== null) { keepOn(currentUser, true); return { ok: true, message: 'Password updated.' }; } // a new password stops notifications everywhere else
     return { ok: false, message: errorMessage || 'Unable to update your password. Check your current password and try again.' };
   }
 
@@ -686,7 +698,8 @@ export function StoreProvider({ children }) {
   function logout() {
     // Clears the httpOnly auth cookie server-side. Local state is cleared at once, whatever the network
     // does; the promise lets a caller who signs in again right after wait for the old session to end.
-    const done = BACKEND_ENABLED ? apiTask('Signing out', () => authApi.logout(), { silent: true, resync: true }).catch(() => {}) : Promise.resolve();
+    const done = BACKEND_ENABLED ? apiTask('Signing out', () => authApi.logout(readPush().endpoint), { silent: true, resync: true }).catch(() => {}) : Promise.resolve();
+    signedOut();
     clearAuthToken();
     clearPrivateData();
     return done;

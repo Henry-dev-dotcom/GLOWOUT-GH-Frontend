@@ -244,6 +244,16 @@ html[data-buttons] .sheet-layer--top .sheet__foot .btn::after { content: none; d
 :root:has(.cart-bar.is-shown) a[aria-label="Chat with us on WhatsApp"] { transform: translateY(-74px); }
 a[aria-label="Chat with us on WhatsApp"] { transition: transform .42s cubic-bezier(.2, .9, .25, 1), background-color .2s; }
 
+/* an on/off switch, 44px tall to tap */
+.switch { flex: none; display: grid; place-items: center; width: 52px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.switch span { position: relative; width: 52px; height: 32px; border-radius: 999px; background: #CFC4B0; transition: background-color .2s; }
+.switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 999px; background: #FFFDF9; box-shadow: 0 1px 3px rgba(35, 25, 15, .25); transition: transform .2s cubic-bezier(.2, .9, .25, 1); }
+.switch[aria-checked="true"] span { background: var(--ink); }
+.switch[aria-checked="true"] span::after { transform: translateX(20px); }
+.switch:disabled { opacity: .6; cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .switch span, .switch span::after { transition: none; } }
+@media (forced-colors: active) { .switch span { border: 1px solid ButtonText; } .switch span::after { background: ButtonText; } }
+
 /* the install option: a row in the phone menu, a line in the footer, and a small card above the bottom bar */
 .nav__install:empty, .footer__col li:empty { display: none !important; }
 @media (min-width: 1024px) { .nav .nav__install { display: none; } }

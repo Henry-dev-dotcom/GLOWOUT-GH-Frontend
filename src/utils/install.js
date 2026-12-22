@@ -13,6 +13,12 @@ export function deviceKind(ua = '', touchPoints = 0) {
   return /Android/.test(ua) ? 'android' : 'computer';
 }
 
+// notifications: 'yes', 'blocked' (the person said no before), 'needs-app' (an iPhone allows it only in the installed app) or 'no'
+export function pushSupport({ kind, isApp, hasPush, permission }) {
+  if (hasPush) return permission === 'denied' ? 'blocked' : 'yes';
+  return kind.startsWith('iphone') && !isApp ? 'needs-app' : 'no';
+}
+
 let state = {
   kind: inBrowser ? deviceKind(navigator.userAgent, navigator.maxTouchPoints) : 'computer',
   isApp: inBrowser && (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true),

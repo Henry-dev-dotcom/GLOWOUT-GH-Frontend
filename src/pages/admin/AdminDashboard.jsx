@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Badge, Button, Card, ProductImage, StatCard } from '../../components/Common';
+import { ShopAlerts } from '../../components/Alerts';
 import { AdminIcon } from '../../components/AdminIcon';
 import { useStore } from '../../context/StoreContext';
 import { BACKEND_ENABLED, contactApi } from '../../services';
@@ -53,6 +54,7 @@ export function AdminDashboard({ view, navigate }) {
     <AdminShell view={view} navigate={navigate} title="Overview" lead="What needs doing today, then how the shop is selling."
       actions={<Button onClick={addProduct}><AdminIcon name="plus" size={18} />Add a product</Button>}>
 
+      <ShopAlerts offer className="mb-6" />
       <Card className="mb-6 p-5 sm:p-6">
         <SectionTitle title="To do" />
         {todo.length ? (

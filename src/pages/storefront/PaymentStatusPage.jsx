@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, Circle, Loader2 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { backendOrderToLocal } from '../../services';
+import { OrderAlerts } from '../../components/Alerts';
 import { Badge, Button, Card, EmptyState, PageHero, Reveal } from '../../components/Common';
 import { money } from '../../utils/helpers';
 
@@ -87,6 +88,7 @@ export function PaymentStatusPage({ navigate, params = {} }) {
           </Reveal>
 
           <Reveal delay={120}>
+          {current !== 'failed' && current !== 'verifying' && <OrderAlerts order={order} className="mb-4" />}
           <Card className="h-fit p-6">
             <h3 className="font-display text-2xl font-normal">Payment Checklist</h3>
             <div className="mt-5 space-y-3 text-sm text-fg/80">

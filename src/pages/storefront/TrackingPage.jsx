@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../../context/StoreContext';
 import { BACKEND_ENABLED, backendOrderToLocal, orderApi } from '../../services';
+import { OrderAlerts } from '../../components/Alerts';
 import { Badge, Button, Card, EmptyState, Field, PageHero, ProductImage, Reveal, StatCard } from '../../components/Common';
 import { money } from '../../utils/helpers';
 
@@ -109,6 +110,7 @@ export function TrackingPage({ params }) {
                   </div>
                 </div>
                 <div className="tw-grid gap-6">
+                <OrderAlerts order={order} email={found ? email.trim().toLowerCase() : ''} token={params.order?.toUpperCase() === order.id ? params.t : ''} />
                 {order.history?.length > 0 && (
                   <Card className="p-5">
                     <h4 className="font-display text-xl font-normal">History</h4>

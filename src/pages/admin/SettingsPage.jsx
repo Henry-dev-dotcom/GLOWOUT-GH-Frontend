@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button, Card, Field } from '../../components/Common';
+import { ShopAlerts } from '../../components/Alerts';
 import { useStore } from '../../context/StoreContext';
 import { isValidGhanaPhone, safeNumber } from '../../utils/helpers';
 import { AdminShell } from './_AdminShared.jsx';
@@ -109,6 +110,7 @@ export function SettingsPage({ view, navigate }) {
 
   return (
     <AdminShell view={view} navigate={navigate} title="Settings" lead="Shop details, payments, delivery fees by region and stock alerts.">
+      <ShopAlerts className="mb-6 max-w-4xl" />
       <form onSubmit={save} noValidate className="max-w-4xl space-y-6">
         <Card className="p-6">
           <h2 className="text-xl">Announcement banner</h2>
